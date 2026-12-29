@@ -1,7 +1,7 @@
 {
   "name": "neko520nya-client",
   "private": true,
-  "version": "2.7.1-neko520nya.39",
+  "version": "2.7.1-neko520nya.36",
   "type": "module",
   "scripts": {
     "dev": "vite",

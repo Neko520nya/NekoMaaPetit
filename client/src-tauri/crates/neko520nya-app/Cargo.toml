@@ -5,6 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+neko520nya-game-time.workspace = true
 neko520nya-account.workspace = true
 neko520nya-config.workspace = true
 neko520nya-core.workspace = true

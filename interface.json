@@ -10,7 +10,7 @@
   },
   "name": "Neko520nya",
   "label": "Neko520nya",
-  "version": "0.3.0-beta.8",
+  "version": "0.3.0-beta.5",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",

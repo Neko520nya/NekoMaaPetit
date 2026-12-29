@@ -493,7 +493,7 @@ export const defaultFishingOverlaySettings: FishingOverlaySettings = {
   enabled: false,
   showMode: 'fishing',
   placementMode: 'game',
-  position: 'top-center',
+  position: 'top-right',
   collapsed: false,
   clickThroughLocked: false,
   antiCapture: true,
