@@ -83,6 +83,22 @@ For browser-only control, run `nekomaapetitd.exe` in the extracted folder. See [
 
 See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are supported via MirrorChyan and GitHub (including custom mirrors).
 
+## Migrating from MaaPetit
+
+The old MaaPetit build stores its config as `config\mxu-MaaPetit.json`; this build (NekoMaaPetit) uses `config\neko-<project>.json` (currently `config\neko-NekoMaaPetit.json`). The file names differ, so the two are not shared automatically. The old install is usually at `%ProgramFiles%\MaaPetit` or `D:\Program Files\MaaPetit`; the new install is the folder containing `NekoMaaPetit.exe`.
+
+**Option 1: migrator tool (recommended)** - [NekoMaaPetit-Config-Migrator](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator) ([v1.0.0](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator/releases/tag/v1.0.0))
+
+1. Close both the old and new apps.
+2. Download and extract `NekoMaaPetit-Config-Migrator-v1.0.0.zip`, then double-click `migrate-config.cmd` and confirm the old and new folders.
+3. The tool copies `mxu-*.json` to `neko-<project>.json` and migrates `runs.json`, `maa_option.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `wishlist`, `fishing_screenshots` and similar data. The old folder is read-only; an existing config in the new folder is skipped unless `-Force` is given (which backs it up first).
+
+Command line: `powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-config.ps1 -OldDir "<old dir>" -NewDir "<new dir>"`, with `-Force`, `-SkipScreenshots` and `-WhatIf` supported.
+
+**Option 2: manual** - Close both apps, copy the old `config\mxu-MaaPetit.json` to the new `config\` as `neko-NekoMaaPetit.json`, then copy `runs.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `fishing_screenshots` etc. from the old `config\` as well (back up any file that already exists in the new folder).
+
+> You can also just drop the old `mxu-*.json` into the new `config\` folder: on first start, if no `neko-*.json` exists, this build copies the `mxu-*.json` in the same folder to `neko-*.json`.
+
 ## Features at a Glance
 
 - 📅 **Daily Claims & Rewards**: One-click claiming for Mailbox, Event Center check-ins & rewards, Loomix Footprints, Omnidex, Galactic Bazaar daily social rewards, and gift codes. Supports automatic game launch/close and background execution for UI-only claim tasks.

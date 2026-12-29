@@ -83,6 +83,22 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 首次配置请看[快速开始与安装](docs/zh-cn/manual/quick-start.md)，按游戏比例选择 16:9 窗口或 16:10 全屏配置，并核对按键与任务预设。开启了系统 HDR 的设备无需手动关闭 HDR，客户端默认通过 Windows WGC FP16 采集与 GPU 色调映射自动还原色彩（详见[连接、画面与 HDR](docs/zh-cn/manual/connection.md)）。软件内置 Mirror酱 与 GitHub（含自定义镜像站）在线增量更新。
 
+## 从旧版 MaaPetit 迁移配置
+
+旧版（MaaPetit）的配置是 `config\mxu-MaaPetit.json`，本版（NekoMaaPetit）是 `config\neko-<项目名>.json`（当前为 `config\neko-NekoMaaPetit.json`），文件名不同，不会自动共用。旧版目录常见于 `%ProgramFiles%\MaaPetit` 或 `D:\Program Files\MaaPetit`，新版目录就是 `NekoMaaPetit.exe` 所在目录。
+
+**方式一：用迁移工具（推荐）** —— [NekoMaaPetit-Config-Migrator](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator)（[下载 v1.0.0](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator/releases/tag/v1.0.0)）
+
+1. 退出旧版与新版程序；
+2. 下载 `NekoMaaPetit-Config-Migrator-v1.0.0.zip` 并解压，双击 `migrate-config.cmd`，按提示确认旧版目录和新版目录；
+3. 工具会把 `mxu-*.json` 复制为 `neko-<项目名>.json`，并迁移 `runs.json`、`maa_option.json`、`fishing_stats`、`harvest_stats`、`flick_calibration`、`resonance`、`wishlist`、`fishing_screenshots` 等数据；只读旧目录，新版已存在的配置默认跳过（加 `-Force` 时先备份再覆盖）。
+
+命令行用法：`powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-config.ps1 -OldDir "旧版目录" -NewDir "新版目录"`，支持 `-Force`、`-SkipScreenshots`、`-WhatIf`。
+
+**方式二：手动** —— 退出两个程序后，把旧版 `config\mxu-MaaPetit.json` 复制到新版 `config\` 并改名为 `neko-NekoMaaPetit.json`；再把旧版 `config\` 下的 `runs.json`、`fishing_stats`、`harvest_stats`、`flick_calibration`、`resonance`、`fishing_screenshots` 等复制过去（新版已有同名文件先备份）。
+
+> 也可以直接把旧版 `mxu-*.json` 放进新版 `config\` 目录：本版首次启动时若发现没有 `neko-*.json`，会自动把同目录的 `mxu-*.json` 复制成 `neko-*.json`。
+
 ## 功能一览
 
 - 📅 **日常与福利**：按模块执行飞件箱、活动中心签到与领奖、络米足迹、万象收藏、星空街市每日交游与兑换码兑换；支持游戏自动启停，纯界面领奖任务可在后台借用鼠标完成。
