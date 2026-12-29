@@ -20,15 +20,15 @@ describe('devProjectFiles path whitelist & security boundaries', () => {
   let outsideRoot = '';
 
   beforeAll(() => {
-    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'maapetit-devfiles-'));
-    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'maapetit-outside-'));
+    tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'neko520nya-devfiles-'));
+    outsideRoot = mkdtempSync(path.join(os.tmpdir(), 'neko520nya-outside-'));
     mkdirSync(path.join(tmpRoot, 'tasks'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'options'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'resource'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'docs'), { recursive: true });
     mkdirSync(path.join(tmpRoot, 'secret'), { recursive: true });
 
-    writeFileSync(path.join(tmpRoot, 'interface.json'), '{"name":"MaaPetit"}');
+    writeFileSync(path.join(tmpRoot, 'interface.json'), '{"name":"Neko520nya"}');
     writeFileSync(path.join(tmpRoot, 'interface.json.bak'), '{"backup":true}');
     writeFileSync(path.join(tmpRoot, 'tasks', 'Routine.json'), '{"task":[]}');
     writeFileSync(path.join(tmpRoot, 'options', 'GameKeys.json'), '{"option":{}}');
@@ -172,13 +172,13 @@ describe('Theme color-scheme, CSS contract & InstallConfirmModal', () => {
     }
   });
 
-  it('satisfies maapetit.css and index.css token & selector contracts', () => {
-    const maapetitCss = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+  it('satisfies neko520nya.css and index.css token & selector contracts', () => {
+    const neko520nyaCss = readFileSync(new URL('../src/neko520nya.css', import.meta.url), 'utf8');
     const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-    expect(maapetitCss).not.toContain('--mp-control-accent');
-    expect(maapetitCss).toContain('--mp-card-shadow:');
-    expect(maapetitCss).toContain('.mp-dex-prog-fill.ok');
-    expect(maapetitCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
+    expect(neko520nyaCss).not.toContain('--mp-control-accent');
+    expect(neko520nyaCss).toContain('--mp-card-shadow:');
+    expect(neko520nyaCss).toContain('.mp-dex-prog-fill.ok');
+    expect(neko520nyaCss.match(/^\.mp-pill\s*\{/gm)?.length).toBe(1);
     expect(indexCss).not.toContain('border-left: 3px solid var(--color-border)');
   });
 

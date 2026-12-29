@@ -15,11 +15,11 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from maapetit.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
-from maapetit.agent.navigation.map_rectify import build_trapezoid_homography
-from maapetit.agent.navigation.models import MotionState
-from maapetit.agent.navigation.odometry import VisualOdometry2D
-from maapetit.agent.navigation.pose_fusion import (
+from neko520nya.agent.navigation.map_panorama import ISLAND_2D_CONFIG, IslandPanoramaCache
+from neko520nya.agent.navigation.map_rectify import build_trapezoid_homography
+from neko520nya.agent.navigation.models import MotionState
+from neko520nya.agent.navigation.odometry import VisualOdometry2D
+from neko520nya.agent.navigation.pose_fusion import (
     PoseConfig,
     PoseEstimator2D,
     reprobe_player_on_map,

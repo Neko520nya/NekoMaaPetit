@@ -1,39 +1,39 @@
 <div align="center">
 
-<img src="resource/icon.png" alt="MaaPetit" width="220" height="220" />
+<img src="resource/icon.png" alt="Neko520nya" width="220" height="220" />
 
-# MaaPetit
+# Neko520nya
 
 [简体中文](README.md) · **English**
 
 ✨ An automation & companion assistant for *Petit Planet* (《星布谷地》) ✨
 
-[![Release](https://img.shields.io/github/v/release/architect9331/MaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/architect9331/MaaPetit/releases)
-[![Stars](https://img.shields.io/github/stars/architect9331/MaaPetit?color=d6a24a)](https://github.com/architect9331/MaaPetit/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/architect9331/MaaPetit/total?color=4a9f76)](https://github.com/architect9331/MaaPetit/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/architect9331/MaaPetit/releases)
+[![Release](https://img.shields.io/github/v/release/neko520nya/Neko520nya?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/Neko520nya/releases)
+[![Stars](https://img.shields.io/github/stars/neko520nya/Neko520nya?color=d6a24a)](https://github.com/neko520nya/Neko520nya/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/neko520nya/Neko520nya/total?color=4a9f76)](https://github.com/neko520nya/Neko520nya/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/neko520nya/Neko520nya/releases)
 [![QQ Group](https://img.shields.io/badge/QQ%20Group-1131051992%20%7C%201139251633%20%7C%201129074063%20%7C%201140330401%20%7C%20633120135-4c8bf5)](#community--feedback)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-54665e)](LICENSE)
 
 Built on MaaFramework and local vision models for *Petit Planet*: daily reward claims, 3D beacon navigation, multi-scenario auto-fishing, safe auto-cooking, 12 resident exploration helpers, Windows HDR tone-mapped capture, and a six-in-one offline handbook & planning suite covering crops & compost, flower hybridizing, cooking recipes, neighbors, creatures, and Starsea islands.
 
-Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https://github.com/MistEO/MXU)
+Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[Website](https://maapetit.com) · [Download Latest](https://github.com/architect9331/MaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
+[Website](https://neko520nya.com) · [Download Latest](https://github.com/neko520nya/Neko520nya/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
 
 </div>
 
 ## Download & Installation
 
-Go to [Releases](https://github.com/architect9331/MaaPetit/releases) and download the **Windows x64 full package** (`MaaPetit-v*-win-x86_64.zip`). Extract the entire archive into a dedicated folder with normal user permissions, then run `MaaPetit.exe`.
+Go to [Releases](https://github.com/neko520nya/Neko520nya/releases) and download the **Windows x64 full package** (`Neko520nya-v*-win-x86_64.zip`). Extract the entire archive into a dedicated folder with normal user permissions, then run `Neko520nya.exe`.
 
-Apple Silicon Macs can use the **macOS 14+ package** (`MaaPetit-v*-macos-aarch64.dmg`). Drag the app into Applications, grant permissions and configure the game host (MacGacha by default) as described in the [macOS guide](docs/en-us/manual/macos.md).
+Apple Silicon Macs can use the **macOS 14+ package** (`Neko520nya-v*-macos-aarch64.dmg`). Drag the app into Applications, grant permissions and configure the game host (MacGacha by default) as described in the [macOS guide](docs/en-us/manual/macos.md).
 
-For browser-only control, run `maapetitd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules.
+For browser-only control, run `neko520nyad.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules.
 
-> **Note:** Do **not** extract an incremental `.patch.zip` archive as a fresh install; always download `MaaPetit-v*-win-x86_64.zip` for first-time setup. MaaPetit is 100% free and open-source (`AGPL-3.0-only`) and is never sold via marketplaces or paid activation keys. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
+> **Note:** Do **not** extract an incremental `.patch.zip` archive as a fresh install; always download `Neko520nya-v*-win-x86_64.zip` for first-time setup. Neko520nya is 100% free and open-source (`AGPL-3.0-only`) and is never sold via marketplaces or paid activation keys. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
 
-[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme)
+[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=Neko520nya&source=neko520nya_readme)
 
 See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are supported via MirrorChyan and GitHub (including custom mirrors).
 
@@ -53,7 +53,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 - 📚 **Neighbors, Creatures & Starsea Handbooks**: Browse 10 neighbors, 317 creatures, and 45 Starsea islands offline with an interactive star map, cross-handbook links, and local collection progress tracking.
 - 🖥️ **HDR Capture, Themes & Local MCP**: Windows WGC FP16 + GPU tone-mapped HDR compatibility (`50%` to `150%` live brightness compensation), Light/Dark themes with 8 built-in accent presets, server-timezone `06:00` reset and market timers, local Web UI (`12701`), scheduled runs, [WeChat, QQ Bot and Webhook notifications](docs/en-us/manual/notifications.md), and a zero-cloud local stdio MCP server (`ai/mcp_server.py`) for Claude Code and Codex.
 
-![MaaPetit main interface: daily tasks, quick workbenches, resident assist, and live logs](docs/images/overview-light-en.png)
+![Neko520nya main interface: daily tasks, quick workbenches, resident assist, and live logs](docs/images/overview-light-en.png)
 
 <details>
 <summary>🎣 Preview Auto-Fishing & Resident Assist</summary>
@@ -98,7 +98,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 
 ## Documentation
 
-Browse the online docs at [maapetit.com/en/docs/](https://maapetit.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
+Browse the online docs at [neko520nya.com/en/docs/](https://neko520nya.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
 
 [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
 
@@ -113,31 +113,31 @@ Pull requests, calibrated in-game samples, and bug reports are welcome. Before p
 - 👨‍💻 **Developer QQ Group**: **1136899996**  
   Dedicated to development discussion and code contributions. (For general usage questions, please join the user groups above.)
 
-You can also open a [GitHub Issue](https://github.com/architect9331/MaaPetit/issues) for bug reports or suggestions.
+You can also open a [GitHub Issue](https://github.com/neko520nya/Neko520nya/issues) for bug reports or suggestions.
 
-If MaaPetit saves you time, please consider giving it a [⭐ Star](https://github.com/architect9331/MaaPetit)!
+If Neko520nya saves you time, please consider giving it a [⭐ Star](https://github.com/neko520nya/Neko520nya)!
 
 ## Acknowledgements
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
-- [MXU](https://github.com/MistEO/MXU): Desktop client foundation.
-- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=MaaPetit&source=maapetit_readme): High-speed download and update distribution.
+- [NEKO](https://github.com/MistEO/NEKO): Desktop client foundation.
+- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=Neko520nya&source=neko520nya_readme): High-speed download and update distribution.
 - [XXB](https://github.com/mywen35-beep/XXB): Reference inspiration for fishing bite-icon and red-line tension detection.
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
 
 Thanks to everyone who contributed code, reported issues, and shared in-game samples!
 
-<a href="https://github.com/architect9331/MaaPetit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=architect9331/MaaPetit" alt="Contributors" />
+<a href="https://github.com/neko520nya/Neko520nya/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=neko520nya/Neko520nya" alt="Contributors" />
 </a>
 
 ## Star History
 
-<a href="https://www.star-history.com/#architect9331/MaaPetit&Date">
+<a href="https://www.star-history.com/#neko520nya/Neko520nya&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=architect9331/MaaPetit&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date" />
  </picture>
 </a>
 

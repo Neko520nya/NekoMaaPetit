@@ -1,49 +1,49 @@
 # AI Assistant & MCP Setup
 
-MaaPetit does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to MaaPetit's local stdio MCP server (`python -m maapetit.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
+Neko520nya does not bundle an LLM, call external AI APIs, or upload your local configuration. If you already use **Claude Code**, **Codex**, or another MCP-capable coding agent, you can connect it to Neko520nya's local stdio MCP server (`python -m neko520nya.mcp`) to inspect tasks, look up manual chapters, and edit configuration pages safely offline.
 
 ## Quick Connection Steps
 
-1. Launch `MaaPetit.exe` at least once and accept the first-run notice so `config/mxu-MaaPetit.json` is initialized.
-2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m maapetit.mcp` (or `python/bin/python3 -m maapetit.mcp` on Linux).
+1. Launch `Neko520nya.exe` at least once and accept the first-run notice so `config/neko-Neko520nya.json` is initialized.
+2. Open **Settings → Remote Access → AI Assistant** in the desktop client. The page automatically fills in the exact command using your bundled `python\python.exe -m neko520nya.mcp` (or `python/bin/python3 -m neko520nya.mcp` on Linux).
 3. Leave **Allow AI to Edit Config** off for read-only inspection, or turn it on to append `--allow-write` to the generated setup snippet.
-4. Register the server in your AI client (replace `D:\Apps\MaaPetit` below with your actual folder, or click **Copy** directly inside **Settings → Remote Access → AI Assistant**):
+4. Register the server in your AI client (replace `D:\Apps\Neko520nya` below with your actual folder, or click **Copy** directly inside **Settings → Remote Access → AI Assistant**):
 
 ### Claude Code
 
 Read-only mode:
 
 ```powershell
-claude mcp add maapetit -- "D:\Apps\MaaPetit\python\python.exe" -m maapetit.mcp
+claude mcp add neko520nya -- "D:\Apps\Neko520nya\python\python.exe" -m neko520nya.mcp
 ```
 
 Write-enabled mode:
 
 ```powershell
-claude mcp add maapetit -- "D:\Apps\MaaPetit\python\python.exe" -m maapetit.mcp --allow-write
+claude mcp add neko520nya -- "D:\Apps\Neko520nya\python\python.exe" -m neko520nya.mcp --allow-write
 ```
 
 ### Codex (`~/.codex/config.toml`)
 
 ```toml
-[mcp_servers.maapetit]
-command = "D:\\Apps\\MaaPetit\\python\\python.exe"
-args = ["-m", "maapetit.mcp", "--allow-write"]
+[mcp_servers.neko520nya]
+command = "D:\\Apps\\Neko520nya\\python\\python.exe"
+args = ["-m", "neko520nya.mcp", "--allow-write"]
 ```
 
 Remove `"--allow-write"` from `args` if you want read-only access.
 
 ### Optional Setup Skill
 
-If your extracted package includes `ai\skills\maapetit-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
+If your extracted package includes `ai\skills\neko520nya-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
 
 ```text
-Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resident Auto-Dialogue.
+Use neko520nya to help me set up Neko520nya for Petit Planet dailies and enable Resident Auto-Dialogue.
 ```
 
 ## Permission Modes & Safety Guards
 
-`src/maapetit/mcp/` (`python -m maapetit.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
+`src/neko520nya/mcp/` (`python -m neko520nya.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
 
 | Mode | Launch Flag | Allowed Operations |
 | --- | --- | --- |
@@ -52,10 +52,10 @@ Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resi
 
 Neither mode can start or stop tasks, send mouse/keyboard input to *Petit Planet*, read game account credentials, or bypass the first-run notice.
 
-When `--allow-write` is enabled, three local safeguards protect `config/mxu-MaaPetit.json`:
+When `--allow-write` is enabled, three local safeguards protect `config/neko-Neko520nya.json`:
 
-- **Closed-App Requirement**: Writes are rejected whenever the client (`MaaPetit.exe` on Windows, `MaaPetit` / `mxu` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close MaaPetit before asking your AI tool to apply changes.
-- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/mxu-MaaPetit-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/mxu-MaaPetit.json` atomically. To roll back, close MaaPetit and copy a backup file back over `config/mxu-MaaPetit.json`.
+- **Closed-App Requirement**: Writes are rejected whenever the client (`Neko520nya.exe` on Windows, `Neko520nya` / `neko` on Linux) is running, because the desktop client holds configuration state in memory and would overwrite external edits on save. Close Neko520nya before asking your AI tool to apply changes.
+- **Automatic Rolling Backups**: Every write copies the existing config to `config/ai-backups/neko-Neko520nya-YYYYMMDD-HHMMSS-*.json` (retaining the latest **20** backups) and replaces `config/neko-Neko520nya.json` atomically. To roll back, close Neko520nya and copy a backup file back over `config/neko-Neko520nya.json`.
 - **Schema Validation**: Every task name, option key, case identifier, and input pattern is validated against `interface.json` before touching disk.
 
 ## Available MCP Tools (12 Total)

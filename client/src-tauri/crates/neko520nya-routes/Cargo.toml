@@ -1,0 +1,9 @@
+[package]
+name = "neko520nya-routes"
+version.workspace = true
+edition = "2021"
+publish = false
+
+[dependencies]
+neko520nya-storage.workspace = true
+serde_json.workspace = true

@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 import unittest
 
-from maapetit.agent.time_budget import (
+from neko520nya.agent.time_budget import (
     TimeBudget,
     budget_scope,
     start_budget,

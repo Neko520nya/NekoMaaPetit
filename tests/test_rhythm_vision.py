@@ -15,14 +15,14 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from maapetit.agent import rhythm_charts as rc
-from maapetit.agent import rhythm_vision as rv
-from maapetit.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
-from maapetit.agent.game_view import DisplayProfile, require_game_frame
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.rhythm_audio import Note as AudioNote
-from maapetit.agent.rhythm_song_card import SongCard
-from maapetit.agent.task_control import TaskStopped
+from neko520nya.agent import rhythm_charts as rc
+from neko520nya.agent import rhythm_vision as rv
+from neko520nya.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from neko520nya.agent.game_view import DisplayProfile, require_game_frame
+from neko520nya.agent.navigation.models import GameWindowClosed
+from neko520nya.agent.rhythm_audio import Note as AudioNote
+from neko520nya.agent.rhythm_song_card import SongCard
+from neko520nya.agent.task_control import TaskStopped
 
 
 def _make_samples(
@@ -2270,8 +2270,8 @@ class TestRhythmSessionVisionChart(unittest.TestCase):
 
 class TestAssistRhythmAudioCleanup(unittest.TestCase):
     def test_the_assist_releases_the_keys_when_stopping_the_audio_fails(self) -> None:
-        from maapetit.agent.daily import exploration as exp_mod
-        from maapetit.agent.game_keys import GameKeys
+        from neko520nya.agent.daily import exploration as exp_mod
+        from neko520nya.agent.game_keys import GameKeys
 
         clock = mock.Mock()
         clock.monotonic.return_value = 10.0
@@ -2282,7 +2282,7 @@ class TestAssistRhythmAudioCleanup(unittest.TestCase):
         exp.game_keys = GameKeys()
         exp.frame_viewport = None
         exp._feature_enabled = lambda name, _default: name in (
-            "MaaPetit_Assist_Rhythm", "MaaPetit_Assist_Rhythm_Audio")
+            "Neko520nya_Assist_Rhythm", "Neko520nya_Assist_Rhythm_Audio")
         released: list[bool] = []
         exp._foreground_input = lambda: SimpleNamespace(
             capture_requires_foreground=False, window_alive=lambda: True, minimized=lambda: False,

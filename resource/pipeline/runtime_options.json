@@ -1,51 +1,51 @@
 {
-  "MaaPetit_FocusLost": {
+  "Neko520nya_FocusLost": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "mode": "pause"
     }
   },
-  "MaaPetit_DisplayProfile": {
+  "Neko520nya_DisplayProfile": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "profile": "Windowed16x9"
     }
   },
-  "MaaPetit_MouseMotion": {
+  "Neko520nya_MouseMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "speed": "instant"
     }
   },
-  "MaaPetit_DirectMLAcceleration": {
+  "Neko520nya_DirectMLAcceleration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "enabled": false,
       "device": "auto"
     }
   },
-  "MaaPetit_NetworkReconnect": {
+  "Neko520nya_NetworkReconnect": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "enabled": true,
       "max_retries": 3,
       "max_wait_seconds": 90
     }
   },
-  "MaaPetit_PlayerPositionCalibration": {
+  "Neko520nya_PlayerPositionCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.feature_settings",
+    "custom_action": "neko520nya.feature_settings",
     "custom_action_param": {
       "mode": "image_recognition"
     }

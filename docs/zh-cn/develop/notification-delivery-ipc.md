@@ -13,7 +13,7 @@
 
 命令注册和窗口校验见 `client/src-tauri/src/commands/core_bridge.rs`。涉及 `clawbotLive` 的调用要求桌面主窗口且未启用 `VITE_CLAWBOT_LAB=1`。窗口检查失败时命令直接报错，调用方不会收到逐渠道结果。
 
-已授权的 Web 客户端可通过 `GET /api/notifications/history` 查询脱敏历史，通过 `POST /api/notifications/test` 测试请求中提供的完整配置。测试接口不补入已保存的凭据，传入 `clawbotLive` 或 `systemNotification` 返回 HTTP 403。见 `maapetit-web/src/notifications.rs`。
+已授权的 Web 客户端可通过 `GET /api/notifications/history` 查询脱敏历史，通过 `POST /api/notifications/test` 测试请求中提供的完整配置。测试接口不补入已保存的凭据，传入 `clawbotLive` 或 `systemNotification` 返回 HTTP 403。见 `neko520nya-web/src/notifications.rs`。
 
 旧批量命令 `send_external_notifications` 只返回 `id`、`type`、`success` 和 `error`。旧测试命令 `test_external_notification` 接受自定义标题和正文，返回成功或错误，拒绝 `clawbotLive`、`telegram` 和 `bark`。微信、Telegram 和 Bark 测试使用固定样例的 v2 命令。Telegram 和 Bark 自动投递必须持有宿主授权，直接批量命令对这两个渠道返回 `not_attempted`。
 
@@ -144,7 +144,7 @@ HTTP 400、401、403 表示明确拒绝。429 按 `Retry-After` 整数秒提示�
 | 当前客户端显示的信息少于预期 | `useNotificationHistory.ts` 在页面可见时每 15 秒刷新。主机缺少命令或返回 404 时才回退到 `LatestDelivery`，旧视图不含宿主自动报告。401 或 403 时检查授权 |
 | 提示已受理，设备未显示 | 核对渠道、分段计数和接收端。微信若返回候选成功，仍按待确认处理 |
 
-实现见 `maapetit-notification/src/lib.rs`、`executor.rs`、`submission.rs`、`serverchan_max.rs`、`telegram.rs`、`bark.rs` 和 `maapetit-app/src/delivery_history.rs`。前端类型见 `client/src/notifications/delivery.ts`。
+实现见 `neko520nya-notification/src/lib.rs`、`executor.rs`、`submission.rs`、`serverchan_max.rs`、`telegram.rs`、`bark.rs` 和 `neko520nya-app/src/delivery_history.rs`。前端类型见 `client/src/notifications/delivery.ts`。
 
 ## 投递证据和诊断
 

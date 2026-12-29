@@ -389,7 +389,7 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
     projectInterface,
     projectName: projectInterface?.name,
     projectVersion: projectInterface?.version,
-    clientVersion: typeof __MXU_VERSION__ === 'undefined' ? undefined : __MXU_VERSION__,
+    clientVersion: typeof __NEKO_VERSION__ === 'undefined' ? undefined : __NEKO_VERSION__,
     mode: import.meta.env.DEV ? 'dev' : 'prod',
     maafwVersion,
     os,

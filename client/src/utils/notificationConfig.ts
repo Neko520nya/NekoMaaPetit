@@ -17,7 +17,7 @@ import { explicitChannelId, makeLegacyChannelId, parseLegacyChannelIndex, stored
  *   看到并修复，同时记警告日志。
  */
 const ENC_PREFIX = 'enc:v1:';
-const BASE_KEY = 'MXU-NOTIFICATION';
+const BASE_KEY = 'NEKO-NOTIFICATION';
 
 function buildKey(projectName?: string): string {
   return projectName ? `${BASE_KEY}-${projectName}` : BASE_KEY;

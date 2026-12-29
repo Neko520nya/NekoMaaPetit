@@ -18,7 +18,7 @@ import { useResolvedContent } from '@/services/contentResolver';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { taskStartService } from '@/services/taskStartService';
 import type { SelectedTask } from '@/types/interface';
-import { isMxuSpecialTask, getMxuSpecialTask } from '@/types/specialTasks';
+import { isNekoSpecialTask, getNekoSpecialTask } from '@/types/specialTasks';
 import { isPretaskName, getPretaskItem, buildPretaskDef } from '@/types/pretasks';
 import { getInterfaceLangKey } from '@/i18n';
 import { getTaskDocsPath, openDocsPage } from '@/utils/docsLinks';
@@ -93,22 +93,22 @@ export function TaskDetailPanel({
     ? instanceTaskRunStatus[instanceId]?.[task.id] || 'idle'
     : 'idle';
 
-  const isMxuTask = task ? isMxuSpecialTask(task.taskName) : false;
+  const isNekoTask = task ? isNekoSpecialTask(task.taskName) : false;
   const isPretask = task ? isPretaskName(task.taskName) : false;
-  const mxuSpecialTask = task && isMxuTask ? getMxuSpecialTask(task.taskName) : null;
+  const nekoSpecialTask = task && isNekoTask ? getNekoSpecialTask(task.taskName) : null;
   const pretaskItem =
     task && isPretask ? getPretaskItem(projectInterface, task.taskName) : undefined;
   const taskDef = !task
     ? undefined
-    : isMxuTask
-      ? mxuSpecialTask?.taskDef
+    : isNekoTask
+      ? nekoSpecialTask?.taskDef
       : isPretask
         ? pretaskItem
           ? buildPretaskDef(pretaskItem)
           : undefined
         : projectInterface?.task.find((item) => item.name === task.taskName);
 
-  const rawDescription = isMxuTask
+  const rawDescription = isNekoTask
     ? taskDef?.description
       ? t(taskDef.description)
       : undefined
@@ -152,7 +152,7 @@ export function TaskDetailPanel({
   if (isResourceIncompatible) incompatibleReasons.push(t('taskItem.incompatibleResource'));
   if (isBackgroundIncompatible) incompatibleReasons.push(t('taskRuntime.foregroundOnly'));
 
-  const originalLabel = isMxuTask
+  const originalLabel = isNekoTask
     ? t(taskDef?.label || task.taskName)
     : resolveI18nText(taskDef?.label, langKey) || task.taskName;
   const displayName = task.customName || originalLabel;

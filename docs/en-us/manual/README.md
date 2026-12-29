@@ -1,11 +1,11 @@
 # Overview & Main Interface
 
-MaaPetit is a desktop automation and planning assistant for the *Petit Planet* PC client on Windows. It brings daily reward claims, 3D beacon navigation, auto-fishing modes, auto-cooking, background exploration helpers, and three offline planning workbenches into a single portable app.
+Neko520nya is a desktop automation and planning assistant for the *Petit Planet* PC client on Windows. It brings daily reward claims, 3D beacon navigation, auto-fishing modes, auto-cooking, background exploration helpers, and three offline planning workbenches into a single portable app.
 
 > [!IMPORTANT]
-> **Free & Open-Source Statement**: MaaPetit is 100% free and open-source under `AGPL-3.0-only`. The authors never sell it on any marketplace or charge for activation keys. If you paid a third-party seller for this software, request a refund immediately and report the listing. MirrorChyan is only an optional third-party high-speed download mirror; MaaPetit itself is completely free.
+> **Free & Open-Source Statement**: Neko520nya is 100% free and open-source under `AGPL-3.0-only`. The authors never sell it on any marketplace or charge for activation keys. If you paid a third-party seller for this software, request a refund immediately and report the listing. MirrorChyan is only an optional third-party high-speed download mirror; Neko520nya itself is completely free.
 
-![MaaPetit main interface](../../images/overview-light-en.png)
+![Neko520nya main interface](../../images/overview-light-en.png)
 
 ## Main Window Layout
 
@@ -39,6 +39,6 @@ Read the first two pages once during initial setup, then jump straight to the fe
 | [Settings, Themes & Updates](settings.md) | UI languages, 8 accent colors, game keybinds, local web server (`12701`), incremental updates, and diagnostics |
 | [AI Assistant & MCP Setup](ai-assistant.md) | Connect Claude Code or Codex via local stdio MCP (`ai/mcp_server.py`) for setup inspection and backed-up edits |
 | [FAQ & Troubleshooting](faq.md) | Solutions for runtime errors, black captures, blocked input, HDR color shifts, fishing misses, and log export |
-| [MaaPetit User Agreement](user-agreement.md) | Terms for official builds, `AGPL-3.0-only` license boundaries, local operation scope, automatic updates, and community rules |
-| [MaaPetit Risk Disclaimer](risk-disclaimer.md) | Account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability boundaries |
-| [MaaPetit Privacy and Telemetry Policy](privacy-policy.md) | Local processing, scope and caps of the three optional telemetry channels, network recipient list, retention, and deletion rights |
+| [Neko520nya User Agreement](user-agreement.md) | Terms for official builds, `AGPL-3.0-only` license boundaries, local operation scope, automatic updates, and community rules |
+| [Neko520nya Risk Disclaimer](risk-disclaimer.md) | Account penalty risks, irreversible automated actions, emergency stop hotkeys, third-party tool warnings, and liability boundaries |
+| [Neko520nya Privacy and Telemetry Policy](privacy-policy.md) | Local processing, scope and caps of the three optional telemetry channels, network recipient list, retention, and deletion rights |

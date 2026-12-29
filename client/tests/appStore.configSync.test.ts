@@ -101,7 +101,7 @@ import {
   hasPendingConfigSave,
   useAppStore,
 } from '@/stores/appStore';
-import { pinnedOpacity, type MxuConfig } from '@/types/config';
+import { pinnedOpacity, type NekoConfig } from '@/types/config';
 import { makeLegacyChannelId } from '@/utils/lockedSecrets';
 import type { ProjectInterface } from '@/types/interface';
 import { generateTaskPipelineOverride } from '@/utils/pipelineOverride';
@@ -127,7 +127,7 @@ function createMemoryStorage(): Storage {
 }
 
 const TEST_INTERFACE: ProjectInterface = {
-  name: 'MaaPetit',
+  name: 'Neko520nya',
   version: '0.2.2',
   controller: [{ name: 'win32_ctrl', type: 'Win32' }],
   resource: [{ name: 'default_res', path: 'resource' }],
@@ -138,7 +138,7 @@ const TEST_INTERFACE: ProjectInterface = {
   option: {},
 };
 
-function makeConfig(overrides: Partial<MxuConfig> = {}): MxuConfig {
+function makeConfig(overrides: Partial<NekoConfig> = {}): NekoConfig {
   return {
     version: '1.0',
     instances: [
@@ -221,8 +221,8 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
 
     useAppStore.setState({
       projectInterface: TEST_INTERFACE,
-      dataPath: 'D:/MaaPetit',
-      basePath: 'D:/MaaPetit',
+      dataPath: 'D:/Neko520nya',
+      basePath: 'D:/Neko520nya',
     });
   });
 
@@ -243,11 +243,11 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
 
   it.each([undefined, false, true])('loads built-in switches as the queue resolves them (saved=%s)', (saved) => {
     const config = makeConfig();
-    const key = '__MXU_KILLPROC_SELF_OPTION__';
+    const key = '__NEKO_KILLPROC_SELF_OPTION__';
     const task = config.instances[0].tasks[0];
-    task.taskName = '__MXU_KILLPROC__';
+    task.taskName = '__NEKO_KILLPROC__';
     task.optionValues = {
-      __MXU_KILLPROC_NAME_OPTION__: { type: 'input', values: { process_name: 'example.exe' } },
+      __NEKO_KILLPROC_NAME_OPTION__: { type: 'input', values: { process_name: 'example.exe' } },
     };
     if (saved !== undefined) task.optionValues[key] = { type: 'switch', value: saved };
     const original = structuredClone(task.optionValues);
@@ -257,7 +257,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     store.importConfig(config);
     const loaded = useAppStore.getState().instances[0].selectedTasks[0];
     const [override] = JSON.parse(generateTaskPipelineOverride(loaded, TEST_INTERFACE));
-    const params = override.MXU_KILLPROC.custom_action_param;
+    const params = override.NEKO_KILLPROC.custom_action_param;
     expect(params).toEqual(saved === false ? { kill_self: false, process_name: 'example.exe' } : { kill_self: true });
     expect(loaded.optionValues).toEqual({ ...original, [key]: { type: 'switch', value: params.kill_self } });
     expect(useAppStore.getState().recentlyClosed[0].tasks[0].optionValues).toEqual(loaded.optionValues);
@@ -270,7 +270,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     const flow = config.instances[1];
     flow.tasks[0].enabledByController = { win32_ctrl: false, other: true };
     flow.tasks.push({
-      id: 'builtin', taskName: '__MXU_SLEEP__', enabled: false,
+      id: 'builtin', taskName: '__NEKO_SLEEP__', enabled: false,
       enabledByController: { win32_ctrl: true, other: false }, optionValues: {},
     });
     const original = structuredClone(flow.tasks);
@@ -283,7 +283,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     else await vi.advanceTimersByTimeAsync(600);
 
     expect(h.saved).toHaveLength(1);
-    const saved = h.saved.at(-1)!.config as unknown as MxuConfig;
+    const saved = h.saved.at(-1)!.config as unknown as NekoConfig;
     expect(saved.instances[1].tasks.map((t) => t.enabledByController))
       .toEqual(original.map((t) => t.enabledByController));
     expect(saved.instances[1].tasks.map((t) => t.enabled)).toEqual([false, true]);
@@ -292,7 +292,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
 
     store.toggleTaskEnabled(flow.id, 'builtin');
     await flushSaveConfigAsync();
-    const edited = h.saved.at(-1)!.config as unknown as MxuConfig;
+    const edited = h.saved.at(-1)!.config as unknown as NekoConfig;
     expect(edited.instances[1].tasks[1].enabledByController).toEqual({ win32_ctrl: false, other: false });
   });
 
@@ -321,7 +321,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     else store.toggleTaskEnabled(flow.id, 'task-1');
     await flushSaveConfigAsync();
 
-    const saved = h.saved.at(-1)!.config as unknown as MxuConfig;
+    const saved = h.saved.at(-1)!.config as unknown as NekoConfig;
     const task = saved.instances[0].tasks[0];
     expect(saved.instances[0].controllerName).toBe('linux_ctrl');
     expect(saved.instances[1].controllerName).toBeUndefined();
@@ -360,15 +360,15 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     useAppStore.getState().importConfig(makeConfig());
     const config = makeConfig();
     const task = config.instances[0].tasks[0];
-    task.taskName = '__MXU_LAUNCH__';
+    task.taskName = '__NEKO_LAUNCH__';
     task.optionValues = {
-      __MXU_LAUNCH_OPTION__: { type: 'input', values: { program: 'demo.exe', args: '--sample' } },
-      __MXU_LAUNCH_WAIT_OPTION__: { type: 'switch', value: true },
+      __NEKO_LAUNCH_OPTION__: { type: 'input', values: { program: 'demo.exe', args: '--sample' } },
+      __NEKO_LAUNCH_WAIT_OPTION__: { type: 'switch', value: true },
     };
     const expected = {
       ...task.optionValues,
-      __MXU_LAUNCH_SKIP_OPTION__: { type: 'switch', value: false },
-      __MXU_LAUNCH_CMD_OPTION__: { type: 'switch', value: false },
+      __NEKO_LAUNCH_SKIP_OPTION__: { type: 'switch', value: false },
+      __NEKO_LAUNCH_CMD_OPTION__: { type: 'switch', value: false },
     };
     useAppStore.getState().importConfig(config, { preserveLocalState: true });
     expect(useAppStore.getState().instances[0].selectedTasks[0].optionValues).toEqual(expected);
@@ -393,7 +393,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     // The Web UI edits an unrelated setting, then the desktop receives the saved config.
     useAppStore.getState().setMultiAccountStats(false);
     await flushSaveConfigAsync();
-    const saved = h.saved.at(-1)!.config as unknown as MxuConfig;
+    const saved = h.saved.at(-1)!.config as unknown as NekoConfig;
     expect(saved.settings.exploration).toEqual(exploration);
     setTauriEnv(true);
     useAppStore.getState().importConfig(saved, { preserveLocalState: true });
@@ -424,7 +424,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     useAppStore.getState().setConfigPersistenceReady(true);
     useAppStore.getState().setStarOrderOptions({ ...current, quiet: false });
     await flushSaveConfigAsync();
-    const saved = h.saved.at(-1)!.config as unknown as MxuConfig;
+    const saved = h.saved.at(-1)!.config as unknown as NekoConfig;
     useAppStore.getState().importConfig(saved);
     expect(useAppStore.getState().explorationSettings.starOrderOptions).toEqual({ ...options, quiet: false });
   });
@@ -439,7 +439,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     await flushSaveConfigAsync();
 
     expect(h.saved).toHaveLength(1);
-    const saved = h.saved[0].config as unknown as MxuConfig;
+    const saved = h.saved[0].config as unknown as NekoConfig;
     expect(saved.settings.interfaceMotionEnabled).toBe(false);
 
     useAppStore.getState().setInterfaceMotionEnabled(true);
@@ -487,7 +487,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     store.setConfigPersistenceReady(true);
     store.updateInstance('tab-1', { name: 'Night' });
     await flushSaveConfigAsync();
-    const saved = h.saved[0].config as unknown as MxuConfig;
+    const saved = h.saved[0].config as unknown as NekoConfig;
     expect(saved.instances[0].schedulePolicies).toEqual([
       { ...range, endTimes: { '00:00': '03:50', '23:00': '01:00' } }, { ...policy, id: 'bad' },
     ]);
@@ -521,7 +521,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     setTauriEnv(true);
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Neko520nya_CloseGame' }],
     } });
     const config = makeConfig();
     const flow = config.instances[0];
@@ -539,7 +539,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     useAppStore.getState().setConfigPersistenceReady(true);
     await flushSaveConfigAsync();
     expect(h.saved).toHaveLength(1);
-    const saved = h.saved[0].config as unknown as MxuConfig;
+    const saved = h.saved[0].config as unknown as NekoConfig;
     expect(saved.instances[0].schedulePolicies?.[0].enabled).toBe(false);
     expect(useAppStore.getState().importConfig(saved)).toEqual([]);
     await flushSaveConfigAsync();
@@ -551,21 +551,21 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     const store = useAppStore.getState();
     store.importConfig(makeConfig());
     store.setConfigPersistenceReady(true);
-    const powerId = store.addMxuSpecialTask('tab-1', '__MXU_POWER__');
-    store.setTaskOptionValue('tab-1', powerId, '__MXU_POWER_OPTION__', { type: 'select', caseName: 'mute' });
-    store.addMxuSpecialTask('tab-1', '__MXU_KILLPROC__', { process_name: 'example.exe' }, {
-      switchOverrides: { __MXU_KILLPROC_SELF_OPTION__: false },
+    const powerId = store.addNekoSpecialTask('tab-1', '__NEKO_POWER__');
+    store.setTaskOptionValue('tab-1', powerId, '__NEKO_POWER_OPTION__', { type: 'select', caseName: 'mute' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_KILLPROC__', { process_name: 'example.exe' }, {
+      switchOverrides: { __NEKO_KILLPROC_SELF_OPTION__: false },
     });
-    store.addMxuSpecialTask('tab-1', '__MXU_SLEEP__', { sleep_time: '47' });
-    store.addMxuSpecialTask('tab-1', '__MXU_WAITUNTIL__', { target_time: '17:35' });
-    store.addMxuSpecialTask('tab-1', '__MXU_NOTIFY__', { title: 'Reminder', body: 'Done' });
-    store.addMxuSpecialTask('tab-1', '__MXU_LAUNCH__', { program: 'demo.exe', args: '--sample' });
-    store.addMxuSpecialTask('tab-1', '__MXU_WEBHOOK__', { url: 'https://example.invalid/test' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_SLEEP__', { sleep_time: '47' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_WAITUNTIL__', { target_time: '17:35' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_NOTIFY__', { title: 'Reminder', body: 'Done' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_LAUNCH__', { program: 'demo.exe', args: '--sample' });
+    store.addNekoSpecialTask('tab-1', '__NEKO_WEBHOOK__', { url: 'https://example.invalid/test' });
     const before = useAppStore.getState().instances[0].selectedTasks;
     store.removeInstance('tab-1');
     if (reload) {
       await flushSaveConfigAsync();
-      store.importConfig(h.saved.at(-1)!.config as unknown as MxuConfig);
+      store.importConfig(h.saved.at(-1)!.config as unknown as NekoConfig);
     }
 
     const reopenedId = store.reopenRecentlyClosed('tab-1');
@@ -575,8 +575,8 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
       const task = tasks.find((t) => t.taskName === taskName)!;
       return JSON.parse(generateTaskPipelineOverride(task, TEST_INTERFACE))[0][entry].custom_action_param;
     };
-    expect.soft(parameters('__MXU_POWER__', 'MXU_POWER')).toEqual({ power_action: 'mute' });
-    expect.soft(parameters('__MXU_KILLPROC__', 'MXU_KILLPROC')).toEqual({
+    expect.soft(parameters('__NEKO_POWER__', 'NEKO_POWER')).toEqual({ power_action: 'mute' });
+    expect.soft(parameters('__NEKO_KILLPROC__', 'NEKO_KILLPROC')).toEqual({
       kill_self: false, process_name: 'example.exe',
     });
     expect(tasks.map((t) => t.optionValues)).toEqual(before.map((t) => t.optionValues));
@@ -618,7 +618,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
   ])('migrates schedules using the active controller (spot=$spotOn, work=$workOn)', ({ savedSpot, spotOn, workOn, keep }) => {
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Neko520nya_CloseGame' }],
     } });
     const config = makeConfig();
     const flow = config.instances[0];
@@ -648,7 +648,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     config.instances[0].schedulePolicies = [policy];
     useAppStore.setState({ projectInterface: {
       ...TEST_INTERFACE,
-      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'MaaPetit_CloseGame' }],
+      task: [...TEST_INTERFACE.task, { name: 'close_game', entry: 'Neko520nya_CloseGame' }],
     } });
     useAppStore.getState().importConfig(config);
     const migrated = useAppStore.getState().instances[0];
@@ -736,7 +736,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     expect(useAppStore.getState().debugOverlay.antiCapture).toBe(true);
     await flushSaveConfigAsync();
     expect(h.saved).toHaveLength(1);
-    const saved = h.saved[0].config as unknown as MxuConfig;
+    const saved = h.saved[0].config as unknown as NekoConfig;
     setDebugOverlay({ antiCapture: false });
     setFishingOverlay({ antiCapture: true });
     expect(useAppStore.getState().debugOverlay.antiCapture).toBe(false);
@@ -956,7 +956,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     expect(useAppStore.getState().activeInstanceId).toBe('tab-1');
   });
 
-  it.each(['daily_reward', '__MXU_SLEEP__', '__MXU_PRETASK__prepare'])(
+  it.each(['daily_reward', '__NEKO_SLEEP__', '__NEKO_PRETASK__prepare'])(
     'keeps one-shot and panel state in the original flow when task IDs repeat (%s)',
     (taskName) => {
       useAppStore.setState({ projectInterface: { ...TEST_INTERFACE, pretask: { name: 'prepare', exec: 'prepare' } } });
@@ -1011,7 +1011,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     const store = useAppStore.getState();
     store.importConfig(config);
     store.setTaskRunOnce('tab-1', task.id, true);
-    task.taskName = '__MXU_PRETASK__start_game_macos';
+    task.taskName = '__NEKO_PRETASK__start_game_macos';
     store.importConfig(config, { preserveLocalState: true });
     expect(useAppStore.getState().instances[0].selectedTasks[0]).toMatchObject({ taskName: 'start_game', runOnce: true });
     store.importConfig(config);
@@ -1158,7 +1158,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     release();
     await flushSaveConfigAsync();
     expect(h.saved.map(({ config }) => {
-      const settings = config.settings as MxuConfig['settings'];
+      const settings = config.settings as NekoConfig['settings'];
       return [settings.exploration?.AssistFertilizerReminder, settings.externalNotification?.delivery.enable];
     })).toEqual([[true, false], [true, true], [false, false], [true, true]]);
     expect(hasPendingConfigSave()).toBe(false);
@@ -1182,7 +1182,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     const pending = Promise.withResolvers<boolean>();
     const uploads: unknown[] = [];
     h.saveImpl = async (_, config) => {
-      uploads.push((config.settings as MxuConfig['settings']).externalNotification?.configs[0]);
+      uploads.push((config.settings as NekoConfig['settings']).externalNotification?.configs[0]);
       return uploads.length === 1 ? pending.promise : true;
     };
     const save = commitPairedChannel(original, paired, () => true);
@@ -1358,7 +1358,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     initial.settings.externalNotification = {
       delivery: { enable: true },
       configs: [null, { type: 'customWebhook', id: 'remove' }, { type: 'customWebhook', id: '' }],
-    } as unknown as NonNullable<MxuConfig['settings']['externalNotification']>;
+    } as unknown as NonNullable<NekoConfig['settings']['externalNotification']>;
     useAppStore.getState().importConfig(initial);
     useAppStore.getState().setConfigPersistenceReady(true);
     const uploaded: number[] = [];
@@ -1512,7 +1512,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(h.saved[0].config.settings).toMatchObject({ gameServer: 'us' });
     expect(h.saved[0].config.settings).not.toHaveProperty('aggregatorSource');
-    useAppStore.getState().importConfig(h.saved[0].config as unknown as MxuConfig);
+    useAppStore.getState().importConfig(h.saved[0].config as unknown as NekoConfig);
     expect(useAppStore.getState().gameServer).toBe('us');
   });
 
@@ -1548,7 +1548,7 @@ describe('multi-client config sync stability (WebUI + Desktop)', () => {
     setWindowPin({ opacity: 65 });
     await vi.advanceTimersByTimeAsync(1000);
     expect(h.saved).toHaveLength(1);
-    const saved = h.saved[0].config as unknown as MxuConfig;
+    const saved = h.saved[0].config as unknown as NekoConfig;
     expect(saved.settings.windowPinOpacity).toBe(65);
 
     importConfig(saved);

@@ -7,7 +7,7 @@ import { isControllerAllowed, isResourceAllowed } from '@/stores/helpers';
 import { useShallow } from 'zustand/react/shallow';
 import { OptionEditor, SwitchGrid, switchHasNestedOptions } from '@/components/OptionEditor';
 import { isOptionModifiedFromDefault, splitPrimaryAndAdvancedOptions } from '@/utils/optionHelpers';
-import { findMxuOptionByKey } from '@/types/specialTasks';
+import { findNekoOptionByKey } from '@/types/specialTasks';
 import { getInterfaceLangKey } from '@/i18n';
 
 /** 选项分组项类型 */
@@ -63,11 +63,11 @@ export function OptionListRenderer({
 
   const [advancedExpanded, setAdvancedExpanded] = useState(false);
 
-  // 获取选项定义（支持 MXU 特殊任务）
+  // 获取选项定义（支持 NEKO 特殊任务）
   const getOptionDef = useCallback(
     (optionKey: string) => {
-      const isMxuOption = optionKey.startsWith('__MXU_');
-      return isMxuOption ? findMxuOptionByKey(optionKey) : projectInterface?.option?.[optionKey];
+      const isNekoOption = optionKey.startsWith('__NEKO_');
+      return isNekoOption ? findNekoOptionByKey(optionKey) : projectInterface?.option?.[optionKey];
     },
     [projectInterface?.option],
   );
@@ -132,13 +132,13 @@ export function OptionListRenderer({
       const optionDef = getOptionDef(optionKey);
       const value = optionValues[optionKey];
       const isChecked = value?.type === 'switch' ? value.value : false;
-      const isMxuOption = optionKey.startsWith('__MXU_');
+      const isNekoOption = optionKey.startsWith('__NEKO_');
 
-      // 对于 MXU 内置选项，使用 t() 翻译；否则使用 resolveI18nText
-      const label = isMxuOption
+      // 对于 NEKO 内置选项，使用 t() 翻译；否则使用 resolveI18nText
+      const label = isNekoOption
         ? t(optionDef?.label || optionKey)
         : resolveI18nText(optionDef?.label, langKey) || optionKey;
-      const description = isMxuOption
+      const description = isNekoOption
         ? optionDef?.description
           ? t(optionDef.description)
           : undefined

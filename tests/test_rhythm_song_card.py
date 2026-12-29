@@ -1,4 +1,4 @@
-"""Offline tests for the song card reader (``maapetit.agent.rhythm_song_card``)."""
+"""Offline tests for the song card reader (``neko520nya.agent.rhythm_song_card``)."""
 from __future__ import annotations
 
 import math
@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import cv2
 import numpy as np
 
-from maapetit.agent import rhythm_song_card as sc
-from maapetit.agent.game_audio import AudioBlock
-from maapetit.agent.rhythm_audio import DEFAULT_TEMPLATE_DIR
-from maapetit.agent.rhythm_charts import load_library
+from neko520nya.agent import rhythm_song_card as sc
+from neko520nya.agent.game_audio import AudioBlock
+from neko520nya.agent.rhythm_audio import DEFAULT_TEMPLATE_DIR
+from neko520nya.agent.rhythm_charts import load_library
 
 LIBRARY = load_library()
 HEADER = sc._load_template(sc.app_root() / "resource" / "image" / "rhythm" / "song_card_header.png")

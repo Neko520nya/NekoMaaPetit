@@ -1,4 +1,4 @@
-# MaaPetit 界面样式
+# Neko520nya 界面样式
 
 ## 组件怎么选
 
@@ -7,7 +7,7 @@
 - 图鉴短标签用 `mp-badge` 搭配 `mp-badge-neutral`、`mp-badge-accent` 或 `mp-chip-gold` 等品质色。状态胶囊用 `mp-pill` 搭配 `mp-pill-ok` 等状态。
 - 分段页签用 `Segmented`，需要自定义点击行为或图标时，在 `mp-segmented` 内使用 `SegmentedButton` 和 `active`。图鉴布局切换沿用 `HandbookLayoutToggle`。
 - 连续数值用 `Slider`，为它提供 `label` 或与外部标签关联的 `id`。图鉴收集标记用 `CollectionCheck`，表格和紧凑列表可以传 `compact`。
-- 页面负责排列、可用宽度和响应式布局。需要新控件尺寸时先在 `src/maapetit.css` 补齐公共变体。
+- 页面负责排列、可用宽度和响应式布局。需要新控件尺寸时先在 `src/neko520nya.css` 补齐公共变体。
 
 | 高度 | 按钮 | 输入、下拉 |
 | --- | --- | --- |
