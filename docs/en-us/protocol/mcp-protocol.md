@@ -3,7 +3,7 @@
 `src/neko520nya/mcp/` (`python -m neko520nya.mcp`) implements a self-contained Model Context Protocol (MCP) server using only the Python 3.12 standard library. It enables a user's own AI client to inspect first-time setup status, read the user manual, and edit task queues or options in `config/neko-Neko520nya.json`. (A deprecated shim remains at `ai/mcp_server.py` until `v0.4.0`.)
 
 > [!IMPORTANT]
-> `src/neko520nya/mcp/` (`ai/mcp_server.py`) exposes **12 tools over `stdio` and zero `resources/*` or `prompts/*` endpoints**. It never starts tasks, manipulates the game window, or makes network requests.
+> `src/neko520nya/mcp/` (`python -m neko520nya.mcp`) exposes **12 tools over `stdio` and zero `resources/*` or `prompts/*` endpoints**. It never starts tasks, manipulates the game window, or makes network requests.
 
 ## Transport & Protocol Metadata
 

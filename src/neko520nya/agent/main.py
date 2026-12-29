@@ -48,6 +48,7 @@ import neko520nya.agent.action.island_map
 import neko520nya.agent.action.map_player_locate
 import neko520nya.agent.action.minimap_goto
 import neko520nya.agent.action.motion_calibrate_action
+import neko520nya.agent.action.music_play
 import neko520nya.agent.action.npc_chat
 import neko520nya.agent.action.open_meteors
 import neko520nya.agent.action.recipe_explore
@@ -57,11 +58,13 @@ import neko520nya.agent.action.shop_item_scan
 import neko520nya.agent.action.star_visit
 import neko520nya.agent.action.start_game
 import neko520nya.agent.action.tree_chopping
+import neko520nya.agent.action.tree_chopping_pickup
 import neko520nya.agent.next.wiring.album_scan  # refactored edition (neko520nya.agent.next)
 import neko520nya.agent.next.wiring.bag_scan  # refactored edition (neko520nya.agent.next)
 import neko520nya.agent.next.wiring.cooking_inventory_scan  # refactored edition (neko520nya.agent.next)
 import neko520nya.agent.next.wiring.cooking_recipe_scan  # refactored edition (neko520nya.agent.next)
 import neko520nya.agent.next.wiring.cooking_auto_cook  # refactored edition (neko520nya.agent.next)
+import neko520nya.agent.next.wiring.cooking_value_cook  # refactored edition (neko520nya.agent.next)
 import neko520nya.agent.recognition.ui_template
 
 

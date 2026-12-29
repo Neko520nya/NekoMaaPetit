@@ -6,7 +6,7 @@ Neko520nya separates UI configuration, visual task execution, and external setup
 
 | Specification | Files on Disk | Producer & Consumer | Validation Gate |
 | --- | --- | --- | --- |
-| [Interface & Task Schema](interface-schema.md) | `interface.json`, `tasks/*.json`, `options/*.json`, `resource/i18n/*.json` | Read by the Tauri/React client (`neko`), `scripts/release.py`, and `ai/mcp_server.py` to build task queues, settings panels, and `pipeline_override` patches | `python scripts/release.py check` and `tests/test_i18n_integrity.py` |
+| [Interface & Task Schema](interface-schema.md) | `interface.json`, `tasks/*.json`, `options/*.json`, `resource/i18n/*.json` | Read by the Tauri/React client (`neko`), `scripts/release.py`, and the MCP server (`python -m neko520nya.mcp`) to build task queues, settings panels, and `pipeline_override` patches | `python scripts/release.py check` and `tests/test_i18n_integrity.py` |
 | [Pipeline & Model Spec](pipeline-schema.md) | `resource/pipeline/*.json`, `resource/model/**`, `build/resource-models.lock.json`, `agent/action/*.py`, `agent/recognition/*.py` | Loaded by MaaFramework 5.14.2 and dispatched over IPC to the embedded Python 3.12.10 Agent | `python scripts/release.py check` (SHA-256 lock) and `verify_runtime()` bundle load |
 | [MCP Tool Protocol](mcp-protocol.md) | `src/neko520nya/mcp/`, `config/neko-Neko520nya.json`, `config/ai-backups/*.json` | Exposes 12 local JSON-RPC 2.0 tools over `stdio` so external AI clients can inspect or edit user configuration while `Neko520nya.exe` is closed | `tests/test_docs_and_mcp.py`, `tests/test_mcp_presets_and_tasks.py` |
 
