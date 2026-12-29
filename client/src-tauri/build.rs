@@ -7,6 +7,15 @@ const PLACEHOLDER_INDEX_HTML: &str =
     "<!DOCTYPE html><html><body>Frontend not built. Run <code>pnpm build</code> first.</body></html>";
 
 fn main() {
+    // 随机构建种子：CI 每日随机构建时通过 NEKO_BUILD_SEED 注入，
+    // 让每次构建产出的二进制互不相同（本地未设置时为 "local"）。
+    println!("cargo:rerun-if-env-changed=NEKO_BUILD_SEED");
+    if let Ok(seed) = std::env::var("NEKO_BUILD_SEED") {
+        if !seed.is_empty() {
+            println!("cargo:rustc-env=NEKO_BUILD_SEED={seed}");
+        }
+    }
+
     // Rebuild embedded Windows resources when the application icons or client version change.
     println!("cargo:rerun-if-changed=icons/icon.ico");
     println!("cargo:rerun-if-changed=icons/icon.png");

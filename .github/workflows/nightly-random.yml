@@ -1,0 +1,179 @@
+name: Nightly Random Build (Windows x64)
+
+# 每天一次「完全随机」构建：
+# - 每次生成一个随机种子，编译进客户端（BUILD_SEED）并写入日志；
+# - 编译产物 exe 追加随机长度的随机数据（overlay），使每次产物的字节、哈希、大小都不同；
+# - 打包后把产物挂到滚动 prerelease（tag: nightly），主页下载直接指向该 tag 的固定资产名。
+on:
+  schedule:
+    - cron: '0 18 * * *' # UTC 18:00 = 北京时间 02:00
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: '随机种子（留空则每次自动生成）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly-random-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    outputs:
+      seed: ${{ steps.seed.outputs.seed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Generate random seed
+        id: seed
+        shell: pwsh
+        run: |
+          $seed = '${{ inputs.seed }}'
+          if (-not $seed) {
+            $bytes = New-Object byte[] 16
+            [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+            $seed = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+          }
+          "seed=$seed" >> $env:GITHUB_OUTPUT
+          "NEKO_BUILD_SEED=$seed" >> $env:GITHUB_ENV
+          Write-Host "Build seed: $seed"
+
+      - name: Exclude build directories from Windows Defender
+        shell: pwsh
+        run: |
+          try {
+            $paths = @(
+              $env:GITHUB_WORKSPACE,
+              (Join-Path $env:USERPROFILE '.cargo')
+            ) | Where-Object { $_ }
+            foreach ($p in $paths) {
+              Add-MpPreference -ExclusionPath $p -ErrorAction SilentlyContinue
+            }
+          } catch {
+            Write-Warning "Skipping Windows Defender exclusion: $_"
+          }
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Restore runtime download cache
+        uses: actions/cache@v5
+        with:
+          path: .build/downloads
+          key: runtime-downloads-v1-${{ runner.os }}-${{ hashFiles('build/runtime.lock.json') }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: client/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+      - name: Install pinned Rust toolchain
+        shell: pwsh
+        run: rustup show
+      - name: Restore Rust compilation cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client/src-tauri
+          prefix-key: v1-rust
+          cache-on-failure: false
+      - name: Build Windows desktop client
+        shell: pwsh
+        env:
+          CARGO_INCREMENTAL: '0'
+        run: ./scripts/build.ps1 -Action Build
+
+      - name: Randomize compiled executables
+        shell: pwsh
+        run: |
+          $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+          $targets = @(
+            'client/src-tauri/target/release/neko.exe',
+            'client/src-tauri/target/release/nekomaapetitd.exe'
+          )
+          foreach ($exe in $targets) {
+            if (-not (Test-Path -LiteralPath $exe)) { throw "Missing compiled executable: $exe" }
+            $lenBytes = New-Object byte[] 4
+            $rng.GetBytes($lenBytes)
+            $length = 256 + ([BitConverter]::ToUInt32($lenBytes, 0) % 3840)
+            $pad = New-Object byte[] $length
+            $rng.GetBytes($pad)
+            $stream = [System.IO.File]::Open($exe, 'Append', 'Write')
+            try { $stream.Write($pad, 0, $pad.Length) } finally { $stream.Dispose() }
+            Write-Host ("Randomized {0}: +{1} bytes" -f $exe, $length)
+          }
+
+      - name: Package release packages
+        shell: pwsh
+        run: |
+          uv run --no-project python scripts/release.py package --installer skip
+          if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed' }
+
+      - name: Rename artifacts for the nightly channel
+        id: assets
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Path artifacts -Filter 'NekoMaaPetit-v*-win-x86_64.zip' | Select-Object -First 1
+          $src = Get-ChildItem -Path artifacts -Filter 'NekoMaaPetit-v*-source.zip' | Select-Object -First 1
+          $sums = Get-ChildItem -Path artifacts -Filter 'NekoMaaPetit-v*-SHA256SUMS.txt' | Select-Object -First 1
+          if (-not $zip -or -not $src -or -not $sums) { throw 'Missing packaged artifacts' }
+          Move-Item -LiteralPath $zip.FullName -Destination (Join-Path $zip.DirectoryName 'NekoMaaPetit-nightly-win-x86_64.zip') -Force
+          Move-Item -LiteralPath $src.FullName -Destination (Join-Path $src.DirectoryName 'NekoMaaPetit-nightly-source.zip') -Force
+          Move-Item -LiteralPath $sums.FullName -Destination (Join-Path $sums.DirectoryName 'NekoMaaPetit-nightly-SHA256SUMS.txt') -Force
+          Get-ChildItem -Path artifacts -File | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: NekoMaaPetit-Windows-x64-nightly
+          path: |
+            artifacts/NekoMaaPetit-nightly-win-x86_64.zip
+            artifacts/NekoMaaPetit-nightly-source.zip
+            artifacts/NekoMaaPetit-nightly-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: NekoMaaPetit-Windows-x64-nightly
+          path: artifacts
+      - name: Publish to the rolling nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SEED="${{ needs.build.outputs.seed }}"
+          NOTES="每日随机构建（Windows x64）。
+
+          - 构建时间（UTC）：$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          - 随机种子：${SEED}
+          - 该构建每次产出的二进制哈希都不同，用于降低静态特征被直接匹配的可能。
+          - 非官方分支产物，不保证不被封号，使用风险自担。
+
+          文件名固定，内容每天覆盖；历史构建请看 Actions 的 artifact（保留 30 天）。"
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release edit nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease
+          else
+            gh release create nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease --latest=false
+          fi
+          gh release upload nightly \
+            artifacts/NekoMaaPetit-nightly-win-x86_64.zip \
+            artifacts/NekoMaaPetit-nightly-source.zip \
+            artifacts/NekoMaaPetit-nightly-SHA256SUMS.txt \
+            --clobber

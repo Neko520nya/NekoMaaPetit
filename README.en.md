@@ -8,9 +8,9 @@
 
 ✨ An automation & companion assistant for *Petit Planet* (《星布谷地》) ✨
 
-[![Release](https://img.shields.io/github/v/release/nekomaapetit/NekoMaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/NekoMaaPetit/releases)
-[![Stars](https://img.shields.io/github/stars/nekomaapetit/NekoMaaPetit?color=d6a24a)](https://github.com/neko520nya/NekoMaaPetit/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/nekomaapetit/NekoMaaPetit/total?color=4a9f76)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![Release](https://img.shields.io/github/v/release/neko520nya/NekoMaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![Stars](https://img.shields.io/github/stars/neko520nya/NekoMaaPetit?color=d6a24a)](https://github.com/neko520nya/NekoMaaPetit/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/neko520nya/NekoMaaPetit/total?color=4a9f76)](https://github.com/neko520nya/NekoMaaPetit/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/neko520nya/NekoMaaPetit/releases)
 [![QQ Group](https://img.shields.io/badge/QQ%20Group-1131051992%20%7C%201139251633%20%7C%201129074063%20%7C%201140330401%20%7C%20633120135-4c8bf5)](#community--feedback)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-54665e)](LICENSE)
@@ -19,9 +19,23 @@ Built on MaaFramework and local vision models for *Petit Planet*: daily reward c
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[Website](https://neko520nya.com) · [Download Latest](https://github.com/neko520nya/NekoMaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
+[Website](https://neko520nya.com) · [Download daily random build](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
 
 </div>
+
+> [!IMPORTANT]
+> **This is an unofficial fork, not the official MaaPetit build.** Maintained by Neko520nya on top of the upstream source; every change is open and verifiable.
+>
+> Changes relative to upstream:
+>
+> - Removed the client/installer integrity verification (integrity manifest + signature) code, UI and build steps;
+> - Removed the always-on, non-disableable forced auto-update (no auto check, auto download, auto install or auto restart); updates are now manual;
+> - Update source points at this fork; downloads go through the daily random build;
+> - Removed telemetry endpoint configuration (Sentry DSN and upload URLs); this build reports no diagnostics;
+> - Renamed program/brand identifiers (MaaPetit → NekoMaaPetit, MXU → NEKO, ...) and cleaned local path strings left in model files;
+> - Added a daily random build: each run injects a random seed into the binary and appends random bytes to the executables, so every artifact has a different hash and size.
+>
+> **No ban-prevention guarantee.** These changes only reduce the chance of static feature matching; they cannot stop the game from detecting or banning the account. Use at your own risk.
 
 > [!CAUTION]
 >
@@ -50,15 +64,18 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## Download & Installation
 
-Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and choose the package for your platform:
+Downloads come from the **daily random build** (fixed file names, content replaced every day; see the [nightly prerelease](https://github.com/neko520nya/NekoMaaPetit/releases/tag/nightly)):
+
+- Windows x64 portable: [NekoMaaPetit-nightly-win-x86_64.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip)
+- Checksums: [NekoMaaPetit-nightly-SHA256SUMS.txt](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-SHA256SUMS.txt)
+- Source: [NekoMaaPetit-nightly-source.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-source.zip)
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | Installer recommended (supports silent background updates); portable `.zip` runs `NekoMaaPetit.exe` after full extraction into a normal folder |
-| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Apple Silicon only (macOS 14+), drag the DMG app into Applications ([macOS Guide](docs/en-us/manual/macos.md)) |
-| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Portable archive; extract and run `./NekoMaaPetit.sh` |
+| Windows x64 | [![Nightly x64](https://img.shields.io/badge/Nightly-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) | Portable archive; extract fully into a normal folder and run `NekoMaaPetit.exe` |
+| macOS / Linux | — | This fork's daily random build only produces Windows x64; build other platforms from source |
 
-> `*.patch.zip` and `*-update.json` files in Release assets are strictly for in-app auto-updates—do **not** download or extract them manually.
+> This fork publishes no `*.patch.zip` delta packages; updates are manual check + manual download.
 
 For browser-only control, run `nekomaapetitd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
 
@@ -160,16 +177,16 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
 Thanks to everyone who contributed code, reported issues, and shared in-game samples!
 
 <a href="https://github.com/neko520nya/NekoMaaPetit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=nekomaapetit/NekoMaaPetit" alt="Contributors" />
+  <img src="https://contrib.rocks/image?repo=neko520nya/NekoMaaPetit" alt="Contributors" />
 </a>
 
 ## Star History
 
-<a href="https://www.star-history.com/#nekomaapetit/NekoMaaPetit&Date">
+<a href="https://www.star-history.com/#neko520nya/NekoMaaPetit&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date" />
  </picture>
 </a>
 

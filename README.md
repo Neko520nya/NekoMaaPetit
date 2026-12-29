@@ -8,9 +8,9 @@
 
 一款《星布谷地》（Petit Planet）游戏小助手
 
-[![版本](https://img.shields.io/github/v/release/nekomaapetit/NekoMaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/NekoMaaPetit/releases)
-[![Stars](https://img.shields.io/github/stars/nekomaapetit/NekoMaaPetit?color=d6a24a)](https://github.com/neko520nya/NekoMaaPetit/stargazers)
-[![下载量](https://img.shields.io/github/downloads/nekomaapetit/NekoMaaPetit/total?color=4a9f76)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![版本](https://img.shields.io/github/v/release/neko520nya/NekoMaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![Stars](https://img.shields.io/github/stars/neko520nya/NekoMaaPetit?color=d6a24a)](https://github.com/neko520nya/NekoMaaPetit/stargazers)
+[![下载量](https://img.shields.io/github/downloads/neko520nya/NekoMaaPetit/total?color=4a9f76)](https://github.com/neko520nya/NekoMaaPetit/releases)
 [![平台](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/neko520nya/NekoMaaPetit/releases)
 [![QQ用户群](https://img.shields.io/badge/QQ用户群-1131051992%20%7C%201139251633%20%7C%201129074063%20%7C%201140330401%20%7C%20633120135-4c8bf5)](#交流与反馈)
 [![许可](https://img.shields.io/badge/license-AGPL--3.0--only-54665e)](LICENSE)
@@ -19,9 +19,23 @@
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[官网](https://neko520nya.com) · [下载最新版](https://github.com/neko520nya/NekoMaaPetit/releases) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
+[官网](https://neko520nya.com) · [下载每日随机构建](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
 
 </div>
+
+> [!IMPORTANT]
+> **这是非官方分支（fork），不是 MaaPetit 官方版本。** 由 Neko520nya 基于上游源码维护，全部改动开源可查。
+>
+> 相对上游的改动：
+>
+> - 移除客户端与安装包的完整性校验（integrity manifest / 签名校验）代码、界面与构建步骤；
+> - 移除默认开启且不可关闭的强制自动更新（不再自动检查、自动下载、自动安装或自动重启），改为手动检查 / 下载 / 安装；
+> - 更新源指向本分支仓库，下载统一走每日随机构建；
+> - 移除遥测端点配置（Sentry DSN 与上传地址），本构建不上报诊断数据；
+> - 重命名程序与品牌标识（MaaPetit → NekoMaaPetit、MXU → NEKO 等），清理模型文件里残留的本地路径字符串；
+> - 新增每天一次的随机构建：每次生成随机种子写入二进制，并给可执行文件追加随机数据，使每次产物哈希、大小都不同。
+>
+> **不保证防封。** 上述改动只降低静态特征被直接匹配的可能，无法保证游戏侧不检测、不封号；使用本分支的一切风险由使用者自行承担。
 
 > [!CAUTION]
 >
@@ -50,15 +64,18 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 下载与安装
 
-前往 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 选择对应系统的安装包或便携包：
+下载走**每日随机构建**（文件名固定、内容每天覆盖，见 [nightly 预发布](https://github.com/neko520nya/NekoMaaPetit/releases/tag/nightly)）：
 
-| 系统 | 下载 | 说明 |
+- Windows x64 便携包：[NekoMaaPetit-nightly-win-x86_64.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip)
+- 校验和：[NekoMaaPetit-nightly-SHA256SUMS.txt](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-SHA256SUMS.txt)
+- 源码包：[NekoMaaPetit-nightly-source.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-source.zip)
+
+| 平台 | 下载 | 说明 |
 | --- | --- | --- |
-| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | 推荐安装包（支持后台静默更新）；便携包完整解压到普通目录后运行 `NekoMaaPetit.exe` |
-| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 仅 Apple Silicon（macOS 14+），DMG 拖入应用程序目录（[macOS 指南](docs/zh-cn/manual/macos.md)） |
-| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 便携包，解压后运行 `./NekoMaaPetit.sh` |
+| Windows x64 | [![Nightly x64](https://img.shields.io/badge/Nightly-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) | 便携包，完整解压到普通目录后运行 `NekoMaaPetit.exe` |
+| macOS / Linux | — | 本分支的每日随机构建只产出 Windows x64，其他平台请自行从源码构建 |
 
-> Releases 附件中 `*.patch.zip`、`*-update.json` 仅供软件内自动更新使用，请勿手动下载。
+> 本分支不发布 `*.patch.zip` 增量包；更新为手动检查 + 手动下载安装。
 
 只需浏览器控制时，可在解压目录运行 `nekomaapetitd.exe`。首次连接、局域网证书与定时任务见[无头服务](docs/zh-cn/manual/settings.md#无头服务)。
 
@@ -161,16 +178,16 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 感谢参与开发、反馈问题和分享实机样本的朋友。
 
 <a href="https://github.com/neko520nya/NekoMaaPetit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=nekomaapetit/NekoMaaPetit" alt="Contributors" />
+  <img src="https://contrib.rocks/image?repo=neko520nya/NekoMaaPetit" alt="Contributors" />
 </a>
 
 ## Star History
 
-<a href="https://www.star-history.com/#nekomaapetit/NekoMaaPetit&Date">
+<a href="https://www.star-history.com/#neko520nya/NekoMaaPetit&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=neko520nya/NekoMaaPetit&type=Date" />
  </picture>
 </a>
 
