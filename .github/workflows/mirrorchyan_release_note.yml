@@ -17,17 +17,17 @@ permissions:
 jobs:
   mirrorchyan:
     if: >-
-      github.repository_owner == 'neko520nya' &&
+      github.repository_owner == 'nekomaapetit' &&
       (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: MirrorChyan/release-note-action@v1
         with:
-          mirrorchyan_rid: Neko520nya
+          mirrorchyan_rid: NekoMaaPetit
           version_name: ${{ inputs.tag || github.event.release.tag_name }}
 
-          owner: neko520nya
-          repo: Neko520nya
+          owner: nekomaapetit
+          repo: NekoMaaPetit
           github_token: ${{ secrets.GITHUB_TOKEN }}
           upload_token: ${{ secrets.MirrorChyanUploadToken }}

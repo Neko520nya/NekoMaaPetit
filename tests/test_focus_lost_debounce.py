@@ -4,8 +4,8 @@ from contextlib import contextmanager
 import unittest
 from unittest.mock import patch
 
-from neko520nya.agent import task_control as tc_mod
-from neko520nya.agent.navigation.controller import (
+from nekomaapetit.agent import task_control as tc_mod
+from nekomaapetit.agent.navigation.controller import (
     ForegroundInput,
     LinuxForegroundInput,
     Win32ForegroundInput,
@@ -42,13 +42,13 @@ class _FakeContext:
         self.focus_lost_mode = focus_lost_mode
 
     def run_task(self, node_name: str, override: dict | None = None) -> None:
-        if node_name == "Neko520nya_Daily_Message" and isinstance(override, dict):
-            msg = override.get("Neko520nya_Daily_Message", {}).get("focus", {}).get("Node.Action.Starting")
+        if node_name == "NekoMaaPetit_Daily_Message" and isinstance(override, dict):
+            msg = override.get("NekoMaaPetit_Daily_Message", {}).get("focus", {}).get("Node.Action.Starting")
             if isinstance(msg, str):
                 self.notifications.append(msg)
 
     def get_node_data(self, name: str) -> dict:
-        if name == "Neko520nya_FocusLost":
+        if name == "NekoMaaPetit_FocusLost":
             return {"action": {"param": {"custom_action_param": {"mode": self.focus_lost_mode}}}}
         return {}
 

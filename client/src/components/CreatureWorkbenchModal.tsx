@@ -202,7 +202,7 @@ export function CreatureWorkbenchModal({
   const [targetIds, setTargetIds] = useState<string[]>([]);
   const [pinnedPlans, setPinnedPlans] = useState<FarmingPlan[]>([]);
   const { owned, toggle, mark, saveFailed } = useHandbookProgress(
-    'neko520nya-creature-owned-v1',
+    'nekomaapetit-creature-owned-v1',
     IDS,
     open,
     (creatureId) => {

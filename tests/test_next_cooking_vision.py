@@ -16,9 +16,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from neko520nya.agent.game_view import GameViewport
-from neko520nya.agent.next.l1.native_input import native_input
-from neko520nya.agent.next.l2.cooking_cards import (
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.next.l1.native_input import native_input
+from nekomaapetit.agent.next.l2.cooking_cards import (
     card_selected,
     catalog_cards,
     catalog_moved,
@@ -28,7 +28,7 @@ from neko520nya.agent.next.l2.cooking_cards import (
     locked_rows,
     recipe_key,
 )
-from neko520nya.agent.next.l2.cooking_ingredients import (
+from nekomaapetit.agent.next.l2.cooking_ingredients import (
     INVENTORY_TABS,
     SWATCHES,
     IngredientAtlas,
@@ -38,7 +38,7 @@ from neko520nya.agent.next.l2.cooking_ingredients import (
     stack_count,
     stack_stars,
 )
-from neko520nya.agent.next.l2.cooking_resources import ingredient_pictures
+from nekomaapetit.agent.next.l2.cooking_resources import ingredient_pictures
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "resource" / "data"
@@ -340,9 +340,9 @@ class NativeInputTest(unittest.TestCase):
             runtime.sent.append(("wheel", data))
             return True
 
-        with patch("neko520nya.agent.daily.runtime.Runtime", FakeRuntime), \
-                patch("neko520nya.agent.next.l1.native_input.sys.platform", platform), \
-                patch("neko520nya.agent.navigation.controller.send_mouse", wheel, create=True):
+        with patch("nekomaapetit.agent.daily.runtime.Runtime", FakeRuntime), \
+                patch("nekomaapetit.agent.next.l1.native_input.sys.platform", platform), \
+                patch("nekomaapetit.agent.navigation.controller.send_mouse", wheel, create=True):
             return native_input(runtime, *args, **kwargs)
 
     def test_click_and_wheel_are_sent_where_the_cursor_was_put(self):

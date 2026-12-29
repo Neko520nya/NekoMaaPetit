@@ -1,48 +1,48 @@
 [workspace]
 members = [
     ".",
-    "crates/neko520nya-app",
-    "crates/neko520nya-assets",
-    "crates/neko520nya-account",
-    "crates/neko520nya-aggregator",
-    "crates/neko520nya-config",
-    "crates/neko520nya-core",
-    "crates/neko520nya-daemon",
-    "crates/neko520nya-game-time",
-    "crates/neko520nya-island",
-    "crates/neko520nya-maa",
-    "crates/neko520nya-notification",
+    "crates/nekomaapetit-app",
+    "crates/nekomaapetit-assets",
+    "crates/nekomaapetit-account",
+    "crates/nekomaapetit-aggregator",
+    "crates/nekomaapetit-config",
+    "crates/nekomaapetit-core",
+    "crates/nekomaapetit-daemon",
+    "crates/nekomaapetit-game-time",
+    "crates/nekomaapetit-island",
+    "crates/nekomaapetit-maa",
+    "crates/nekomaapetit-notification",
     # Leaf adapters for OS facilities and native SDKs. They do not depend on host policy.
     "crates/system/credentials",
     "crates/system/hdr",
     "crates/system/platform",
     "crates/system/storage",
-    "crates/neko520nya-routes",
-    "crates/neko520nya-telemetry",
-    "crates/neko520nya-update",
-    "crates/neko520nya-web",
+    "crates/nekomaapetit-routes",
+    "crates/nekomaapetit-telemetry",
+    "crates/nekomaapetit-update",
+    "crates/nekomaapetit-web",
 ]
 resolver = "2"
 
 [workspace.dependencies]
-neko520nya-app = { path = "crates/neko520nya-app" }
-neko520nya-assets = { path = "crates/neko520nya-assets" }
-neko520nya-account = { path = "crates/neko520nya-account" }
-neko520nya-aggregator = { path = "crates/neko520nya-aggregator" }
-neko520nya-config = { path = "crates/neko520nya-config" }
-neko520nya-core = { path = "crates/neko520nya-core" }
-neko520nya-credentials = { path = "crates/system/credentials" }
-neko520nya-hdr = { path = "crates/system/hdr" }
-neko520nya-game-time = { path = "crates/neko520nya-game-time" }
-neko520nya-island = { path = "crates/neko520nya-island" }
-neko520nya-maa = { path = "crates/neko520nya-maa" }
-neko520nya-notification = { path = "crates/neko520nya-notification" }
-neko520nya-platform = { path = "crates/system/platform" }
-neko520nya-routes = { path = "crates/neko520nya-routes" }
-neko520nya-storage = { path = "crates/system/storage" }
-neko520nya-telemetry = { path = "crates/neko520nya-telemetry" }
-neko520nya-update = { path = "crates/neko520nya-update" }
-neko520nya-web = { path = "crates/neko520nya-web" }
+nekomaapetit-app = { path = "crates/nekomaapetit-app" }
+nekomaapetit-assets = { path = "crates/nekomaapetit-assets" }
+nekomaapetit-account = { path = "crates/nekomaapetit-account" }
+nekomaapetit-aggregator = { path = "crates/nekomaapetit-aggregator" }
+nekomaapetit-config = { path = "crates/nekomaapetit-config" }
+nekomaapetit-core = { path = "crates/nekomaapetit-core" }
+nekomaapetit-credentials = { path = "crates/system/credentials" }
+nekomaapetit-hdr = { path = "crates/system/hdr" }
+nekomaapetit-game-time = { path = "crates/nekomaapetit-game-time" }
+nekomaapetit-island = { path = "crates/nekomaapetit-island" }
+nekomaapetit-maa = { path = "crates/nekomaapetit-maa" }
+nekomaapetit-notification = { path = "crates/nekomaapetit-notification" }
+nekomaapetit-platform = { path = "crates/system/platform" }
+nekomaapetit-routes = { path = "crates/nekomaapetit-routes" }
+nekomaapetit-storage = { path = "crates/system/storage" }
+nekomaapetit-telemetry = { path = "crates/nekomaapetit-telemetry" }
+nekomaapetit-update = { path = "crates/nekomaapetit-update" }
+nekomaapetit-web = { path = "crates/nekomaapetit-web" }
 
 axum = "0.7"
 base64 = "0.22"
@@ -70,13 +70,13 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-neko520nya.36"
+version = "2.7.1-nekomaapetit.36"
 
 [package]
 name = "neko"
 version.workspace = true
-description = "Neko520nya desktop client for Petit Planet automation, based on NEKO"
-authors = ["Neko520nya contributors", "MaaPetit contributors (architect9331)"]
+description = "NekoMaaPetit desktop client for Petit Planet automation, based on NEKO"
+authors = ["NekoMaaPetit contributors", "MaaPetit contributors (architect9331)"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -90,7 +90,7 @@ name = "neko_lib"
 crate-type = ["rlib"]
 
 [features]
-island-replay = ["neko520nya-island/island-replay", "neko520nya-maa/island-replay"]
+island-replay = ["nekomaapetit-island/island-replay", "nekomaapetit-maa/island-replay"]
 
 [[example]]
 name = "island_baseline"
@@ -101,29 +101,29 @@ tauri-build = { version = "2", features = ["codegen"] }
 
 [dependencies]
 chrono.workspace = true
-neko520nya-assets.workspace = true
-neko520nya-app.workspace = true
-neko520nya-account.workspace = true
-neko520nya-config.workspace = true
-neko520nya-game-time.workspace = true
-neko520nya-maa.workspace = true
-neko520nya-notification.workspace = true
-neko520nya-platform.workspace = true
-neko520nya-routes.workspace = true
-neko520nya-storage.workspace = true
-neko520nya-telemetry.workspace = true
-neko520nya-update.workspace = true
-neko520nya-web.workspace = true
+nekomaapetit-assets.workspace = true
+nekomaapetit-app.workspace = true
+nekomaapetit-account.workspace = true
+nekomaapetit-config.workspace = true
+nekomaapetit-game-time.workspace = true
+nekomaapetit-maa.workspace = true
+nekomaapetit-notification.workspace = true
+nekomaapetit-platform.workspace = true
+nekomaapetit-routes.workspace = true
+nekomaapetit-storage.workspace = true
+nekomaapetit-telemetry.workspace = true
+nekomaapetit-update.workspace = true
+nekomaapetit-web.workspace = true
 base64.workspace = true
 qrcode.workspace = true
-neko520nya-aggregator.workspace = true
-neko520nya-core.workspace = true
+nekomaapetit-aggregator.workspace = true
+nekomaapetit-core.workspace = true
 # 2.11.4+ requires tauri-runtime-wry with the undecorated resize GDI leak fixed.
 tauri = { version = "2.11.4", features = ["image-png", "image-ico", "tray-icon", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.neko520nya.desktop\.cookies
+# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.nekomaapetit.desktop\.cookies
 # 执行磁盘读写而在受限环境（如 Win11 26H2 管理员保护/目录权限异常）下触发 os error 5 启动崩溃；
 # 客户端前端仅用该插件请求无状态的更新与远端资源接口，不依赖持久化 Cookie。
 tauri-plugin-http = { version = "2", default-features = false, features = [
@@ -162,7 +162,7 @@ wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
 wayland-protocols-plasma = { version = "0.3.12", features = ["client"] }
 
 [target.'cfg(windows)'.dependencies]
-neko520nya-island.workspace = true
+nekomaapetit-island.workspace = true
 windows-version = "0.1.7"
 windows = { workspace = true, features = ["UI_Notifications", "Data_Xml_Dom", "Win32_System_WinRT", "Win32_System_Threading", "Win32_Foundation",
     "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi",

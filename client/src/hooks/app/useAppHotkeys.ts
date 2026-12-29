@@ -198,7 +198,7 @@ export function useAppHotkeys(bindings: AppBindings) {
 
   const triggerGlobalAction = useCallback(
     (action: 'start' | 'stop' | 'toggleDialogue' | 'minimapEdit') => {
-      const capture = document.documentElement.dataset.neko520nyaKeyCapture;
+      const capture = document.documentElement.dataset.nekomaapetitKeyCapture;
       if (capture === 'active' || Number(capture) > Date.now()) return;
       const store = useAppStore.getState();
       const startKey = store.hotkeys?.startTasks || 'F10';

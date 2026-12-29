@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from neko520nya.agent.action import claim_tasks
-from neko520nya.agent.daily.clock import SERVER_TIMEZONE, get_daily_progress
-from neko520nya.agent import account_state, claim_assist, redeem_codes
+from nekomaapetit.agent.action import claim_tasks
+from nekomaapetit.agent.daily.clock import SERVER_TIMEZONE, get_daily_progress
+from nekomaapetit.agent import account_state, claim_assist, redeem_codes
 
 
 class TestRedeemCatalogAndExpiry(unittest.TestCase):
@@ -151,7 +151,7 @@ class TestRedeemCatalogAndExpiry(unittest.TestCase):
                     return payload_bytes
 
             with (
-                patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": str(custom_data_dir)}),
+                patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": str(custom_data_dir)}),
                 patch.object(redeem_codes, "app_root", return_value=fake_app_root),
                 patch.object(redeem_codes.urllib.request, "urlopen", return_value=_FakeResponse()),
             ):
@@ -180,13 +180,13 @@ class TestRedeemCatalogAndExpiry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fake_home = Path(tmp) / "home"
             explicit_root = Path(tmp) / "explicit"
-            bundle_root = Path(tmp) / "Applications" / "Neko520nya.app" / "Contents" / "Resources"
+            bundle_root = Path(tmp) / "Applications" / "NekoMaaPetit.app" / "Contents" / "Resources"
             with (
-                patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": ""}, clear=False),
+                patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": ""}, clear=False),
                 patch.object(redeem_codes, "app_root", return_value=bundle_root),
-                patch("neko520nya.agent.runtime_paths.Path.home", return_value=fake_home),
+                patch("nekomaapetit.agent.runtime_paths.Path.home", return_value=fake_home),
             ):
-                os.environ.pop("NEKO520NYA_DATA_DIR", None)
+                os.environ.pop("NEKOMAAPETIT_DATA_DIR", None)
                 self.assertEqual(
                     redeem_codes.redeem_cache_path(),
                     fake_home / "Library/Application Support/NEKO" / "config" / "redeem_codes_cache.json",
@@ -358,7 +358,7 @@ class TestRedeemMultiAccountIsolation(unittest.TestCase):
 
             argv = SimpleNamespace(
                 custom_action_param="{}",
-                node_name="neko520nya.redeem_codes",
+                node_name="nekomaapetit.redeem_codes",
                 task_detail=SimpleNamespace(task_id=1),
             )
             with (

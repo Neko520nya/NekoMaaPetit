@@ -28,7 +28,7 @@ vi.mock('@/services/configService', () => ({
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'Neko520nya',
+  name: 'NekoMaaPetit',
   controller: [
     { name: 'petit_windows', type: 'Win32' },
     { name: 'petit_macos', type: 'MacOS' },
@@ -36,13 +36,13 @@ const testInterface: ProjectInterface = {
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
     child_exec: './python/python.exe',
-    child_args: ['-u', '-m', 'neko520nya.agent'],
+    child_args: ['-u', '-m', 'nekomaapetit.agent'],
   },
   task: [
     {
       name: 'start_game',
       label: '启动游戏',
-      entry: 'Neko520nya_StartGame',
+      entry: 'NekoMaaPetit_StartGame',
       group: ['game_control'],
       controller: ['petit_windows', 'petit_macos'],
       option: ['StartGameProgram', 'StartGameTimeout'],
@@ -51,14 +51,14 @@ const testInterface: ProjectInterface = {
     {
       name: 'claim_mail',
       label: '领取飞件箱',
-      entry: 'Neko520nya_ClaimMail',
+      entry: 'NekoMaaPetit_ClaimMail',
       group: ['routine'],
       default_check: true,
     },
     {
       name: 'close_game',
       label: '关闭游戏',
-      entry: 'Neko520nya_CloseGame',
+      entry: 'NekoMaaPetit_CloseGame',
       group: ['game_control'],
       default_check: false,
     },
@@ -72,7 +72,7 @@ const testInterface: ProjectInterface = {
       type: 'input',
       inputs: [{ name: 'seconds', default: '900', pipeline_type: 'int' }],
       pipeline_override: {
-        Neko520nya_StartGame: { custom_action_param: { timeout: '{seconds}' } },
+        NekoMaaPetit_StartGame: { custom_action_param: { timeout: '{seconds}' } },
       },
     },
   },
@@ -125,7 +125,7 @@ describe('startGameTask helpers & legacy migration', () => {
     );
     expect(cmd.program).toBe('./python/python.exe');
     expect(cmd.timeout).toBe(240);
-    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'neko520nya.agent.start_game']);
+    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'nekomaapetit.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({
       StartGameProgram: { path: 'D:/Game/launcher.exe' },
       StartGameTimeout: { seconds: '240' },
@@ -246,13 +246,13 @@ describe('startGameTask helpers & legacy migration', () => {
         connected: false,
         resourceLoaded: false,
       },
-      'Neko520nya',
+      'NekoMaaPetit',
       undefined,
       undefined,
       testInterface.option,
     );
 
-    const decoded = await importTabConfigFromText('Neko520nya', exported);
+    const decoded = await importTabConfigFromText('NekoMaaPetit', exported);
     expect(decoded.tabName).toBe('旧版重启流');
     expect(decoded.payload.selectedTasks.map((t) => t.taskName)).toEqual([
       'close_game',
@@ -289,7 +289,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
       ],
       testInterface,
-      'Neko520nya',
+      'NekoMaaPetit',
     );
     expect(tasks.map((t) => t.taskName)).toEqual(['close_game', 'start_game', 'start_game']);
     expect(tasks[1].optionValues.StartGameProgram).toEqual({
@@ -322,8 +322,8 @@ describe('startGameTask helpers & legacy migration', () => {
         'petit_windows',
         'default',
       ),
-    ) as Array<{ Neko520nya_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
-    expect(emptyTimeoutOverride[0]?.Neko520nya_StartGame?.custom_action_param?.timeout).toBe(900);
+    ) as Array<{ NekoMaaPetit_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
+    expect(emptyTimeoutOverride[0]?.NekoMaaPetit_StartGame?.custom_action_param?.timeout).toBe(900);
 
     const minFilledInterface: ProjectInterface = {
       ...testInterface,

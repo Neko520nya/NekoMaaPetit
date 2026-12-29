@@ -55,7 +55,7 @@ export function AboutSection() {
 
   const projectName =
     resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'NEKO';
-  const officialRepositoryUrl = 'https://github.com/neko520nya/Neko520nya';
+  const officialRepositoryUrl = 'https://github.com/neko520nya/NekoMaaPetit';
   const repositoryUrl = projectInterface?.github || officialRepositoryUrl;
   const docsCenterUrl = buildDocsUrl('', language);
   //   const version = projectInterface?.version || '0.1.0';

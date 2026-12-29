@@ -12,7 +12,7 @@ for extra in (ROOT / "src", ROOT / "scripts"):
 
 import release
 import release_macos
-from neko520nya.agent.runtime_paths import data_directory
+from nekomaapetit.agent.runtime_paths import data_directory
 
 
 class TestMacPackaging(unittest.TestCase):
@@ -23,22 +23,22 @@ class TestMacPackaging(unittest.TestCase):
         self.assertNotIn("opencv-python", [w["package"] for w in lock["wheels"]])
 
     def test_bundle_and_source_data_locations(self):
-        source = Path("/tmp/neko520nya-source")
-        fake_home = Path("/tmp/neko520nya-home")
+        source = Path("/tmp/nekomaapetit-source")
+        fake_home = Path("/tmp/nekomaapetit-home")
         with mock.patch.dict("os.environ", {}, clear=True), \
              mock.patch.object(Path, "home", return_value=fake_home):
             self.assertEqual(data_directory(source), source)
-            app = Path("/Applications/Neko520nya.app/Contents/Resources/runtime")
+            app = Path("/Applications/NekoMaaPetit.app/Contents/Resources/runtime")
             self.assertEqual(data_directory(app), fake_home / "Library/Application Support/NEKO")
-        with mock.patch.dict("os.environ", {"NEKO520NYA_DATA_DIR": "/tmp/neko520nya-data"}):
-            self.assertEqual(data_directory(source), Path("/tmp/neko520nya-data"))
+        with mock.patch.dict("os.environ", {"NEKOMAAPETIT_DATA_DIR": "/tmp/nekomaapetit-data"}):
+            self.assertEqual(data_directory(source), Path("/tmp/nekomaapetit-data"))
 
     def test_mcp_macos_running_detection(self):
-        from neko520nya.mcp import config_store
+        from nekomaapetit.mcp import config_store
 
         with mock.patch.object(
             config_store.subprocess, "run",
-            return_value=mock.Mock(returncode=0, stdout="/Applications/Neko520nya.app/Contents/MacOS/Neko520nya\n/usr/sbin/syslogd\n"),
+            return_value=mock.Mock(returncode=0, stdout="/Applications/NekoMaaPetit.app/Contents/MacOS/NekoMaaPetit\n/usr/sbin/syslogd\n"),
         ):
             self.assertTrue(config_store._macos_running())
         with mock.patch.object(
@@ -52,13 +52,13 @@ class TestMacPackaging(unittest.TestCase):
     def test_notarization_rejects_invalid_status_even_when_command_succeeds(self):
         with mock.patch.object(release_macos.subprocess, "run", return_value=mock.Mock(stdout='{"status": "Invalid"}')):
             with self.assertRaises(RuntimeError):
-                release_macos.notarize(Path("Neko520nya.zip"), "notary-profile")
+                release_macos.notarize(Path("NekoMaaPetit.zip"), "notary-profile")
 
     def test_sign_supports_fixed_self_signed_certificate_without_timestamp(self):
         with mock.patch.object(release_macos.subprocess, "run") as run:
-            release_macos.sign(Path("Neko520nya.app"), "Neko520nya Release Cert", executable=True, self_signed=True)
+            release_macos.sign(Path("NekoMaaPetit.app"), "NekoMaaPetit Release Cert", executable=True, self_signed=True)
         cmd = run.call_args.args[0]
-        self.assertIn("Neko520nya Release Cert", cmd)
+        self.assertIn("NekoMaaPetit Release Cert", cmd)
         self.assertIn("--entitlements", cmd)
         self.assertNotIn("--timestamp", cmd)
         self.assertNotIn("runtime", cmd)
@@ -76,7 +76,7 @@ class TestMacPackaging(unittest.TestCase):
         # Shared composite action pins minimum deployment target matching Info.plist (14.0)
         self.assertIn("MACOSX_DEPLOYMENT_TARGET", build_action)
         self.assertIn("default: '14.0'", build_action)
-        self.assertIn("Neko520nya-macOS-ARM64", build_action)
+        self.assertIn("NekoMaaPetit-macOS-ARM64", build_action)
 
         # build-macos.yml: primary macos-15 -> fallback macos-26 when it fails
         # or is cancelled before acquiring a runner, but not on workflow cancellation.
@@ -166,7 +166,7 @@ class TestMacPackaging(unittest.TestCase):
 
         # Integrity signing is gone: no manifest key wiring anywhere in the action or caller
         self.assertNotIn("INTEGRITY_SIGNING_KEY", build_action)
-        self.assertNotIn("NEKO520NYA_REQUIRE_INTEGRITY_SIGNATURE", build_action)
+        self.assertNotIn("NEKOMAAPETIT_REQUIRE_INTEGRITY_SIGNATURE", build_action)
         self.assertNotIn("integrity-signing-key:", macos_wf)
         self.assertNotIn("require-integrity-signature:", macos_wf)
         self.assertNotIn("INTEGRITY_SIGNING_KEY", macos_job.group(1))

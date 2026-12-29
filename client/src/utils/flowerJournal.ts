@@ -2,8 +2,8 @@ import { flowerKey, type FlowerColorId, type FlowerFamilyId,
   type FlowerPlantCell, type FlowerRecipe, type BoundaryMode } from './flowerHybrid';
 import { KNOWN_FLOWER_KEYS, type FlowerInventory } from './flowerBoard';
 
-export const LEDGER_KEY = 'neko520nya-flower-ledger-v1';
-export const JOURNAL_KEY = 'neko520nya-flower-journal-v1';
+export const LEDGER_KEY = 'nekomaapetit-flower-ledger-v1';
+export const JOURNAL_KEY = 'nekomaapetit-flower-journal-v1';
 export interface StockNote {
   planted: number;
   reserve: number;

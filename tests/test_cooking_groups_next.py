@@ -7,16 +7,16 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from neko520nya.agent.ingredient_groups import (
+from nekomaapetit.agent.ingredient_groups import (
     IngredientGroup,
     IngredientGroupError,
     groups_path,
     read_ingredient_groups,
 )
-from neko520nya.agent.next.l3 import NO_RESERVE, Reserve
-from neko520nya.agent.next.l4.cooking_auto_cook import Recipes, Settings, auto_cook_task, parse_plan, run_plan
-from neko520nya.agent.next.l4.cooking_groups import PRESETS, Groups, needs_stored
-from neko520nya.agent.next.l4.cooking_unlock import UnlockData
+from nekomaapetit.agent.next.l3 import NO_RESERVE, Reserve
+from nekomaapetit.agent.next.l4.cooking_auto_cook import Recipes, Settings, auto_cook_task, parse_plan, run_plan
+from nekomaapetit.agent.next.l4.cooking_groups import PRESETS, Groups, needs_stored
+from nekomaapetit.agent.next.l4.cooking_unlock import UnlockData
 from tests import test_cooking_auto_cook_next as kitchen_tests
 
 SALMON, BLUE = "鲑鱼", "蓝带荷包鱼"
@@ -137,7 +137,7 @@ class BlockedDishTest(unittest.TestCase):
 
         catalog.select_dish = follow
         unlocker = SimpleNamespace(run=lambda *args, **kwargs: self.fail("explored a dish that is not to be cooked"))
-        with patch("neko520nya.agent.next.l4.cooking_auto_cook.guard_slots",
+        with patch("nekomaapetit.agent.next.l4.cooking_auto_cook.guard_slots",
                    side_effect=lambda stove, entry, *args: (entry.choices, entry.portions, None)):
             result = run_plan(catalog, stove, lambda *args: None, Settings(0, "blue", True, False, None, True), entries,
                               RECIPES, keep=keep, unlocker=unlocker)
@@ -188,7 +188,7 @@ class StoredGroupsTest(unittest.TestCase):
             raise IngredientGroupError("食材组文件无法读取。")
 
         plan = [{"recipe": "时鱼汤", "portions": 1, "materials": ["group:u-a", None]}]
-        with patch("neko520nya.agent.next.l4.cooking_auto_cook.run_plan") as run:
+        with patch("nekomaapetit.agent.next.l4.cooking_auto_cook.run_plan") as run:
             self.assertFalse(auto_cook_task(kitchen_tests.parts(None, stove), {"plan": plan}, broken))
         run.assert_not_called()
         self.assertIn("食材组文件无法读取。没有做菜。", logs[-1])

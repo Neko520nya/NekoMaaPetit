@@ -12,17 +12,17 @@ for p in (str(ROOT), str(ROOT / "agent")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from neko520nya.agent.navigation.island_cache import IslandCacheStore
-from neko520nya.agent.navigation.map_objects import TreeObject
-from neko520nya.agent.navigation.minimap_bridge import (
+from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+from nekomaapetit.agent.navigation.map_objects import TreeObject
+from nekomaapetit.agent.navigation.minimap_bridge import (
     MINIMAP_SCHEMA_VERSION,
     MinimapStatePublisher,
     default_minimap_state_path,
     poll_overrides_if_changed,
 )
-from neko520nya.agent.navigation.pose_fusion import PoseEstimate
-from neko520nya.agent.navigation.minimap_bridge import _serialize_pose
-from neko520nya.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
+from nekomaapetit.agent.navigation.pose_fusion import PoseEstimate
+from nekomaapetit.agent.navigation.minimap_bridge import _serialize_pose
+from nekomaapetit.agent.navigation.weighted_grid import WeightedPath, WeightedWaypoint
 
 
 class MinimapBridgeTests(unittest.TestCase):

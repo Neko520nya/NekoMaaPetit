@@ -1,5 +1,5 @@
 [package]
-name = "neko520nya-storage"
+name = "nekomaapetit-storage"
 version.workspace = true
 edition = "2021"
 publish = false

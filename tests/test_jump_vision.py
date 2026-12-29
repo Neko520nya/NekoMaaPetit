@@ -4,8 +4,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from neko520nya.agent.game_view import DisplayProfile, hud_x, require_game_frame
-from neko520nya.agent.jump_vision import has_jump_prompt
+from nekomaapetit.agent.game_view import DisplayProfile, hud_x, require_game_frame
+from nekomaapetit.agent.jump_vision import has_jump_prompt
 
 
 YELLOW = (51, 191, 242)

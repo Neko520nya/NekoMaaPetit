@@ -6,11 +6,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from neko520nya.agent import coastal_vision as cv
-from neko520nya.agent import fishing_vision
-from neko520nya.agent.action.inland_lake_fishing import _track_pond_scans
-from neko520nya.agent.pond_response import PondResponse
-from neko520nya.agent.flick_calibration import FlickModel, FlickObservation, MotionContext, PondMotion
+from nekomaapetit.agent import coastal_vision as cv
+from nekomaapetit.agent import fishing_vision
+from nekomaapetit.agent.action.inland_lake_fishing import _track_pond_scans
+from nekomaapetit.agent.pond_response import PondResponse
+from nekomaapetit.agent.flick_calibration import FlickModel, FlickObservation, MotionContext, PondMotion
 
 
 class PondPatrolTests(unittest.TestCase):
@@ -182,8 +182,8 @@ class PondPatrolTests(unittest.TestCase):
         self.history.observe(self.frame, [self.fish], 0.)
         self.tracker.begin_flick(rt, "pond")
         with (
-            patch("neko520nya.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-            patch("neko520nya.agent.navigation.controller.relative_camera", return_value=True),
+            patch("nekomaapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("nekomaapetit.agent.navigation.controller.relative_camera", return_value=True),
             patch.object(fishing_vision, "set_left_hold", return_value=True),
         ):
             result = cv.aim_and_cast_reticle(
@@ -216,8 +216,8 @@ class PondPatrolTests(unittest.TestCase):
         self.history.observe(self.frame, [self.fish], 0.)
         self.tracker.begin_flick(rt, "pond")
         with (
-            patch("neko520nya.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-            patch("neko520nya.agent.navigation.controller.relative_camera",
+            patch("nekomaapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            patch("nekomaapetit.agent.navigation.controller.relative_camera",
                   side_effect=lambda _, x, y, **kw: sends.append((x, y)) or True),
             patch.object(fishing_vision, "set_left_hold", return_value=True),
         ):
@@ -304,7 +304,7 @@ class PondPatrolTests(unittest.TestCase):
         self.assertFalse(cv._is_pond_target(neighbour, target, (0., 0.), 0.39, (0.744, 1.0)))
 
     def test_pond_reach_arc_follows_the_normalized_aspect(self):
-        from neko520nya.agent.inland_fishing_vision import within_pond_cast_reach
+        from nekomaapetit.agent.inland_fishing_vision import within_pond_cast_reach
         # Find a fish just outside the 16:9 arc straight ahead, then squeeze it as 16:10 would.
         far = next(y for y in range(360, 0, -1) if not within_pond_cast_reach(replace(self.fish, cx=640, cy=y)))
         outside = replace(self.fish, cx=640, cy=far)
@@ -328,8 +328,8 @@ class PondPatrolTests(unittest.TestCase):
                 rt = SimpleNamespace(stopped=False, controller=object(), capture_vertical_scale=1.0,
                                      capture=lambda: self.frame, sleep=lambda _: None, log=lambda *a, **kw: None)
                 with (
-                    patch("neko520nya.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
-                    patch("neko520nya.agent.navigation.controller.relative_camera",
+                    patch("nekomaapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+                    patch("nekomaapetit.agent.navigation.controller.relative_camera",
                           side_effect=lambda _, x, y, **kw: sends.append((x, y))),
                     patch.object(fishing_vision, "set_left_hold", return_value=True),
                 ):

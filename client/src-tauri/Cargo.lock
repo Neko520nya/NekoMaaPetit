@@ -3067,12 +3067,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-account"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-account"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "chrono",
  "log",
- "neko520nya-storage",
+ "nekomaapetit-storage",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
@@ -3080,15 +3080,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-aggregator"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-aggregator"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "axum",
  "chrono",
  "flate2",
  "futures-util",
  "log",
- "neko520nya-game-time",
+ "nekomaapetit-game-time",
  "regex",
  "reqwest 0.12.28",
  "serde",
@@ -3097,21 +3097,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-app"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-app"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "axum",
  "chrono",
  "futures-util",
  "log",
- "neko520nya-account",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-game-time",
- "neko520nya-maa",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-storage",
+ "nekomaapetit-account",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-game-time",
+ "nekomaapetit-maa",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
  "serde",
  "serde_json",
  "sys-locale",
@@ -3122,16 +3122,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-assets"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-assets"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "image",
  "sha2",
 ]
 
 [[package]]
-name = "neko520nya-config"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-config"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3140,8 +3140,8 @@ dependencies = [
  "iana-time-zone",
  "indexmap 2.13.0",
  "log",
- "neko520nya-credentials",
- "neko520nya-storage",
+ "nekomaapetit-credentials",
+ "nekomaapetit-storage",
  "serde",
  "serde_json",
  "sha2",
@@ -3151,8 +3151,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-core"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-core"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3161,11 +3161,11 @@ dependencies = [
  "image",
  "libc",
  "log",
- "neko520nya-config",
- "neko520nya-maa",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
+ "nekomaapetit-config",
+ "nekomaapetit-maa",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
  "os_info",
  "regex",
  "ring",
@@ -3180,8 +3180,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-credentials"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-credentials"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "security-framework 3.5.1",
  "windows 0.61.3",
@@ -3189,36 +3189,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-daemon"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-daemon"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "chrono",
  "clap",
  "log",
- "neko520nya-aggregator",
- "neko520nya-app",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-maa",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "neko520nya-web",
+ "nekomaapetit-aggregator",
+ "nekomaapetit-app",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-maa",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "nekomaapetit-web",
  "serde_json",
  "tempfile",
  "tokio",
 ]
 
 [[package]]
-name = "neko520nya-game-time"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-game-time"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
-name = "neko520nya-hdr"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-hdr"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "libloading 0.8.9",
  "log",
@@ -3229,19 +3229,19 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-island"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-island"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "chrono",
- "neko520nya-game-time",
+ "nekomaapetit-game-time",
  "serde",
  "serde_json",
  "windows 0.61.3",
 ]
 
 [[package]]
-name = "neko520nya-maa"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-maa"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3249,12 +3249,12 @@ dependencies = [
  "libloading 0.8.9",
  "log",
  "maa-framework",
- "neko520nya-config",
- "neko520nya-hdr",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
+ "nekomaapetit-config",
+ "nekomaapetit-hdr",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
  "notify-rust",
  "regex",
  "semver",
@@ -3271,17 +3271,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-notification"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-notification"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
  "chrono",
  "getrandom 0.2.17",
  "log",
- "neko520nya-config",
- "neko520nya-credentials",
- "neko520nya-storage",
+ "nekomaapetit-config",
+ "nekomaapetit-credentials",
+ "nekomaapetit-storage",
  "qrcode",
  "reqwest 0.12.28",
  "serde",
@@ -3292,36 +3292,36 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-platform"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-platform"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "log",
  "winsafe",
 ]
 
 [[package]]
-name = "neko520nya-routes"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-routes"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
- "neko520nya-storage",
+ "nekomaapetit-storage",
  "serde_json",
 ]
 
 [[package]]
-name = "neko520nya-storage"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-storage"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
-name = "neko520nya-telemetry"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-telemetry"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "image",
  "log",
- "neko520nya-config",
- "neko520nya-storage",
+ "nekomaapetit-config",
+ "nekomaapetit-storage",
  "machine-uid",
  "reqwest 0.12.28",
  "reqwest 0.13.4",
@@ -3338,16 +3338,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-update"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-update"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "bytes",
  "flate2",
  "futures-util",
  "log",
- "neko520nya-config",
- "neko520nya-platform",
- "neko520nya-storage",
+ "nekomaapetit-config",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
  "reqwest 0.12.28",
  "semver",
  "serde",
@@ -3362,24 +3362,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-web"
-version = "2.7.1-neko520nya.36"
+name = "nekomaapetit-web"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "log",
- "neko520nya-account",
- "neko520nya-aggregator",
- "neko520nya-app",
- "neko520nya-assets",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-maa",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "neko520nya-update",
+ "nekomaapetit-account",
+ "nekomaapetit-aggregator",
+ "nekomaapetit-app",
+ "nekomaapetit-assets",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-maa",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "nekomaapetit-update",
  "rand 0.8.5",
  "reqwest 0.12.28",
  "rust-embed",
@@ -3558,7 +3558,7 @@ dependencies = [
 
 [[package]]
 name = "neko"
-version = "2.7.1-neko520nya.36"
+version = "2.7.1-nekomaapetit.36"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3566,22 +3566,22 @@ dependencies = [
  "gdkwayland-sys",
  "gtk",
  "log",
- "neko520nya-account",
- "neko520nya-aggregator",
- "neko520nya-app",
- "neko520nya-assets",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-game-time",
- "neko520nya-island",
- "neko520nya-maa",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-routes",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "neko520nya-update",
- "neko520nya-web",
+ "nekomaapetit-account",
+ "nekomaapetit-aggregator",
+ "nekomaapetit-app",
+ "nekomaapetit-assets",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-game-time",
+ "nekomaapetit-island",
+ "nekomaapetit-maa",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-routes",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "nekomaapetit-update",
+ "nekomaapetit-web",
  "qrcode",
  "reqwest 0.12.28",
  "semver",

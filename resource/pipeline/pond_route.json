@@ -1,8 +1,8 @@
 {
-  "Neko520nya_SixFishing": {
+  "NekoMaaPetit_SixFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.pond_route",
+    "custom_action": "nekomaapetit.pond_route",
     "custom_action_param": {
       "laps": 0,
       "max_catches": 0,
@@ -20,10 +20,10 @@
     "pre_delay": 0,
     "post_delay": 0
   },
-  "Neko520nya_SixCalibration": {
+  "NekoMaaPetit_SixCalibration": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.pond_route",
+    "custom_action": "nekomaapetit.pond_route",
     "custom_action_param": {
       "calibration": "auto_all",
       "six_debug": false

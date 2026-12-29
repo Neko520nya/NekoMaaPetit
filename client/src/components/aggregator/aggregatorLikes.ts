@@ -1,4 +1,4 @@
-const STORAGE_PREFIX = 'neko520nya.aggregator.liked-items.';
+const STORAGE_PREFIX = 'nekomaapetit.aggregator.liked-items.';
 const MAX_STORED_LIKES = 2_000;
 
 export function aggregatorLikeKey(channel: string, id: string | number): string {

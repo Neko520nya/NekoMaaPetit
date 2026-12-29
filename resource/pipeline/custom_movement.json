@@ -1,7 +1,7 @@
 {
-  "Neko520nya_CustomMovement": {
+  "NekoMaaPetit_CustomMovement": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.custom_movement"
+    "custom_action": "nekomaapetit.custom_movement"
   }
 }

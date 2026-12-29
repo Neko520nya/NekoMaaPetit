@@ -10,10 +10,10 @@ from unittest import mock
 
 import numpy as np
 
-from neko520nya.agent import rhythm_audio_runtime as rar
-from neko520nya.agent.game_audio import AudioBlock, GameAudioCapture
-from neko520nya.agent.rhythm_audio import HOP, HPSS_WIN, SR, WINDOW_LEN, Note
-from neko520nya.agent.rhythm_song_card import SONG_START_SEC, SongCard
+from nekomaapetit.agent import rhythm_audio_runtime as rar
+from nekomaapetit.agent.game_audio import AudioBlock, GameAudioCapture
+from nekomaapetit.agent.rhythm_audio import HOP, HPSS_WIN, SR, WINDOW_LEN, Note
+from nekomaapetit.agent.rhythm_song_card import SONG_START_SEC, SongCard
 
 BLOCK_SEC = HOP / SR
 

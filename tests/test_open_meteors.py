@@ -1,4 +1,4 @@
-"""Unit tests for automatic Flying/Drifting Meteor opening (`neko520nya.open_meteors`)."""
+"""Unit tests for automatic Flying/Drifting Meteor opening (`nekomaapetit.open_meteors`)."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 import pytest
 
-from neko520nya.agent.action import open_meteors
-from neko520nya.agent.action.open_meteors import (
+from nekomaapetit.agent.action import open_meteors
+from nekomaapetit.agent.action.open_meteors import (
     BAG_CLOSE_X_PT,
     BAG_CONSUMABLES_TAB_PT,
     BAG_FOOTER_ROI,
@@ -33,10 +33,10 @@ from neko520nya.agent.action.open_meteors import (
     detect_meteors,
     run_open_meteors,
 )
-from neko520nya.agent.claim_assist import load_resource_bgr
-from neko520nya.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
-from neko520nya.agent.vision import anisotropic_scale
-from neko520nya.agent.zh_text import zh_text_matches
+from nekomaapetit.agent.claim_assist import load_resource_bgr
+from nekomaapetit.agent.game_view import GameViewport, REFERENCE_VIEWPORT, hud_x, panel_x
+from nekomaapetit.agent.vision import anisotropic_scale
+from nekomaapetit.agent.zh_text import zh_text_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -571,17 +571,17 @@ def test_zh_tw_ocr_open_retry_and_backpack_full_graceful_stop() -> None:
 def test_routine_pipeline_and_agent_registration_consistency() -> None:
     routine = json.loads((ROOT / "tasks" / "Routine.json").read_text(encoding="utf-8"))
     common = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-    main_src = (ROOT / "src" / "neko520nya" / "agent" / "main.py").read_text(encoding="utf-8")
+    main_src = (ROOT / "src" / "nekomaapetit" / "agent" / "main.py").read_text(encoding="utf-8")
 
     task = next(item for item in routine["task"] if item["name"] == "open_meteors")
-    assert task["entry"] == "Neko520nya_OpenMeteors"
+    assert task["entry"] == "NekoMaaPetit_OpenMeteors"
     assert task["group"] == ["routine"]
     assert task["default_check"] is False
     assert task["option"] == ["Meteor_Types", "Meteor_MaxOpen"]
 
-    node = common["Neko520nya_OpenMeteors"]
+    node = common["NekoMaaPetit_OpenMeteors"]
     assert node["action"] == "Custom"
-    assert node["custom_action"] == "neko520nya.open_meteors"
+    assert node["custom_action"] == "nekomaapetit.open_meteors"
     assert node["custom_action_param"] == {"meteor_types": "all", "max_open": 0}
     assert node["timeout"] >= 300000
 
@@ -589,9 +589,9 @@ def test_routine_pipeline_and_agent_registration_consistency() -> None:
         cases = routine["option"][opt_name]["cases"]
         assert cases
         for case in cases:
-            assert "Neko520nya_OpenMeteors" in case["pipeline_override"]
+            assert "NekoMaaPetit_OpenMeteors" in case["pipeline_override"]
 
-    assert "import neko520nya.agent.action.open_meteors" in main_src
+    assert "import nekomaapetit.agent.action.open_meteors" in main_src
     assert isinstance(OpenMeteorsAction(), OpenMeteorsAction)
 
 

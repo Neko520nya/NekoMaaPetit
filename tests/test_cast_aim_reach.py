@@ -9,8 +9,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from neko520nya.agent.cast_aim_defaults import default_gain, default_local_points, default_reach_spec
-from neko520nya.agent.cast_aim_reach import (
+from nekomaapetit.agent.cast_aim_defaults import default_gain, default_local_points, default_reach_spec
+from nekomaapetit.agent.cast_aim_reach import (
     CastAimPathPlanner,
     CastAimReachMap,
     CastAimReachStore,
@@ -275,8 +275,8 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
         self.assertEqual(reach.endpoints[2], ("right", 996.0, 396.0))
 
     def test_successful_auto_calibration_is_written_to_normal_log(self) -> None:
-        from neko520nya.agent.action import cast_aim_mapping as mapping
-        from neko520nya.agent.coastal_vision import CoastalAdaptiveTracker
+        from nekomaapetit.agent.action import cast_aim_mapping as mapping
+        from nekomaapetit.agent.coastal_vision import CoastalAdaptiveTracker
 
         messages: list[str] = []
 
@@ -290,7 +290,7 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
             log=log,
         )
         tracker = CoastalAdaptiveTracker()
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": tmp}):
             with patch.object(
                 mapping,
                 "run_cast_aim_calibration",
@@ -307,8 +307,8 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
         )
 
     def test_ensure_uses_builtin_default_when_measurement_fails(self) -> None:
-        from neko520nya.agent.action import cast_aim_mapping as mapping
-        from neko520nya.agent.coastal_vision import CoastalAdaptiveTracker
+        from nekomaapetit.agent.action import cast_aim_mapping as mapping
+        from nekomaapetit.agent.coastal_vision import CoastalAdaptiveTracker
 
         runtime = SimpleNamespace(
             stopped=False,
@@ -316,7 +316,7 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
             log=lambda *_a, **_kw: None,
         )
         tracker = CoastalAdaptiveTracker()
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": tmp}):
             with patch.object(
                 mapping, "run_cast_aim_calibration", return_value=SimpleNamespace(succeeded=False, result=None)
             ):
@@ -336,8 +336,8 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
             self.assertFalse(os.path.exists(root))
 
     def test_coastal_default_is_memory_only_after_failed_measurement(self) -> None:
-        from neko520nya.agent.action import cast_aim_mapping as mapping
-        from neko520nya.agent.coastal_vision import CoastalAdaptiveTracker
+        from nekomaapetit.agent.action import cast_aim_mapping as mapping
+        from nekomaapetit.agent.coastal_vision import CoastalAdaptiveTracker
 
         runtime = SimpleNamespace(
             stopped=False,
@@ -345,7 +345,7 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
             log=lambda *_a, **_kw: None,
         )
         tracker = CoastalAdaptiveTracker()
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": tmp}):
             with patch.object(
                 mapping, "run_cast_aim_calibration", return_value=SimpleNamespace(succeeded=False, result=None)
             ):
@@ -359,8 +359,8 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
             self.assertFalse(os.path.exists(root))
 
     def test_disabled_auto_calibration_does_not_hide_later_enabled_measurement(self) -> None:
-        from neko520nya.agent.action import cast_aim_mapping as mapping
-        from neko520nya.agent.coastal_vision import CoastalAdaptiveTracker
+        from nekomaapetit.agent.action import cast_aim_mapping as mapping
+        from nekomaapetit.agent.coastal_vision import CoastalAdaptiveTracker
 
         runtime = SimpleNamespace(
             stopped=False,
@@ -369,7 +369,7 @@ class CastAimDefaultFallbackTests(unittest.TestCase):
         )
         tracker = CoastalAdaptiveTracker()
         failed = SimpleNamespace(succeeded=False, result=None)
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKO520NYA_DATA_DIR": tmp}):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"NEKOMAAPETIT_DATA_DIR": tmp}):
             with patch.object(mapping, "run_cast_aim_calibration", return_value=failed) as run:
                 self.assertTrue(
                     mapping.ensure_cast_aim_ready(

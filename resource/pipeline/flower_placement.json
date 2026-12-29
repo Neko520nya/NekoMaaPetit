@@ -1,6 +1,6 @@
 {
-  "Neko520nya_FlowerPlacement": {
+  "NekoMaaPetit_FlowerPlacement": {
     "action": "Custom",
-    "custom_action": "neko520nya.flower_placement"
+    "custom_action": "nekomaapetit.flower_placement"
   }
 }

@@ -78,8 +78,8 @@ const LazyRecentlyClosedPanel = lazy(async () => {
   return { default: module.RecentlyClosedPanel };
 });
 
-const QUEUE_WIDTH_STORAGE_KEY = 'neko520nya-queue-width-v2';
-const LOGS_HEIGHT_STORAGE_KEY = 'neko520nya-logs-height-v2';
+const QUEUE_WIDTH_STORAGE_KEY = 'nekomaapetit-queue-width-v2';
+const LOGS_HEIGHT_STORAGE_KEY = 'nekomaapetit-logs-height-v2';
 const DEFAULT_QUEUE_WIDTH = 320;
 const MIN_QUEUE_WIDTH = 260;
 const MAX_QUEUE_WIDTH = 440;

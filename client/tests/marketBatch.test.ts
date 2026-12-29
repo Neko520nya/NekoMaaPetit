@@ -85,7 +85,7 @@ function market(endpoint: 'shop_items' | 'vegetable_prices') {
   const initial = shopping
     ? { id: 'due', itemName: '小麦', remindAt: boundary - 2000 }
     : { id: 'due', crop: '小麦', target: 12 };
-  const key = 'neko520nya.aggregator.' + (shopping ? 'itemSubscriptions' : 'vegetablePriceSubscriptions');
+  const key = 'nekomaapetit.aggregator.' + (shopping ? 'itemSubscriptions' : 'vegetablePriceSubscriptions');
   let saved = JSON.stringify([initial]);
   const write = vi.fn();
   vi.stubGlobal('localStorage', {

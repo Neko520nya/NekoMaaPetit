@@ -3,8 +3,8 @@ import cv2
 import numpy as np
 import pytest
 
-from neko520nya.agent.beachcombing.ground_flow import CrabGroundFlow
-from neko520nya.agent.beachcombing_ai import SEG_BEACH_SAND, SEG_SHALLOW_SHOAL, BeachDetection
+from nekomaapetit.agent.beachcombing.ground_flow import CrabGroundFlow
+from nekomaapetit.agent.beachcombing_ai import SEG_BEACH_SAND, SEG_SHALLOW_SHOAL, BeachDetection
 
 
 def scene():

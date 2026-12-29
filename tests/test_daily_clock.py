@@ -9,8 +9,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from neko520nya.agent import account_state
-from neko520nya.agent.daily.clock import (
+from nekomaapetit.agent import account_state
+from nekomaapetit.agent.daily.clock import (
     get_daily_progress,
     next_daily_reset,
     record_module_result,
@@ -21,8 +21,8 @@ from neko520nya.agent.daily.clock import (
 
 class TestDailyClock(unittest.TestCase):
     def test_saved_game_server_controls_daily_and_weekly_reset(self):
-        with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", NEKO520NYA_DATA_DIR=root):
-            config = Path(root) / "config" / "neko-Neko520nya.json"
+        with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", NEKOMAAPETIT_DATA_DIR=root):
+            config = Path(root) / "config" / "neko-NekoMaaPetit.json"
             config.parent.mkdir()
             config.write_text('{"settings":{"gameServer":"us","aggregatorSource":"gameta_eu"}}')
             before = datetime.fromisoformat("2026-12-07T10:59:59Z")

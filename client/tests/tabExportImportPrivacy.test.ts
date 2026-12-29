@@ -60,23 +60,23 @@ const privacyOptions: Record<string, OptionDefinition> = {
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'Neko520nya',
+  name: 'NekoMaaPetit',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'] }],
   task: [
     {
       name: 'start_game',
-      entry: 'Neko520nya_StartGame',
+      entry: 'NekoMaaPetit_StartGame',
       option: ['StartGameProgram', 'StartGameTimeout'],
     },
     {
       name: 'shop_item_scan',
-      entry: 'Neko520nya_ShopItemScan',
+      entry: 'NekoMaaPetit_ShopItemScan',
       option: ['ShopItemScan_PublishIdentity'],
     },
     {
       name: 'redeem_codes',
-      entry: 'Neko520nya_RedeemCodes',
+      entry: 'NekoMaaPetit_RedeemCodes',
       option: ['Redeem_Codes'],
     },
   ],
@@ -172,12 +172,12 @@ describe('tab share privacy filtering', () => {
 
     const exported = await buildTabConfigExportText(
       instance,
-      'Neko520nya',
+      'NekoMaaPetit',
       undefined,
       undefined,
       privacyOptions,
     );
-    const { payload } = await importTabConfigFromText('Neko520nya', exported);
+    const { payload } = await importTabConfigFromText('NekoMaaPetit', exported);
     const serialized = JSON.stringify(payload);
 
     for (const secret of [
@@ -209,7 +209,7 @@ describe('tab share privacy filtering', () => {
     });
 
     // Materializing the imported share initializes omitted options cleanly to empty defaults.
-    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'Neko520nya');
+    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'NekoMaaPetit');
     expect(tasks[0].optionValues.StartGameProgram).toEqual({
       type: 'input',
       values: { path: '' },

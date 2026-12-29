@@ -8,7 +8,7 @@ const { apiGetMock, apiPostMock } = vi.hoisted(() => ({
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
 vi.mock('@/utils/developerTasks', () => ({
-  ROUTE_TEST_ENTRY: 'Neko520nya_RouteTest',
+  ROUTE_TEST_ENTRY: 'NekoMaaPetit_RouteTest',
   isDeveloperTask: () => false,
 }));
 vi.mock('@/utils/backendApi', () => ({
@@ -27,7 +27,7 @@ vi.mock('@/stores/appStore', () => ({
       devMode: false,
       projectInterface: {
         version: '0.2.2',
-        task: [{ name: 'fishing_coastal', entry: 'Neko520nya_CoastalFishing' }],
+        task: [{ name: 'fishing_coastal', entry: 'NekoMaaPetit_CoastalFishing' }],
       },
       helpImproveRouteTelemetry: false,
       helpImproveCoastalSamples: false,
@@ -131,19 +131,19 @@ describe('randomUUID non-secure context compatibility', () => {
 
     const taskIds = await maaService.startTasks(
       'inst-lan',
-      [{ entry: 'Neko520nya_CoastalFishing', pipeline_override: '{}' }],
-      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'neko520nya.agent'] }],
-      'D:\\Neko520nya',
+      [{ entry: 'NekoMaaPetit_CoastalFishing', pipeline_override: '{}' }],
+      [{ child_exec: './python/python.exe', child_args: ['-u', '-m', 'nekomaapetit.agent'] }],
+      'D:\\NekoMaaPetit',
     );
 
     expect(taskIds).toEqual([42]);
-    expect(dataset.neko520nyaStarting).toBeUndefined();
+    expect(dataset.nekomaapetitStarting).toBeUndefined();
     expect(apiPostMock).toHaveBeenCalledTimes(1);
     const [endpoint, body] = apiPostMock.mock.calls[0] as [
       string,
       { pi_envs: Record<string, string> },
     ];
     expect(endpoint).toBe('/maa/instances/inst-lan/tasks/start');
-    expect(body.pi_envs?.PI_NEKO520NYA_RUN_PLAN).toBeUndefined();
+    expect(body.pi_envs?.PI_NEKOMAAPETIT_RUN_PLAN).toBeUndefined();
   });
 });

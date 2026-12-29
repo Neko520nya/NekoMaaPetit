@@ -1,19 +1,19 @@
 {
-  "Neko520nya_ReturnMain": {
+  "NekoMaaPetit_ReturnMain": {
     "action": "Custom",
-    "custom_action": "neko520nya.game_key",
+    "custom_action": "nekomaapetit.game_key",
     "custom_action_param": {"key": 27}
   },
-  "Neko520nya_StartGame_Enter": {
+  "NekoMaaPetit_StartGame_Enter": {
     "action": "Custom",
-    "custom_action": "neko520nya.click_recognized"
+    "custom_action": "nekomaapetit.click_recognized"
   },
-  "Neko520nya_StartGame_UpdateConfirm": {
+  "NekoMaaPetit_StartGame_UpdateConfirm": {
     "action": "Custom",
-    "custom_action": "neko520nya.click_recognized"
+    "custom_action": "nekomaapetit.click_recognized"
   },
-  "Neko520nya_StartGame_Login": {
+  "NekoMaaPetit_StartGame_Login": {
     "action": "Custom",
-    "custom_action": "neko520nya.click_recognized"
+    "custom_action": "nekomaapetit.click_recognized"
   }
 }

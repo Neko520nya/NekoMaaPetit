@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from neko520nya.agent.mac import host, macgacha, window
-from neko520nya.agent.mac.host import MacGameHost, register_provider, resolve_host
-from neko520nya.agent.mac.macgacha import MacGachaHost
+from nekomaapetit.agent.mac import host, macgacha, window
+from nekomaapetit.agent.mac.host import MacGameHost, register_provider, resolve_host
+from nekomaapetit.agent.mac.macgacha import MacGachaHost
 
 
 class TestMacGachaHost(unittest.TestCase):
@@ -227,7 +227,7 @@ class TestMacHostRegistryAndExtensionPoint(unittest.TestCase):
                 "DummyExt": {"type": "input", "values": {"marker": "from_config"}},
             }
         }
-        with mock.patch("neko520nya.agent.client_config.neko_config", return_value=fake_cfg):
+        with mock.patch("nekomaapetit.agent.client_config.neko_config", return_value=fake_cfg):
             configured = host.configure({})
             self.assertIsInstance(configured, DummyHost)
             self.assertEqual(configured.marker, "from_config")

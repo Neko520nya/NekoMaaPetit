@@ -94,7 +94,7 @@ jobs:
         run: |
           pnpm --dir client install --frozen-lockfile
           pnpm --dir client run build:app
-          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p neko520nya-daemon
+          cargo build --manifest-path client/src-tauri/Cargo.toml --release --locked -p nekomaapetit-daemon
           ls -lh client/src-tauri/target/release/neko
 
       - name: Package and verify portable Linux tar.gz
@@ -104,8 +104,8 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: Neko520nya-Linux-x86_64
-          path: artifacts/Neko520nya-*-linux-x86_64.tar.gz*
+          name: NekoMaaPetit-Linux-x86_64
+          path: artifacts/NekoMaaPetit-*-linux-x86_64.tar.gz*
           if-no-files-found: error
           retention-days: 14
 
@@ -124,7 +124,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: Neko520nya-Linux-x86_64
+          name: NekoMaaPetit-Linux-x86_64
           path: artifacts
 
       - name: Upload Linux archive to GitHub Release
@@ -136,16 +136,16 @@ jobs:
         run: |
           ls -lh artifacts/
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" artifacts/Neko520nya-*-linux-x86_64.tar.gz* \
+            gh release upload "$RELEASE_TAG" artifacts/NekoMaaPetit-*-linux-x86_64.tar.gz* \
               --repo "$GITHUB_REPOSITORY" --clobber
             echo "existing_release_updated=true" >> "$GITHUB_OUTPUT"
           elif [ "$CREATE_RELEASE" = "true" ]; then
-            gh release create "$RELEASE_TAG" artifacts/Neko520nya-*-linux-x86_64.tar.gz* \
+            gh release create "$RELEASE_TAG" artifacts/NekoMaaPetit-*-linux-x86_64.tar.gz* \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
               --prerelease \
-              --title "Neko520nya $RELEASE_TAG (Linux Preview)" \
-              --notes "Linux x86_64 预编译便携包（tar.gz）。解压后运行 \`./Neko520nya.sh\` 启动。"
+              --title "NekoMaaPetit $RELEASE_TAG (Linux Preview)" \
+              --notes "Linux x86_64 预编译便携包（tar.gz）。解压后运行 \`./NekoMaaPetit.sh\` 启动。"
           else
             echo "::error::Release $RELEASE_TAG does not exist yet. Wait for Build Windows x64 to publish it, or set create_release=true."
             exit 1
@@ -180,7 +180,7 @@ jobs:
         run: python3 scripts/publish_release.py refresh-notes --tag "$RELEASE_TAG" --best-effort
 
       - name: Sync updated release notes to MirrorChyan
-        if: steps.refresh.outputs.refreshed == 'true' && github.repository_owner == 'neko520nya'
+        if: steps.refresh.outputs.refreshed == 'true' && github.repository_owner == 'nekomaapetit'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}

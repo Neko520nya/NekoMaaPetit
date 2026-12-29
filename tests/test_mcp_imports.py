@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-from neko520nya import mcp
-from neko520nya.mcp import config_store, mutations, queries, server, shared
+from nekomaapetit import mcp
+from nekomaapetit.mcp import config_store, mutations, queries, server, shared
 
 
 SUBMODULES = ("shared", "config_store", "manual", "mutations", "queries", "server", "task_schema")
@@ -21,12 +21,12 @@ def test_submodule_does_not_import_package(module):
     # Walk function bodies too, since a cold import won't execute deferred imports.
     for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
         if isinstance(node, ast.Import):
-            reverse = any(alias.name == "neko520nya.mcp" for alias in node.names)
+            reverse = any(alias.name == "nekomaapetit.mcp" for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
             reverse = (
                 (node.level == 1 and node.module is None)
-                or node.module == "neko520nya.mcp"
-                or (node.module == "neko520nya" and any(alias.name == "mcp" for alias in node.names))
+                or node.module == "nekomaapetit.mcp"
+                or (node.module == "nekomaapetit" and any(alias.name == "mcp" for alias in node.names))
             )
         else:
             continue
@@ -43,10 +43,10 @@ def test_submodule_imports_without_package_exports(module, tmp_path):
         "import sys\n__path__.append(sys.argv[2])\n", encoding="utf-8",
     )
     script = (
-        "import sys, neko520nya\n"
-        "neko520nya.__path__.insert(0, sys.argv[1])\n"
-        f"import neko520nya.mcp.{module}\n"
-        "assert not hasattr(neko520nya.mcp, 'ToolError')\n"
+        "import sys, nekomaapetit\n"
+        "nekomaapetit.__path__.insert(0, sys.argv[1])\n"
+        f"import nekomaapetit.mcp.{module}\n"
+        "assert not hasattr(nekomaapetit.mcp, 'ToolError')\n"
     )
     subprocess.run(
         [sys.executable, "-I", "-c", script, str(tmp_path), mcp.__path__[0]],

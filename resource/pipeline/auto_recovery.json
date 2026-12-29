@@ -1,7 +1,7 @@
 {
-  "Neko520nya_AutoRecovery": {
+  "NekoMaaPetit_AutoRecovery": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.auto_recovery"
+    "custom_action": "nekomaapetit.auto_recovery"
   }
 }

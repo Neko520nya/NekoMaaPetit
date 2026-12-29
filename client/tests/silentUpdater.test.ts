@@ -138,9 +138,9 @@ beforeEach(() => {
     installError: null,
     installFallbackDir: null,
     updateCheckLoading: false,
-    basePath: 'C:/Neko520nya',
+    basePath: 'C:/NekoMaaPetit',
     instances: [],
-    projectInterface: { name: 'Neko520nya', version: '0.2.1' },
+    projectInterface: { name: 'NekoMaaPetit', version: '0.2.1' },
     mirrorChyanSettings: { channel: 'stable' },
     setMirrorChyanChannel: (channel: string) => { fixture.state.mirrorChyanSettings = { channel }; },
     proxySettings: {},
@@ -238,7 +238,7 @@ describe('FQ-89-01 consistent update attention across surfaces', () => {
     fixture.state.downloadStatus = 'idle';
     fixture.state.updateInfo = info;
     fixture.state.projectInterface = {
-      name: 'Neko520nya',
+      name: 'NekoMaaPetit',
       version: '0.2.1',
       mirrorchyan_rid: 'fixture-project',
       github: 'https://github.com/example/fixture',
@@ -423,14 +423,14 @@ describe('mandatory auto-update and idle install controller', () => {
 
   it('treats an incremental archive falling back to an exe via store update as an external installer', async () => {
     fixture.busy = true;
-    fixture.state.downloadSavePath = 'cache/Neko520nya-v0.2.2-from-v0.2.1.patch.zip';
+    fixture.state.downloadSavePath = 'cache/NekoMaaPetit-v0.2.2-from-v0.2.1.patch.zip';
     fixture.state.updateInfo = {
       ...fixture.state.updateInfo,
       updateType: 'incremental',
     };
     fixture.install.mockImplementationOnce(async () => {
       // Simulate real Zustand immutable update from updateService fallback
-      fixture.state.setDownloadSavePath('cache/Neko520nya-v0.2.2-win-x86_64-setup.exe');
+      fixture.state.setDownloadSavePath('cache/NekoMaaPetit-v0.2.2-win-x86_64-setup.exe');
       return true;
     });
 
@@ -452,9 +452,9 @@ describe('mandatory auto-update and idle install controller', () => {
 
   it('treats an incremental archive falling back to an exe via onInstalledPath as an external installer', async () => {
     fixture.busy = true;
-    fixture.state.downloadSavePath = 'cache/Neko520nya-v0.2.2-from-v0.2.1.patch.zip';
+    fixture.state.downloadSavePath = 'cache/NekoMaaPetit-v0.2.2-from-v0.2.1.patch.zip';
     fixture.install.mockImplementationOnce(async (opts: { onInstalledPath?: (p: string) => void }) => {
-      opts.onInstalledPath?.('cache/Neko520nya-v0.2.2-win-x86_64-setup.exe');
+      opts.onInstalledPath?.('cache/NekoMaaPetit-v0.2.2-win-x86_64-setup.exe');
       return true;
     });
 
@@ -471,9 +471,9 @@ describe('mandatory auto-update and idle install controller', () => {
   });
 
   it('keeps archive install restarting with requireVersionCheck=false when no exe fallback occurs', async () => {
-    fixture.state.downloadSavePath = 'cache/Neko520nya-v0.2.2-win-x86_64.zip';
+    fixture.state.downloadSavePath = 'cache/NekoMaaPetit-v0.2.2-win-x86_64.zip';
     fixture.install.mockImplementationOnce(async (opts: { onInstalledPath?: (p: string) => void }) => {
-      opts.onInstalledPath?.('cache/Neko520nya-v0.2.2-win-x86_64.zip');
+      opts.onInstalledPath?.('cache/NekoMaaPetit-v0.2.2-win-x86_64.zip');
       return true;
     });
 
@@ -488,7 +488,7 @@ describe('mandatory auto-update and idle install controller', () => {
 
   it('treats direct exe install as an external installer without restarting', async () => {
     fixture.busy = true;
-    fixture.state.downloadSavePath = 'cache/Neko520nya-v0.2.2-win-x86_64-setup.exe';
+    fixture.state.downloadSavePath = 'cache/NekoMaaPetit-v0.2.2-win-x86_64-setup.exe';
 
     await expect(applyUpdateAndRestart()).resolves.toBe(true);
 
@@ -683,7 +683,7 @@ describe('persistent installation recovery state', () => {
   });
 
   it('stores a fallback directory and clears it when another download starts', async () => {
-    const fallbackDir = 'C:/Neko520nya/v0.2.2';
+    const fallbackDir = 'C:/NekoMaaPetit/v0.2.2';
     fixture.install.mockRejectedValueOnce(new fixture.FallbackUpdateError(
       `Fallback files are in ${fallbackDir}`,
       fallbackDir,
@@ -721,7 +721,7 @@ describe('persistent installation recovery state', () => {
   });
 
   it('renders fallback path and actions in the error alert and update panel', () => {
-    const fallbackDir = 'C:/Users/player/AppData/Local/Neko520nya/cache/old/v0.2.2';
+    const fallbackDir = 'C:/Users/player/AppData/Local/NekoMaaPetit/cache/old/v0.2.2';
     const props = {
       error: 'The patch could not be applied.',
       fallbackDir,
@@ -750,7 +750,7 @@ describe('persistent installation recovery state', () => {
     fixture.desktop = false;
     const alert = renderToStaticMarkup(createElement(InstallErrorAlert, {
       error: 'The patch could not be applied.',
-      fallbackDir: 'C:/Neko520nya/cache/old/v0.2.2',
+      fallbackDir: 'C:/NekoMaaPetit/cache/old/v0.2.2',
       onRedownload: vi.fn(),
     }));
 
@@ -839,7 +839,7 @@ describe('persistent installation recovery state', () => {
     fixture.download.mockResolvedValue({ success: true, actualSavePath: 'cache/update.zip' });
     fixture.state.instances = [{ isRunning: true }];
     fixture.state.mirrorChyanSettings = { autoUpdate: false, channel: 'stable' };
-    fixture.state.projectInterface.github = 'neko520nya/Neko520nya';
+    fixture.state.projectInterface.github = 'nekomaapetit/NekoMaaPetit';
     fixture.state.downloadStatus = 'idle';
 
     await checkForSilentUpdate(true);
@@ -854,7 +854,7 @@ describe('persistent installation recovery state', () => {
     fixture.state.downloadStatus = 'idle';
     fixture.state.updateInfo = null;
     fixture.state.projectInterface = {
-      name: 'Neko520nya',
+      name: 'NekoMaaPetit',
       version: '0.2.1',
       mirrorchyan_rid: 'fixture-project',
       github: 'https://github.com/example/fixture',

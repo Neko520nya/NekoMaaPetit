@@ -15,9 +15,9 @@ This guide covers setting up a Windows x64 build machine, compiling the Tauri de
 
 ## Headless development
 
-From `client/`, run `pnpm run dev:daemon` to start both Vite and the Rust daemon. Open the printed Neko520nya Web URL and enter the one-time code. Use `pnpm run dev:daemon --allow-lan` only on a trusted network. Restart the command after Rust changes.
+From `client/`, run `pnpm run dev:daemon` to start both Vite and the Rust daemon. Open the printed NekoMaaPetit Web URL and enter the one-time code. Use `pnpm run dev:daemon --allow-lan` only on a trusted network. Restart the command after Rust changes.
 
-The development hosts share the repository data directory by default. Stop the current host before switching. To reuse a running desktop development server, run `cargo run -p neko520nya-daemon -- --port 12702 --data-dir <separate-directory>` from `client/src-tauri/`.
+The development hosts share the repository data directory by default. Stop the current host before switching. To reuse a running desktop development server, run `cargo run -p nekomaapetit-daemon -- --port 12702 --data-dir <separate-directory>` from `client/src-tauri/`.
 
 ## Linux Development & Runtime (Experimental)
 
@@ -48,14 +48,14 @@ Arch:
 sudo pacman -S webkit2gtk-4.1 libappindicator-gtk3 librsvg openssl libsoup3 base-devel
 ```
 
-Packaging the portable Linux build requires `strip` from GNU `binutils`. Before generating the integrity manifest, `scripts/package_linux.py package` runs `strip --strip-debug` on the staged copies of `Neko520nya` and `neko520nyad`. The original Cargo binaries retain their debug information for troubleshooting.
+Packaging the portable Linux build requires `strip` from GNU `binutils`. Before generating the integrity manifest, `scripts/package_linux.py package` runs `strip --strip-debug` on the staged copies of `NekoMaaPetit` and `nekomaapetitd`. The original Cargo binaries retain their debug information for troubleshooting.
 
 Runtime dependencies and tools:
 
 - **Linux controller libraries**: PipeWire (`libpipewire-0.3`), `libei` (Gamescope input), and `dbus` (`xdg-desktop-portal` ScreenCast). For `Portal + UInput`, the current user also needs read/write access to `/dev/uinput`.
 - **Rust**: `1.99.0` pinned by root `rust-toolchain.toml`; the first `cargo` invocation also installs the Windows target listed under `targets`, which is expected.
 - **Node.js / pnpm**: Node.js `24.13.0` (`.node-version`) and pnpm `10.28.0` (`packageManager` in `client/package.json`); other Node versions work for local debugging, but release builds must use the pinned version.
-- **Python runtime (recommended: `uv`)**: Run `uv sync` at the repository root to create `.venv/` with CPython `3.12.10` (`.python-version`), locked `maafw` libraries, and editable `neko520nya`.
+- **Python runtime (recommended: `uv`)**: Run `uv sync` at the repository root to create `.venv/` with CPython `3.12.10` (`.python-version`), locked `maafw` libraries, and editable `nekomaapetit`.
 
 ### Commands
 
@@ -88,8 +88,8 @@ pnpm run build:app                                      # release: client/src-ta
 - **Linux walkthrough for the redesigned UI (#297)** (2026-12-11, Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x):
   - Verified: `:has()`, `color-mix()`, `backdrop-filter`, `@container`, `dvh`, `light-dark()`, `oklch()`, `accent-color`, `scrollbar-width` all supported; the system dark mode (`gsettings color-scheme prefer-dark`) is picked up by WebKit; CJK glyphs render correctly with no tofu; 850 / 1024 / 1280 window widths show no horizontal overflow (`scrollWidth == innerWidth`); with native decorations `--mp-titlebar-height` stays 0 so onboarding and overlay layers align correctly.
   - **Not covered**: X11 sessions untested; tray icon visibility on GNOME without the AppIndicator extension untested; the real Portal screen-capture consent dialog untested.
-- **Linux packages and updates**: After publication, `build-windows.yml` automatically calls `build-linux.yml` to attach `Neko520nya-*-linux-x86_64.tar.gz` from the same commit to that GitHub Release. Extract it and run `./Neko520nya.sh`. In-app update checks still compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
-- **Global shortcuts are unreliable under Wayland**: the Linux backend of `tauri-plugin-global-shortcut` is an X11 `XGrabKey`, which cannot see Wayland-native windows, registration “succeeds” while nothing fires. The backend injects the session type into `window.__NEKO520NYA_SESSION__` and the settings page warns accordingly, pointing at in-app buttons or the tray menu. Mouse side/middle buttons are Windows-only (`set_mouse_hotkeys` is entirely inside `#[cfg(windows)]`).
+- **Linux packages and updates**: After publication, `build-windows.yml` automatically calls `build-linux.yml` to attach `NekoMaaPetit-*-linux-x86_64.tar.gz` from the same commit to that GitHub Release. Extract it and run `./NekoMaaPetit.sh`. In-app update checks still compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
+- **Global shortcuts are unreliable under Wayland**: the Linux backend of `tauri-plugin-global-shortcut` is an X11 `XGrabKey`, which cannot see Wayland-native windows, registration “succeeds” while nothing fires. The backend injects the session type into `window.__NEKOMAAPETIT_SESSION__` and the settings page warns accordingly, pointing at in-app buttons or the tray menu. Mouse side/middle buttons are Windows-only (`set_mouse_hotkeys` is entirely inside `#[cfg(windows)]`).
 - For controller selection, wrapping Flatpak launchers in host `gamescope`, and Portal permissions, see [Connection, Display & HDR](../manual/connection.md#linux-gnome-wayland-connection--verification) and [FAQ & Troubleshooting](../manual/faq.md#linux-gnome-wayland-troubleshooting).
 
 ## Local Development (Windows & Linux)
@@ -120,9 +120,9 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -Action Package
 3. Downloads CPython `3.12.10` into `.build/downloads/` (SHA-256 verified against `build/runtime.lock.json`), installs the locked Windows x64 wheels via `uv export --frozen --no-default-groups` + `uv pip install --target --require-hashes`, and moves MaaFramework native libraries and `MaaAgentBinary` directly from the installed wheels into `maafw/`.
 4. Assembles a clean runtime staging tree, generates `maafw/integrity.json`, collects third-party npm and Cargo dependency licenses, and runs two isolated embedded-Python verification subprocesses (MaaFramework CPU bundle load + `agent/main.py` custom action/recognition registration).
 5. Emits release archives, optional installer and checksums under `artifacts/` (where `{version}` comes from `interface.json`):
-   - `artifacts/Neko520nya-v{version}-win-x86_64.zip`: portable Windows x64 runtime package.
-   - `artifacts/Neko520nya-v{version}-source.zip`: corresponding public source tree and build scripts.
-   - `artifacts/Neko520nya-v{version}-SHA256SUMS.txt`: SHA-256 checksums for the archives above.
+   - `artifacts/NekoMaaPetit-v{version}-win-x86_64.zip`: portable Windows x64 runtime package.
+   - `artifacts/NekoMaaPetit-v{version}-source.zip`: corresponding public source tree and build scripts.
+   - `artifacts/NekoMaaPetit-v{version}-SHA256SUMS.txt`: SHA-256 checksums for the archives above.
 
 ## Partial Build Actions
 
@@ -160,7 +160,7 @@ Optional parameters on `scripts/build.ps1`:
 - `numpy==1.26.4`
 - `opencv-python==4.10.0.84`
 
-`scripts/release.py` (Windows) and `scripts/package_linux.py` (Linux) export the locked runtime dependencies with `uv export --frozen --no-default-groups`, install verified binary wheels plus `neko520nya` (`src/neko520nya/`) via `uv pip install --target --require-hashes`, and promote `site-packages/maa/bin` and `MaaAgentBinary` into `maafw/` with `maafw/integrity.json` and `licenses/MaaFramework-LGPL-3.0.md` ; no separate SDK archive download is needed.
+`scripts/release.py` (Windows) and `scripts/package_linux.py` (Linux) export the locked runtime dependencies with `uv export --frozen --no-default-groups`, install verified binary wheels plus `nekomaapetit` (`src/nekomaapetit/`) via `uv pip install --target --require-hashes`, and promote `site-packages/maa/bin` and `MaaAgentBinary` into `maafw/` with `maafw/integrity.json` and `licenses/MaaFramework-LGPL-3.0.md` ; no separate SDK archive download is needed.
 
 ### `build/resource-models.lock.json`
 
@@ -190,11 +190,11 @@ The client no longer verifies runtime file integrity (removed 2026-12-26), and p
 
 ## Public Source Scope & Licensing
 
-`SOURCE_DIRS` (`src`, `ai`, `client`, `resource`, `tasks`, `options`, `docs`, `build`, `scripts`, `tests`, `licenses`, `changelog.d`, `.github`) and `SOURCE_FILES` (`interface.json`, `.gitignore`, `.gitattributes`, `.node-version`, `.python-version`, `rust-toolchain.toml`, `pyproject.toml`, `uv.lock`, `README.md`, `README.en.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `LICENSE.md`) in `scripts/release.py` define the exact contents of `Neko520nya-v{version}-source.zip`.
+`SOURCE_DIRS` (`src`, `ai`, `client`, `resource`, `tasks`, `options`, `docs`, `build`, `scripts`, `tests`, `licenses`, `changelog.d`, `.github`) and `SOURCE_FILES` (`interface.json`, `.gitignore`, `.gitattributes`, `.node-version`, `.python-version`, `rust-toolchain.toml`, `pyproject.toml`, `uv.lock`, `README.md`, `README.en.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `LICENSE.md`) in `scripts/release.py` define the exact contents of `NekoMaaPetit-v{version}-source.zip`.
 
 Personal local AI editor files (such as `AGENTS*.md`, `CLAUDE*.md`, `GEMINI*.md`, `.claude/`, `.cursor/`, `.codex/`, `.mcp.json`) are stripped automatically by `is_local_helper()`, while `ai/` (the published user MCP assistant) is preserved.
 
-Neko520nya source code is licensed under `AGPL-3.0-only` (root `LICENSE`), with upstream licenses stored under `licenses/` and `THIRD_PARTY_NOTICES.md`. Game assets and OCR models carry their own respective terms separate from the code license.
+NekoMaaPetit source code is licensed under `AGPL-3.0-only` (root `LICENSE`), with upstream licenses stored under `licenses/` and `THIRD_PARTY_NOTICES.md`. Game assets and OCR models carry their own respective terms separate from the code license.
 
 For automated GitHub Releases, incremental `.patch.zip` generation, and mirror synchronization, continue to [Testing, CI & Release](testing-and-ci.md).
 
@@ -204,8 +204,8 @@ Use `./scripts/build.ps1 -Action Package -InstallerMode Required` to require NSI
 
 > Uninstall uses a static file whitelist generated at install time. Files added by later in-app ZIP or incremental updates may remain after uninstall; this avoids deleting user files outside the manifest.
 
-To wrap an existing portable ZIP or staged directory, run `python scripts/release.py installer --input artifacts/Neko520nya-v<version>-win-x86_64.zip`. Compiler discovery checks `NEKO520NYA_MAKENSIS`, PATH, `NSISDIR`, Program Files and `.build/nsis/*/makensis.exe`. No global software is installed. Windows 2022 CI uses `Auto`: it logs the compiler version and builds the setup package when NSIS is available, and skips that optional package otherwise. A generated setup executable is included in SHA256SUMS.
+To wrap an existing portable ZIP or staged directory, run `python scripts/release.py installer --input artifacts/NekoMaaPetit-v<version>-win-x86_64.zip`. Compiler discovery checks `NEKOMAAPETIT_MAKENSIS`, PATH, `NSISDIR`, Program Files and `.build/nsis/*/makensis.exe`. No global software is installed. Windows 2022 CI uses `Auto`: it logs the compiler version and builds the setup package when NSIS is available, and skips that optional package otherwise. A generated setup executable is included in SHA256SUMS.
 
-The Unicode NSIS wizard supports Simplified Chinese and English. It installs per user at `%LOCALAPPDATA%\Programs\Neko520nya`, rejecting drive roots, Temp, Program Files and Windows folders. Close Neko520nya before installing. Upgrades preserve `config/`, `cache/`, `logs/`, `debug/` and `debug_exports/`. Uninstall keeps user data and OS credentials by default; silent `/S` removal also keeps them and never triggers UAC prompts, still removes legacy `HKCU\...\Run` keys owned by that directory, and skips scheduled autostart task cleanup unless already running elevated. Any interactive uninstall (whether or not you opt to delete data) removes autostart scheduled tasks (prompting for UAC when needed) and legacy `HKCU\...\Run` keys owned by that directory; choosing to delete data additionally removes the runtime directories above, and (only when uninstalling the registered primary installation) also clears the project's OS credentials and config master key.
+The Unicode NSIS wizard supports Simplified Chinese and English. It installs per user at `%LOCALAPPDATA%\Programs\NekoMaaPetit`, rejecting drive roots, Temp, Program Files and Windows folders. Close NekoMaaPetit before installing. Upgrades preserve `config/`, `cache/`, `logs/`, `debug/` and `debug_exports/`. Uninstall keeps user data and OS credentials by default; silent `/S` removal also keeps them and never triggers UAC prompts, still removes legacy `HKCU\...\Run` keys owned by that directory, and skips scheduled autostart task cleanup unless already running elevated. Any interactive uninstall (whether or not you opt to delete data) removes autostart scheduled tasks (prompting for UAC when needed) and legacy `HKCU\...\Run` keys owned by that directory; choosing to delete data additionally removes the runtime directories above, and (only when uninstalling the registered primary installation) also clears the project's OS credentials and config master key.
 
 The app checks for updates at startup and every six hours. Reconnecting or returning to the window triggers a check only when due. You can also check manually at any time. Downloaded updates install automatically when the app is idle, then the app restarts. In-app updates prefer the runtime ZIP and incremental patches over setup.exe. Release notes open in a centered dialog after an interactive upgrade launch, never on first install or unattended autostart.

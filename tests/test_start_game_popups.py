@@ -7,13 +7,13 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from neko520nya.agent import network_recovery as nr_mod
-from neko520nya.agent import ui_overlays as ov_mod
-from neko520nya.agent.action import start_game as sg_mod
-from neko520nya.agent.daily.runtime import OCRHit
-from neko520nya.agent.network_recovery import NetworkOk
-from neko520nya.agent.ui_overlays import REWARD_BLANK_POINT
-from neko520nya.agent.zh_text import zh_text_matches
+from nekomaapetit.agent import network_recovery as nr_mod
+from nekomaapetit.agent import ui_overlays as ov_mod
+from nekomaapetit.agent.action import start_game as sg_mod
+from nekomaapetit.agent.daily.runtime import OCRHit
+from nekomaapetit.agent.network_recovery import NetworkOk
+from nekomaapetit.agent.ui_overlays import REWARD_BLANK_POINT
+from nekomaapetit.agent.zh_text import zh_text_matches
 
 
 def _box_inside(inner: tuple[int, int, int, int], outer: tuple[int, int, int, int]) -> bool:
@@ -133,7 +133,7 @@ def _run_start_game_action(rt: _StartGameStageRuntime, *, timeout: int = 40):
     ):
         ok = sg_mod.StartGameAction().run(
             fake_ctx,
-            SimpleNamespace(node_name="Neko520nya_StartGame", custom_action_param=f'{{"timeout": {timeout}}}'),
+            SimpleNamespace(node_name="NekoMaaPetit_StartGame", custom_action_param=f'{{"timeout": {timeout}}}'),
         )
     return ok, fake_tasker
 

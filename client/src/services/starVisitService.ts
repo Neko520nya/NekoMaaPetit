@@ -32,9 +32,9 @@ import { dailyWindowReserved, reserveDailyWindow } from '@/services/explorationS
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { stopInstanceTasks, type RunCleanup } from '@/services/taskStopService';
 
-export const STAR_VISIT_INSTANCE_ID = 'neko520nya-star-visit';
+export const STAR_VISIT_INSTANCE_ID = 'nekomaapetit-star-visit';
 export const STAR_VISIT_TASK_NAME = 'star_visit';
-export const STAR_VISIT_ENTRY = 'Neko520nya_StarVisit';
+export const STAR_VISIT_ENTRY = 'NekoMaaPetit_StarVisit';
 
 /**
  * Python `visit_by_star_code` waits up to 90s for arrival after opening the panel
@@ -83,7 +83,7 @@ let pending: Promise<boolean> | null = null;
 let cancellation: AbortController | null = null;
 
 /**
- * Match `src/neko520nya/agent/star_visit.py::normalize_code` strictly:
+ * Match `src/nekomaapetit/agent/star_visit.py::normalize_code` strictly:
  * Keep the server prefix for verification against the game panel before typing.
  * Never silently truncate longer strings or accept all-digit UIDs.
  */

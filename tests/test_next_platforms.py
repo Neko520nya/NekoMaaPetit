@@ -10,22 +10,22 @@ from unittest.mock import patch
 
 import numpy as np
 
-from neko520nya.agent.daily.runtime import Runtime
-from neko520nya.agent.game_keys import GameKeys
-from neko520nya.agent.mac import pointer, window
-from neko520nya.agent.mac.controller import MacController
-from neko520nya.agent.mac.input import MacForegroundInput
-from neko520nya.agent.navigation.controller import LinuxForegroundInput
-from neko520nya.agent.next.l1 import runtime_adapter
-from neko520nya.agent.next.l1.ops import Sent
-from neko520nya.agent.next.l1.runtime_adapter import RuntimeOps
-from neko520nya.agent.next.l2.cooking_catalog import CookingCatalogVision
-from neko520nya.agent.next.l2.cooking_inventory import CookingInventoryVision, DetectionFailed
-from neko520nya.agent.task_control import TaskStopped
+from nekomaapetit.agent.daily.runtime import Runtime
+from nekomaapetit.agent.game_keys import GameKeys
+from nekomaapetit.agent.mac import pointer, window
+from nekomaapetit.agent.mac.controller import MacController
+from nekomaapetit.agent.mac.input import MacForegroundInput
+from nekomaapetit.agent.navigation.controller import LinuxForegroundInput
+from nekomaapetit.agent.next.l1 import runtime_adapter
+from nekomaapetit.agent.next.l1.ops import Sent
+from nekomaapetit.agent.next.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.next.l2.cooking_catalog import CookingCatalogVision
+from nekomaapetit.agent.next.l2.cooking_inventory import CookingInventoryVision, DetectionFailed
+from nekomaapetit.agent.task_control import TaskStopped
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
-CATALOG = "neko520nya.agent.next.l2.cooking_catalog"
-INVENTORY = "neko520nya.agent.next.l2.cooking_inventory"
+CATALOG = "nekomaapetit.agent.next.l2.cooking_catalog"
+INVENTORY = "nekomaapetit.agent.next.l2.cooking_inventory"
 
 
 class Job:

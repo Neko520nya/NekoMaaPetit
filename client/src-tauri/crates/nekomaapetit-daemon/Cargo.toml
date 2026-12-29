@@ -1,0 +1,29 @@
+[package]
+name = "nekomaapetit-daemon"
+version.workspace = true
+description = "Tauri-free headless daemon binary for NekoMaaPetit"
+authors = ["NekoMaaPetit contributors"]
+edition = "2021"
+
+[[bin]]
+name = "nekomaapetitd"
+path = "src/main.rs"
+
+[dependencies]
+nekomaapetit-app.workspace = true
+nekomaapetit-aggregator.workspace = true
+nekomaapetit-config.workspace = true
+nekomaapetit-core.workspace = true
+nekomaapetit-maa.workspace = true
+nekomaapetit-platform.workspace = true
+nekomaapetit-storage.workspace = true
+nekomaapetit-telemetry.workspace = true
+nekomaapetit-web.workspace = true
+clap.workspace = true
+log.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "signal", "sync", "time"] }
+
+[dev-dependencies]
+tempfile = "3"

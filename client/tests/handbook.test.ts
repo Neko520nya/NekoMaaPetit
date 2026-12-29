@@ -423,7 +423,7 @@ describe('Vietnamese handbook names', () => {
   });
 });
 
-describe('Neko520nya-exclusive recipe reverse lookup', () => {
+describe('NekoMaaPetit-exclusive recipe reverse lookup', () => {
   const exclusive = CUISINE_RECIPES.filter((recipe) => !cookingDetails[recipe.name]);
 
   it.each([

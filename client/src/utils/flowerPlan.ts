@@ -19,7 +19,7 @@ import {
 } from './flowerHybrid';
 import { getFlowerDetails } from './handbookFlowers';
 
-export const FLOWER_PLAN_KEY = 'neko520nya-flower-plan-v1';
+export const FLOWER_PLAN_KEY = 'nekomaapetit-flower-plan-v1';
 export const CUSTOM_GARDEN_MIN_SIZE = 3;
 export { CUSTOM_GARDEN_MAX_SIZE, MAX_PLACEMENT_SIDE };
 export const MAX_MAX_FLOWER_COUNT = 999;

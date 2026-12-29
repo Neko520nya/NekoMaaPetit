@@ -79,7 +79,7 @@ pub fn set(service: &str, account: &str, secret: &str) -> Result<(), String> {
     let blob_size = validate_secret_blob_len(bytes)?;
 
     let mut target = wide(&target_str);
-    let mut user = wide("Neko520nya");
+    let mut user = wide("NekoMaaPetit");
     let mut blob = ZeroizingBytes::from_slice(bytes);
 
     let credential = CREDENTIALW {
@@ -222,13 +222,13 @@ mod tests {
 
     #[test]
     fn windows_entry_points_reject_wildcards_nul_and_oversized_blobs() {
-        assert!(set("com.neko520nya.neko", "bad*key", "secret").is_err());
-        assert!(get("com.neko520nya.neko", "bad?key").is_err());
-        assert!(delete("com.neko520nya.neko", "bad\0key").is_err());
-        assert!(list_accounts("com.neko520nya.*").is_err());
-        assert!(list_accounts("com.neko520nya/sub").is_err());
+        assert!(set("com.nekomaapetit.neko", "bad*key", "secret").is_err());
+        assert!(get("com.nekomaapetit.neko", "bad?key").is_err());
+        assert!(delete("com.nekomaapetit.neko", "bad\0key").is_err());
+        assert!(list_accounts("com.nekomaapetit.*").is_err());
+        assert!(list_accounts("com.nekomaapetit/sub").is_err());
 
         let oversized = "x".repeat(MAX_BLOB_BYTES + 1);
-        assert!(set("com.neko520nya.neko", "valid:Neko520nya", &oversized).is_err());
+        assert!(set("com.nekomaapetit.neko", "valid:NekoMaaPetit", &oversized).is_err());
     }
 }

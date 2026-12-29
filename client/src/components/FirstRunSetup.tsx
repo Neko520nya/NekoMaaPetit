@@ -32,8 +32,8 @@ import type { PresetItem } from '@/types/interface';
 
 /** Raise this and the copy in App.tsx when the notice changes materially. */
 const SETUP_VERSION = 1;
-const REPO_URL = 'https://github.com/neko520nya/Neko520nya';
-const WIZARD_TEMP_IDS_STORAGE_KEY = 'neko520nya-first-run-wizard-ids';
+const REPO_URL = 'https://github.com/neko520nya/NekoMaaPetit';
+const WIZARD_TEMP_IDS_STORAGE_KEY = 'nekomaapetit-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
   try {
@@ -420,7 +420,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="Neko520nya"
+                          alt="NekoMaaPetit"
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -433,7 +433,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 Neko520nya')}
+                        {t('firstRun.welcomeTitle', '欢迎使用 NekoMaaPetit')}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {

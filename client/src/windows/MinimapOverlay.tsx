@@ -28,7 +28,7 @@ import {
   type ViewportTransform,
 } from './minimapTypes';
 
-const PREFS_STORAGE_KEY = 'neko520nya:minimap_prefs';
+const PREFS_STORAGE_KEY = 'nekomaapetit:minimap_prefs';
 type SyncedMinimapConfig = Partial<MinimapSettings> & { language?: string | null };
 
 function loadStoredPrefs(): Partial<MinimapSettings> {

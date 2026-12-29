@@ -101,7 +101,7 @@ export function createLivingCatalog(id: LivingCatalogId, data: LivingCatalogData
     kindName: (kind) => data.kinds[kind]?.name ?? kind,
     sets,
     materialName: (material) => data.materials?.[material] ?? material,
-    progressKey: `neko520nya-${id}-owned-v1`,
+    progressKey: `nekomaapetit-${id}-owned-v1`,
   };
 }
 

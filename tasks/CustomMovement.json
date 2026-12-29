@@ -6,7 +6,7 @@
       "description": "$task.custom_movement.description",
       "group": ["experimental"],
       "default_check": false,
-      "entry": "Neko520nya_CustomMovement",
+      "entry": "NekoMaaPetit_CustomMovement",
       "controller": ["petit_windows", "petit_linux_gamescope", "petit_linux_portal", "petit_macos"],
       "option": ["CustomMovement_Movements"]
     }
@@ -26,7 +26,7 @@
         }
       ],
       "pipeline_override": {
-        "Neko520nya_CustomMovement": {"custom_action_param": {"movements": "{steps}"}}
+        "NekoMaaPetit_CustomMovement": {"custom_action_param": {"movements": "{steps}"}}
       }
     }
   }

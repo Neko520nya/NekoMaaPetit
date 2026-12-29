@@ -370,9 +370,9 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
 
   useEffect(() => {
     if (!recordingHotkey) return;
-    document.documentElement.dataset.neko520nyaKeyCapture = 'active';
+    document.documentElement.dataset.nekomaapetitKeyCapture = 'active';
     const finishRecording = () => {
-      document.documentElement.dataset.neko520nyaKeyCapture = String(Date.now() + 300);
+      document.documentElement.dataset.nekomaapetitKeyCapture = String(Date.now() + 300);
       setRecordingHotkey(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -398,7 +398,7 @@ export function PublishDialog({ channel, onClose, onPublished }: { channel: Aggr
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('blur', onWindowBlur);
-      document.documentElement.dataset.neko520nyaKeyCapture = String(Date.now() + 300);
+      document.documentElement.dataset.nekomaapetitKeyCapture = String(Date.now() + 300);
     };
   }, [recordingHotkey, t]);
   useEffect(() => {

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from neko520nya.agent.log_rotation import AgentLogRotator
+from nekomaapetit.agent.log_rotation import AgentLogRotator
 
 
 class TestAgentLogRotation(unittest.TestCase):

@@ -143,7 +143,7 @@ def _build_dummy_input(model: ModelProto) -> Any:
 
 def _infer_ort(raw: bytes, sample: Any) -> Any:
     try:
-        from neko520nya.agent.ort_ctypes import create_ort_session, find_onnxruntime_dll
+        from nekomaapetit.agent.ort_ctypes import create_ort_session, find_onnxruntime_dll
     except Exception:
         return None
     if find_onnxruntime_dll() is None:

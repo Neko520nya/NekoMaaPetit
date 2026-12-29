@@ -21,12 +21,12 @@ _SPEC.loader.exec_module(mod)
 class FrontendFileMatcherTests(unittest.TestCase):
     def test_matches_frontend_source_and_index_html(self) -> None:
         self.assertTrue(mod.is_frontend_ui_file("client/src/App.tsx"))
-        self.assertTrue(mod.is_frontend_ui_file("client/src/neko520nya.css"))
+        self.assertTrue(mod.is_frontend_ui_file("client/src/nekomaapetit.css"))
         self.assertTrue(mod.is_frontend_ui_file("client/index.html"))
         self.assertTrue(mod.is_frontend_ui_file("./client/src/components/Toolbar.tsx"))
 
     def test_excludes_non_frontend_and_test_files(self) -> None:
-        self.assertFalse(mod.is_frontend_ui_file("src/neko520nya/agent/main.py"))
+        self.assertFalse(mod.is_frontend_ui_file("src/nekomaapetit/agent/main.py"))
         self.assertFalse(mod.is_frontend_ui_file("client/src-tauri/src/lib.rs"))
         self.assertFalse(mod.is_frontend_ui_file("client/tests/idleRelease.test.ts"))
         self.assertFalse(mod.is_frontend_ui_file("client/src/utils/foo.test.ts"))
@@ -48,7 +48,7 @@ class EvaluatePrTests(unittest.TestCase):
 
     def test_passes_when_no_frontend_ui_files_changed(self) -> None:
         result = mod.evaluate_pr(
-            changed_files=["src/neko520nya/mcp.py", "client/tests/flowerHybrid.test.ts"],
+            changed_files=["src/nekomaapetit/mcp.py", "client/tests/flowerHybrid.test.ts"],
             body="No screenshots needed.",
             labels=[],
         )
@@ -109,7 +109,7 @@ class EvaluatePrTests(unittest.TestCase):
             "[dark-shot]: https://user-images.githubusercontent.com/123/shot.png\n"
         )
         result = mod.evaluate_pr(
-            changed_files=["client/src/neko520nya.css"],
+            changed_files=["client/src/nekomaapetit.css"],
             body=body,
             labels=[],
         )
@@ -166,7 +166,7 @@ class FetchAndCliTests(unittest.TestCase):
                 return self._buf.read()
 
         with mock.patch.object(mod.urllib.request, "urlopen", side_effect=[_FakeResp(r) for r in responses]) as mocked:
-            files = mod.fetch_pr_files("neko520nya", "Neko520nya", 999, "tok")
+            files = mod.fetch_pr_files("nekomaapetit", "NekoMaaPetit", 999, "tok")
 
         self.assertEqual(mocked.call_count, 2)
         self.assertEqual(len(files), 101)
@@ -191,7 +191,7 @@ class FetchAndCliTests(unittest.TestCase):
             )
             env = {
                 "GITHUB_EVENT_PATH": str(event_path),
-                "GITHUB_REPOSITORY": "neko520nya/Neko520nya",
+                "GITHUB_REPOSITORY": "nekomaapetit/NekoMaaPetit",
                 "GITHUB_TOKEN": "fake-token",
                 "GITHUB_STEP_SUMMARY": str(summary_path),
             }
@@ -244,17 +244,17 @@ class FetchAndCliTests(unittest.TestCase):
         )
         with mock.patch.object(mod.urllib.request, "urlopen", side_effect=_fake_urlopen):
             mod.publish_commit_status(
-                "neko520nya",
-                "Neko520nya",
+                "nekomaapetit",
+                "NekoMaaPetit",
                 "abcdef1234567890",
                 "tok",
                 result=result,
-                target_url="https://github.com/neko520nya/Neko520nya/actions/runs/42",
+                target_url="https://github.com/neko520nya/NekoMaaPetit/actions/runs/42",
             )
 
         self.assertEqual(
             captured["url"],
-            "https://api.github.com/repos/neko520nya/Neko520nya/statuses/abcdef1234567890",
+            "https://api.github.com/repos/nekomaapetit/NekoMaaPetit/statuses/abcdef1234567890",
         )
         self.assertEqual(captured["method"], "POST")
         self.assertEqual(
@@ -263,7 +263,7 @@ class FetchAndCliTests(unittest.TestCase):
                 "state": "success",
                 "context": "Frontend Screenshot Check",
                 "description": "Detected 2 screenshot(s) in PR description.",
-                "target_url": "https://github.com/neko520nya/Neko520nya/actions/runs/42",
+                "target_url": "https://github.com/neko520nya/NekoMaaPetit/actions/runs/42",
             },
         )
 
@@ -288,7 +288,7 @@ class FetchAndCliTests(unittest.TestCase):
             env = {
                 "GITHUB_EVENT_PATH": str(event_path),
                 "GITHUB_EVENT_NAME": "pull_request_target",
-                "GITHUB_REPOSITORY": "neko520nya/Neko520nya",
+                "GITHUB_REPOSITORY": "nekomaapetit/NekoMaaPetit",
                 "GITHUB_TOKEN": "fake-token",
                 "GITHUB_SERVER_URL": "https://github.com",
                 "GITHUB_RUN_ID": "998877",
@@ -304,11 +304,11 @@ class FetchAndCliTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             publish_mock.assert_called_once()
             args, kwargs = publish_mock.call_args
-            self.assertEqual(args[:3], ("neko520nya", "Neko520nya", "f1aa416c39123fc6f763596c454d69de7b5d3e32"))
+            self.assertEqual(args[:3], ("nekomaapetit", "NekoMaaPetit", "f1aa416c39123fc6f763596c454d69de7b5d3e32"))
             self.assertTrue(kwargs["result"].passed)
             self.assertEqual(
                 kwargs["target_url"],
-                "https://github.com/neko520nya/Neko520nya/actions/runs/998877",
+                "https://github.com/neko520nya/NekoMaaPetit/actions/runs/998877",
             )
 
     def test_main_does_not_publish_commit_status_on_pull_request_event(self) -> None:
@@ -331,7 +331,7 @@ class FetchAndCliTests(unittest.TestCase):
             env = {
                 "GITHUB_EVENT_PATH": str(event_path),
                 "GITHUB_EVENT_NAME": "pull_request",
-                "GITHUB_REPOSITORY": "neko520nya/Neko520nya",
+                "GITHUB_REPOSITORY": "nekomaapetit/NekoMaaPetit",
                 "GITHUB_TOKEN": "fake-token",
             }
             with (

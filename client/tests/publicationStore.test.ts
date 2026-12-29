@@ -7,9 +7,9 @@ vi.mock('../src/utils/paths', () => ({ isTauri: () => true }));
 
 function seed() {
   const values = new Map([
-    ['neko520nya.aggregator.clientToken', '"legacy-client"'],
-    ['neko520nya.aggregator.owners.wanted_items', JSON.stringify({ windowKey: '', tokens: { a: 'legacy-owner' } })],
-    ['neko520nya.aggregator.liked-items.legacy-client', '["wanted:a"]'],
+    ['nekomaapetit.aggregator.clientToken', '"legacy-client"'],
+    ['nekomaapetit.aggregator.owners.wanted_items', JSON.stringify({ windowKey: '', tokens: { a: 'legacy-owner' } })],
+    ['nekomaapetit.aggregator.liked-items.legacy-client', '["wanted:a"]'],
   ]);
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => values.get(key) ?? null,
@@ -34,7 +34,7 @@ it('keeps the original until verified and coalesces concurrent retries', async (
   expect(getAggregatorClientToken()).toBe('');
   await Promise.all([preparePublicationStore(), preparePublicationStore()]);
   expect(host).toHaveBeenCalledTimes(2);
-  expect([...values]).toEqual([['neko520nya.aggregator.liked-items.' + reply.clientToken, '["wanted:a"]']]);
+  expect([...values]).toEqual([['nekomaapetit.aggregator.liked-items.' + reply.clientToken, '["wanted:a"]']]);
   expect(getAggregatorOwnerTokens('wanted_items')).toEqual({ a: 'b'.repeat(32) });
 });
 

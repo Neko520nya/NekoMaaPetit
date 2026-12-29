@@ -1,5 +1,5 @@
 //! A short-lived, noninteractive effect. Never reuse the draggable fishing window.
-use neko520nya_maa::MaaState;
+use nekomaapetit_maa::MaaState;
 use std::sync::Arc;
 use tauri::{Manager, State, WebviewWindow};
 
@@ -40,8 +40,8 @@ pub async fn show_radiant_catch(
     #[cfg(windows)]
     {
         use tokio::sync::Notify;
-        let Some(target) = neko520nya_maa::radiant_target(&state, &instance_id) else {
-            return Ok(neko520nya_maa::is_radiant_stopped(&state, &instance_id));
+        let Some(target) = nekomaapetit_maa::radiant_target(&state, &instance_id) else {
+            return Ok(nekomaapetit_maa::is_radiant_stopped(&state, &instance_id));
         };
         let app = window.app_handle();
         let Some(rect) = native::foreground_rect(target.0) else {
@@ -81,12 +81,12 @@ pub async fn show_radiant_catch(
         .focused(false)
         .focusable(false)
         .always_on_top(true);
-        if let Some(data_dir) = neko520nya_core::webview_data_dir() {
+        if let Some(data_dir) = nekomaapetit_core::webview_data_dir() {
             builder = builder.data_directory(data_dir.to_path_buf());
         }
         let effect = builder.build().map_err(|e| e.to_string())?;
         let result = native::play(&effect, rect, &ready, &finished, || {
-            neko520nya_maa::radiant_target(&state, &instance_id) == Some(target)
+            nekomaapetit_maa::radiant_target(&state, &instance_id) == Some(target)
                 && native::foreground_rect(target.0) == Some(rect)
         })
         .await;

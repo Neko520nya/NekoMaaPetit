@@ -9,13 +9,13 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from neko520nya.agent import inland_fishing_vision, shop_layout_vision, task_video, video_annotations as annotations
-from neko520nya.agent.action import claim_tasks, inland_lake_fishing as pond
-from neko520nya.agent.coastal_ai import FishDetection
-from neko520nya.agent.video_annotations import Focus, Input, Label
-from neko520nya.agent.daily import runtime
-from neko520nya.agent.navigation.line_contour import LineContour2DPlan
-from neko520nya.agent.recognition import ui_template
+from nekomaapetit.agent import inland_fishing_vision, shop_layout_vision, task_video, video_annotations as annotations
+from nekomaapetit.agent.action import claim_tasks, inland_lake_fishing as pond
+from nekomaapetit.agent.coastal_ai import FishDetection
+from nekomaapetit.agent.video_annotations import Focus, Input, Label
+from nekomaapetit.agent.daily import runtime
+from nekomaapetit.agent.navigation.line_contour import LineContour2DPlan
+from nekomaapetit.agent.recognition import ui_template
 
 
 @pytest.fixture
@@ -330,7 +330,7 @@ def test_new_detectors_share_scores_by_default_and_never_forward_text(channel):
 
 
 def test_aim_refresh_tracks_the_actual_target_and_forgets_occluded_detections(channel):
-    from neko520nya.agent import coastal_vision as cv
+    from nekomaapetit.agent import coastal_vision as cv
 
     reticle = cv.CastReticle("miss", 415, 265, 0.815, 0.95, 2, 0)
     target = cv.FishShadow(420, 260, 700, 83.1, (405, 240, 30, 40), 291, source="ai_fish")

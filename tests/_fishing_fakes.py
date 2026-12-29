@@ -1,4 +1,4 @@
-"""Typed lightweight fakes conforming to `neko520nya.agent.protocols` for fishing tests."""
+"""Typed lightweight fakes conforming to `nekomaapetit.agent.protocols` for fishing tests."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
@@ -7,14 +7,14 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from neko520nya.agent.coastal_vision import CastReticle
-from neko520nya.agent.daily.exploration import DialogueHit
-from neko520nya.agent.daily.runtime import OCRHit
-from neko520nya.agent.fishing_vision import BiteHit
-from neko520nya.agent.stamina.vision import FoodStatus
-from neko520nya.agent.img_types import Frame
-from neko520nya.agent.navigation.controller import ControllerProtocol
-from neko520nya.agent.protocols import (
+from nekomaapetit.agent.coastal_vision import CastReticle
+from nekomaapetit.agent.daily.exploration import DialogueHit
+from nekomaapetit.agent.daily.runtime import OCRHit
+from nekomaapetit.agent.fishing_vision import BiteHit
+from nekomaapetit.agent.stamina.vision import FoodStatus
+from nekomaapetit.agent.img_types import Frame
+from nekomaapetit.agent.navigation.controller import ControllerProtocol
+from nekomaapetit.agent.protocols import (
     CoastalVisionProtocol,
     DialogueDetectorProtocol,
     FishingVisionProtocol,
@@ -372,12 +372,12 @@ _FOOD_VISION_CONFORMS: FoodVisionProtocol = FakeFoodVision()
 _DIALOGUE_CONFORMS: DialogueDetectorProtocol = FakeDialogueDetector()
 
 if TYPE_CHECKING:
-    from neko520nya.agent.coastal_vision import CoastalVision
-    from neko520nya.agent.daily.exploration import DialogueDetector
-    from neko520nya.agent.daily.runtime import Runtime
-    from neko520nya.agent.fishing_vision import FishingVision
-    from neko520nya.agent.stamina.vision import FoodVision
-    from neko520nya.agent.navigation.controller import ForegroundInput
+    from nekomaapetit.agent.coastal_vision import CoastalVision
+    from nekomaapetit.agent.daily.exploration import DialogueDetector
+    from nekomaapetit.agent.daily.runtime import Runtime
+    from nekomaapetit.agent.fishing_vision import FishingVision
+    from nekomaapetit.agent.stamina.vision import FoodVision
+    from nekomaapetit.agent.navigation.controller import ForegroundInput
 
     def _assert_concrete_conformance(
         runtime: Runtime,

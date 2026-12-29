@@ -1,6 +1,6 @@
 {
-  "Neko520nya_MusicPlay": {
+  "NekoMaaPetit_MusicPlay": {
     "action": "Custom",
-    "custom_action": "neko520nya.music_play"
+    "custom_action": "nekomaapetit.music_play"
   }
 }

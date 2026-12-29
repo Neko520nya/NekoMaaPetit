@@ -2,7 +2,7 @@ import type { LogEntry } from '@/stores/types';
 import { DEFAULT_MAX_LOGS_PER_INSTANCE } from '@/types/config';
 import { purifyHtml } from './htmlPurify';
 
-export const STARTUP_FREE_NOTICE_LOG_ID = 'neko520nya-startup-free-notice';
+export const STARTUP_FREE_NOTICE_LOG_ID = 'nekomaapetit-startup-free-notice';
 const RUNTIME_LOG_STORAGE_KEY = 'neko.runtime-logs.v1';
 const STORAGE_VERSION = 1;
 const STORAGE_WRITE_DEBOUNCE_MS = 250;

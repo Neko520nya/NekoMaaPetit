@@ -74,7 +74,7 @@ def build():
     handbook = load("handbook/cookingDetails.json")
     paths = load("aggregatorWikiIcons.json")
     names = sorted({item["name"] for item in handbook["items"].values()})
-    cache = Path(tempfile.gettempdir()) / "neko520nya-ingredient-icons"
+    cache = Path(tempfile.gettempdir()) / "nekomaapetit-ingredient-icons"
     cache.mkdir(exist_ok=True)
 
     def thumbnail(name):

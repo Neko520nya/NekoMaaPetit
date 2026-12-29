@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from neko520nya.agent import rhythm_audio as ra
-from neko520nya.agent.rhythm_dsp import fir_filter, ncc, read_wav
+from nekomaapetit.agent import rhythm_audio as ra
+from nekomaapetit.agent.rhythm_dsp import fir_filter, ncc, read_wav
 
 from . import charts, media
 

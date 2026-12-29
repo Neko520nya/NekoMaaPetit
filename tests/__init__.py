@@ -1,1 +1,1 @@
-"""Offline regression test suite for Neko520nya."""
+"""Offline regression test suite for NekoMaaPetit."""

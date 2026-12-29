@@ -19,7 +19,7 @@ import {
 } from '@/aggregator/aggregatorItemSubscriptions';
 import { marketItemName, resolvePrimaryChineseSearch } from '@/components/aggregator/aggregatorLocale';
 
-const subscriptionsKey = 'neko520nya.aggregator.itemSubscriptions';
+const subscriptionsKey = 'nekomaapetit.aggregator.itemSubscriptions';
 let values: Map<string, string>;
 
 beforeEach(() => {

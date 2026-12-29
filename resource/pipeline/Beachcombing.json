@@ -1,8 +1,8 @@
 {
-  "Neko520nya_Beachcombing": {
+  "NekoMaaPetit_Beachcombing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.beachcombing",
+    "custom_action": "nekomaapetit.beachcombing",
     "custom_action_param": {
       "max_catches": 20,
       "patrol_direction": "auto",

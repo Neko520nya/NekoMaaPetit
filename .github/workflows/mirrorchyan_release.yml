@@ -14,21 +14,21 @@ permissions:
 
 jobs:
   mirrorchyan:
-    if: ${{ github.repository_owner == 'neko520nya' }}
+    if: ${{ github.repository_owner == 'nekomaapetit' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: MirrorChyan/uploading-action@v1
         with:
           filetype: latest-release
-          filename: Neko520nya-v*-win-x86_64.zip
-          mirrorchyan_rid: Neko520nya
+          filename: NekoMaaPetit-v*-win-x86_64.zip
+          mirrorchyan_rid: NekoMaaPetit
           tag: ${{ inputs.tag }}
 
           os: win
           arch: x64
 
-          owner: neko520nya
-          repo: Neko520nya
+          owner: nekomaapetit
+          repo: NekoMaaPetit
           github_token: ${{ secrets.GITHUB_TOKEN }}
           upload_token: ${{ secrets.MirrorChyanUploadToken }}

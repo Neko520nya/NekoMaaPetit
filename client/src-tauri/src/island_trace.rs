@@ -1,8 +1,8 @@
 //! Desktop-only bridge. The diagnostic API accepts no free-form log messages.
-use neko520nya_maa::island_trace::{self as trace, Source, Stage};
+use nekomaapetit_maa::island_trace::{self as trace, Source, Stage};
 use tauri::{WebviewWindow, WindowEvent};
 
-pub const INIT: &str = "window.__NEKO520NYA_ISLAND_TRACE__ = true;";
+pub const INIT: &str = "window.__NEKOMAAPETIT_ISLAND_TRACE__ = true;";
 
 pub fn track(window: &WebviewWindow, source: Source) {
     if !trace::enabled() {

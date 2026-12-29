@@ -1,5 +1,5 @@
 // Persistent ScreenCaptureKit SCStream bridge for low-latency macOS window capture.
-// Compiled only on macOS (14.0+) via client/src-tauri/crates/neko520nya-core/build.rs.
+// Compiled only on macOS (14.0+) via client/src-tauri/crates/nekomaapetit-core/build.rs.
 #import <CoreGraphics/CoreGraphics.h>
 #import <CoreMedia/CoreMedia.h>
 #import <CoreVideo/CoreVideo.h>
@@ -14,10 +14,10 @@
 #include <string.h>
 #include <sys/time.h>
 
-// Opaque handle type exposed to Rust FFI; backed by a CFBridgingRetain'd Neko520nyaSCStreamBox.
-typedef struct Neko520nyaSCStream Neko520nyaSCStream;
+// Opaque handle type exposed to Rust FFI; backed by a CFBridgingRetain'd NekoMaaPetitSCStreamBox.
+typedef struct NekoMaaPetitSCStream NekoMaaPetitSCStream;
 
-@class Neko520nyaSCDelegate;
+@class NekoMaaPetitSCDelegate;
 
 static void compute_capture_size(CGSize frameSize, int32_t targetShortSide, size_t *outW, size_t *outH) {
     double w = frameSize.width;
@@ -62,11 +62,11 @@ static SCStreamConfiguration *make_stream_config(size_t outW, size_t outH) {
 }
 
 // ARC-managed stream state container.
-// Both the opaque Rust handle and Neko520nyaSCDelegate hold strong references to this box
+// Both the opaque Rust handle and NekoMaaPetitSCDelegate hold strong references to this box
 // (via CFBridgingRetain and an atomic strong property), so concurrent ScreenCaptureKit
 // callbacks (including `stream:didStopWithError:` on SCKit's internal queue) can never
 // race with `pthread_mutex_destroy` or use-after-free when Rust destroys the handle.
-@interface Neko520nyaSCStreamBox : NSObject {
+@interface NekoMaaPetitSCStreamBox : NSObject {
 @public
     uint32_t _window_id;
     int32_t _target_short_side;
@@ -86,17 +86,17 @@ static SCStreamConfiguration *make_stream_config(size_t outW, size_t outH) {
     BOOL _reconfiguring;
 }
 @property(nonatomic, strong) SCStream *stream;
-@property(nonatomic, strong) Neko520nyaSCDelegate *delegate;
+@property(nonatomic, strong) NekoMaaPetitSCDelegate *delegate;
 @property(atomic, strong) dispatch_queue_t queue;
 @end
 
-@interface Neko520nyaSCDelegate : NSObject <SCStreamOutput, SCStreamDelegate>
+@interface NekoMaaPetitSCDelegate : NSObject <SCStreamOutput, SCStreamDelegate>
 // Atomic strong reference ensures in-flight `didStopWithError:` / `didOutputSampleBuffer:`
-// safely retain the box even when `neko520nya_scstream_destroy` clears `delegate.box = nil`.
-@property(atomic, strong) Neko520nyaSCStreamBox *box;
+// safely retain the box even when `nekomaapetit_scstream_destroy` clears `delegate.box = nil`.
+@property(atomic, strong) NekoMaaPetitSCStreamBox *box;
 @end
 
-@implementation Neko520nyaSCStreamBox
+@implementation NekoMaaPetitSCStreamBox
 
 - (instancetype)initWithWindowID:(uint32_t)windowID
                  targetShortSide:(int32_t)targetShortSide
@@ -167,12 +167,12 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
     return 1;
 }
 
-@implementation Neko520nyaSCDelegate
+@implementation NekoMaaPetitSCDelegate
 
 - (void)stream:(SCStream *)stream
     didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
                    ofType:(SCStreamOutputType)type {
-    Neko520nyaSCStreamBox *box = self.box;
+    NekoMaaPetitSCStreamBox *box = self.box;
     if (!box || type != SCStreamOutputTypeScreen) {
         return;
     }
@@ -270,7 +270,7 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
     (void)error;
     // Retain a strong local reference via atomic property so `box` stays alive
     // for the entire duration of `markStopped`, even during concurrent destroy.
-    Neko520nyaSCStreamBox *box = self.box;
+    NekoMaaPetitSCStreamBox *box = self.box;
     if (!box) {
         return;
     }
@@ -279,14 +279,14 @@ static int extract_frame_info(CMSampleBufferRef sampleBuffer, CGRect *outContent
 
 @end
 
-static void shutdown_stream_box(Neko520nyaSCStreamBox *box, BOOL stopCapture) {
+static void shutdown_stream_box(NekoMaaPetitSCStreamBox *box, BOOL stopCapture) {
     if (!box) {
         return;
     }
     [box markStopped];
 
     SCStream *stream = box.stream;
-    Neko520nyaSCDelegate *delegate = box.delegate;
+    NekoMaaPetitSCDelegate *delegate = box.delegate;
     dispatch_queue_t queue = box.queue;
     if (delegate) {
         // Break retain cycle (box <-> delegate) atomically before clearing queue/stream;
@@ -314,7 +314,7 @@ static void shutdown_stream_box(Neko520nyaSCStreamBox *box, BOOL stopCapture) {
     }
 }
 
-Neko520nyaSCStream *neko520nya_scstream_create(uint32_t window_id, int32_t target_short_side) {
+NekoMaaPetitSCStream *nekomaapetit_scstream_create(uint32_t window_id, int32_t target_short_side) {
     @autoreleasepool {
         __block SCWindow *targetWindow = nil;
         dispatch_semaphore_t contentSem = dispatch_semaphore_create(0);
@@ -342,7 +342,7 @@ Neko520nyaSCStream *neko520nya_scstream_create(uint32_t window_id, int32_t targe
         compute_capture_size(targetWindow.frame.size, target_short_side, &outW, &outH);
         SCStreamConfiguration *config = make_stream_config(outW, outH);
 
-        Neko520nyaSCStreamBox *box = [[Neko520nyaSCStreamBox alloc] initWithWindowID:window_id
+        NekoMaaPetitSCStreamBox *box = [[NekoMaaPetitSCStreamBox alloc] initWithWindowID:window_id
                                                                  targetShortSide:target_short_side
                                                                      configuredW:outW
                                                                      configuredH:outH];
@@ -350,13 +350,13 @@ Neko520nyaSCStream *neko520nya_scstream_create(uint32_t window_id, int32_t targe
             return NULL;
         }
 
-        Neko520nyaSCDelegate *delegate = [[Neko520nyaSCDelegate alloc] init];
+        NekoMaaPetitSCDelegate *delegate = [[NekoMaaPetitSCDelegate alloc] init];
         delegate.box = box;
 
         dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(
             DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0
         );
-        dispatch_queue_t queue = dispatch_queue_create("org.neko520nya.scstream", attr);
+        dispatch_queue_t queue = dispatch_queue_create("org.nekomaapetit.scstream", attr);
 
         SCStream *stream = [[SCStream alloc] initWithFilter:filter configuration:config delegate:delegate];
         box.stream = stream;
@@ -383,12 +383,12 @@ Neko520nyaSCStream *neko520nya_scstream_create(uint32_t window_id, int32_t targe
             return NULL;
         }
 
-        return (Neko520nyaSCStream *)CFBridgingRetain(box);
+        return (NekoMaaPetitSCStream *)CFBridgingRetain(box);
     }
 }
 
-int32_t neko520nya_scstream_copy_latest(
-    Neko520nyaSCStream *state,
+int32_t nekomaapetit_scstream_copy_latest(
+    NekoMaaPetitSCStream *state,
     uint8_t *dst,
     size_t dst_cap,
     int32_t *out_w,
@@ -399,7 +399,7 @@ int32_t neko520nya_scstream_copy_latest(
     if (!state) {
         return -1;
     }
-    Neko520nyaSCStreamBox *box = (__bridge Neko520nyaSCStreamBox *)state;
+    NekoMaaPetitSCStreamBox *box = (__bridge NekoMaaPetitSCStreamBox *)state;
     pthread_mutex_lock(&box->_lock);
     if (box->_frame_seq == 0 && !box->_stopped && timeout_ms > 0) {
         struct timeval tv;
@@ -439,12 +439,12 @@ int32_t neko520nya_scstream_copy_latest(
     return result;
 }
 
-void neko520nya_scstream_destroy(Neko520nyaSCStream *state) {
+void nekomaapetit_scstream_destroy(NekoMaaPetitSCStream *state) {
     if (!state) {
         return;
     }
     @autoreleasepool {
-        Neko520nyaSCStreamBox *box = (Neko520nyaSCStreamBox *)CFBridgingRelease(state);
+        NekoMaaPetitSCStreamBox *box = (NekoMaaPetitSCStreamBox *)CFBridgingRelease(state);
         shutdown_stream_box(box, YES);
     }
 }

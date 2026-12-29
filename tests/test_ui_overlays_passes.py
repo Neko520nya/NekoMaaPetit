@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from neko520nya.agent.daily.runtime import FULL_ROI, OCRHit
-from neko520nya.agent.ui_overlays import (
+from nekomaapetit.agent.daily.runtime import FULL_ROI, OCRHit
+from nekomaapetit.agent.ui_overlays import (
     BLOCKING_MODAL_ROI,
     BLOCKING_PROMPT_ROI,
     REWARD_BLANK_POINT,

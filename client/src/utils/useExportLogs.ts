@@ -42,7 +42,7 @@ export function useExportLogs() {
     if (!isTauri()) {
       const { instanceLogs } = useAppStore.getState();
       const link = document.createElement('a');
-      link.download = 'Neko520nya-logs.json';
+      link.download = 'NekoMaaPetit-logs.json';
       const data = JSON.stringify(toWebLogExport(instanceLogs), null, 2);
       link.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
       link.click();

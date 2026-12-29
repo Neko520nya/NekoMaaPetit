@@ -20,7 +20,7 @@ jobs:
     # - 111715843: @yayoinoyume (YAYOI27)
     # - 139700833: @neko520nya (repository owner)
     if: >-
-      github.repository_owner == 'neko520nya' &&
+      github.repository_owner == 'nekomaapetit' &&
       !github.event.issue.pull_request &&
       github.event.comment.user.type != 'Bot' &&
       (
@@ -41,7 +41,7 @@ jobs:
               [54241665, 'CsuCook1e'],
               [151509587, 'Kimor4h'],
               [111715843, 'yayoinoyume'],
-              [139700833, 'neko520nya'],
+              [139700833, 'nekomaapetit'],
             ]);
 
             const issue = context.payload.issue;

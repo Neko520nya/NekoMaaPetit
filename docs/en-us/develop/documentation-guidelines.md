@@ -1,6 +1,6 @@
 # Documentation Guidelines
 
-Neko520nya's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://neko520nya.com](https://neko520nya.com) (`Neko520nya-website`), and the local AI setup tool `read_manual` in `src/neko520nya/mcp/`.
+NekoMaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://neko520nya.com](https://neko520nya.com) (`NekoMaaPetit-website`), and the local AI setup tool `read_manual` in `src/nekomaapetit/mcp/`.
 
 ## Three-Tier Directory Layout
 
@@ -39,7 +39,7 @@ docs/
 > [!WARNING]
 > Never place raw HTML tags (such as `<div>`, `<details>`, `<summary>`, `<br>`, `<img>`, `<table>`, or `<span>`) outside backticks inside `docs/zh-cn/**` or `docs/en-us/**`.
 
-The website builder (`build.mjs` in `Neko520nya-website`) configures `marked` to pass all raw HTML tokens through `escapeHtml()` to prevent build-time XSS injection. Any raw HTML block in `docs/{zh-cn,en-us}/**` will render as escaped literal tags on the live website instead of HTML elements, and `tests/test_docs_and_mcp.py` will fail CI.
+The website builder (`build.mjs` in `NekoMaaPetit-website`) configures `marked` to pass all raw HTML tokens through `escapeHtml()` to prevent build-time XSS injection. Any raw HTML block in `docs/{zh-cn,en-us}/**` will render as escaped literal tags on the live website instead of HTML elements, and `tests/test_docs_and_mcp.py` will fail CI.
 
 Use standard GitHub Flavored Markdown constructs instead:
 
@@ -82,4 +82,4 @@ uv run --frozen pytest tests/test_docs_and_mcp.py -v
 2. Every relative link and image path across `README.md`, `README.en.md`, `ai/README.md`, and `docs/**/*.md` (outside fenced code blocks and inline code spans) points to an existing file, and every `#anchor` fragment matches a real heading slug computed with GitHub/website rules.
 3. Inline backticked source file and repository directory paths across `README.md`, `README.en.md`, `AGENTS.md`, `DESIGN.md`, `ai/README.md`, and `docs/**/*.md` resolve to existing files or directories (excluding allowlisted tutorial placeholders), and the deprecated `ai/mcp_server.py` shim is not documented as an active entry point.
 4. Every file under `docs/{zh-cn,en-us}/**/*.md` is UTF-8 without BOM and free of raw HTML block tags.
-5. `src/neko520nya/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.
+5. `src/nekomaapetit/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.

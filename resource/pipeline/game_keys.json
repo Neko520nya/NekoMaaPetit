@@ -1,5 +1,5 @@
 {
-  "Neko520nya_Key_Phone": {
+  "NekoMaaPetit_Key_Phone": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -7,7 +7,7 @@
       "key": "esc"
     }
   },
-  "Neko520nya_Key_Map": {
+  "NekoMaaPetit_Key_Map": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -15,7 +15,7 @@
       "key": "m"
     }
   },
-  "Neko520nya_Key_Backpack": {
+  "NekoMaaPetit_Key_Backpack": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -23,7 +23,7 @@
       "key": "e"
     }
   },
-  "Neko520nya_Key_Menu": {
+  "NekoMaaPetit_Key_Menu": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -31,7 +31,7 @@
       "key": "escape"
     }
   },
-  "Neko520nya_Key_Interact": {
+  "NekoMaaPetit_Key_Interact": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -39,7 +39,7 @@
       "key": "f"
     }
   },
-  "Neko520nya_Key_Jump": {
+  "NekoMaaPetit_Key_Jump": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {
@@ -47,7 +47,7 @@
       "key": "space"
     }
   },
-  "Neko520nya_Key_Skip": {
+  "NekoMaaPetit_Key_Skip": {
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
     "custom_action_param": {

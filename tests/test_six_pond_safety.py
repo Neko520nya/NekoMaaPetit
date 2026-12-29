@@ -5,13 +5,13 @@ from unittest.mock import Mock, call
 
 import pytest
 
-from neko520nya.agent.action import pond_calibration as cal
-from neko520nya.agent.action import pond_route as route
-from neko520nya.agent.action import pond_six as six
-from neko520nya.agent.task_control import TaskStopped
+from nekomaapetit.agent.action import pond_calibration as cal
+from nekomaapetit.agent.action import pond_route as route
+from nekomaapetit.agent.action import pond_six as six
+from nekomaapetit.agent.task_control import TaskStopped
 
 
-@pytest.mark.parametrize("node", ["Neko520nya_SixCalibration", "Neko520nya_SixFishing"])
+@pytest.mark.parametrize("node", ["NekoMaaPetit_SixCalibration", "NekoMaaPetit_SixFishing"])
 @pytest.mark.parametrize("size", [(1920, 1200), (2560, 1080)])
 def test_wrong_aspect_stops_before_input(node, size, tmp_path, monkeypatch):
     rt = Mock(stopped=False, frame_viewport=NS(content_size=size))

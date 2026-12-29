@@ -1,4 +1,4 @@
-# Neko520nya User Manual
+# NekoMaaPetit User Manual
 
 [简体中文](manual.md) · **English** · [Documentation Hub](en-us/README.md) · [Website](https://neko520nya.com/en/docs/) · [Back to Home](../README.en.md)
 

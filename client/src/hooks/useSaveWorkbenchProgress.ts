@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const WORKBENCH_PROGRESS_RELOAD_EVENT = 'neko520nya-workbench-progress-reloaded';
+export const WORKBENCH_PROGRESS_RELOAD_EVENT = 'nekomaapetit-workbench-progress-reloaded';
 
 export function dispatchWorkbenchProgressReload(key: string): void {
   if (

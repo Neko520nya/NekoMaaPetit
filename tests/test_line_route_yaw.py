@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from neko520nya.agent.action.tree_chopping import run_tree_chopping_loop
-from neko520nya.agent.action.tree_chopping_line_route import run_line_route
-from neko520nya.agent.navigation.line_route import (
+from nekomaapetit.agent.action.tree_chopping import run_tree_chopping_loop
+from nekomaapetit.agent.action.tree_chopping_line_route import run_line_route
+from nekomaapetit.agent.navigation.line_route import (
     YAW_ALIGN_TOL_DEG,
     YAW_PX_PER_DEG,
     LineRouteNavigator,
@@ -19,8 +19,8 @@ from neko520nya.agent.navigation.line_route import (
     align_camera_to_line,
     turn_quarter,
 )
-from neko520nya.agent.tree_chopping.line import LineBranch, LineRouteView
-from neko520nya.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
+from nekomaapetit.agent.tree_chopping.line import LineBranch, LineRouteView
+from nekomaapetit.agent.tree_chopping.vision import PLAYER_TILE_CENTER_XY
 
 from .test_tree_chopping import (
     _VirtualTileWorld,
@@ -281,7 +281,7 @@ class Anti180CornerGuardTests(unittest.TestCase):
             return True
 
         nav = LineRouteNavigator(camera_move_fn=_rot, clock_hour_fn=lambda: 12.0)
-        from neko520nya.agent.navigation.line_route import _turn_grid_skew
+        from nekomaapetit.agent.navigation.line_route import _turn_grid_skew
 
         call_count = [0]
 
@@ -291,7 +291,7 @@ class Anti180CornerGuardTests(unittest.TestCase):
                 return None  # Forces open-loop fallback on the initial turn_quarter call.
             return _turn_grid_skew(frame)
 
-        with patch("neko520nya.agent.navigation.line_route._turn_grid_skew", side_effect=_skew_first_none):
+        with patch("nekomaapetit.agent.navigation.line_route._turn_grid_skew", side_effect=_skew_first_none):
             probe, chain_before, light = nav.consume_step_context()
             frame = world.capture()
             state = nav.observe_frame(
@@ -358,11 +358,11 @@ class FullRouteSensitivityIntegrationTests(unittest.TestCase):
 
         fake_vision = SimpleNamespace(tool_tab_ready=False, axe_action_ready=False)
         with (
-            patch("neko520nya.agent.navigation.controller.relative_camera", side_effect=_rot),
-            patch("neko520nya.agent.action.tree_chopping.relative_camera", side_effect=_rot),
-            patch("neko520nya.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot),
-            patch("neko520nya.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
-            patch("neko520nya.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("nekomaapetit.agent.navigation.controller.relative_camera", side_effect=_rot),
+            patch("nekomaapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.relative_camera", side_effect=_rot),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
         ):
             return run_line_route(
                 world,  # type: ignore[arg-type]
@@ -469,9 +469,9 @@ class FullRouteSensitivityIntegrationTests(unittest.TestCase):
 
                 fake_vision = SimpleNamespace(tool_tab_ready=False, axe_action_ready=False)
                 with (
-                    patch("neko520nya.agent.navigation.controller.relative_camera", side_effect=_rot),
-                    patch("neko520nya.agent.action.tree_chopping.relative_camera", side_effect=_rot),
-                    patch("neko520nya.agent.action.tree_chopping.ensure_axe_equipped", return_value=True),
+                    patch("nekomaapetit.agent.navigation.controller.relative_camera", side_effect=_rot),
+                    patch("nekomaapetit.agent.action.tree_chopping.relative_camera", side_effect=_rot),
+                    patch("nekomaapetit.agent.action.tree_chopping.ensure_axe_equipped", return_value=True),
                 ):
                     res = run_tree_chopping_loop(
                         world,  # type: ignore[arg-type]

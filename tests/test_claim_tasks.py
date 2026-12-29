@@ -8,8 +8,8 @@ from unittest import mock
 
 import numpy as np
 
-from neko520nya.agent.action import claim_tasks
-from neko520nya.agent.claim_assist import (
+from nekomaapetit.agent.action import claim_tasks
+from nekomaapetit.agent.claim_assist import (
     ENCYCLOPEDIA_HEADER_ROI,
     ENCYCLOPEDIA_RETURN_PT,
     ENCYCLOPEDIA_SETTLE_CONFIRM_ROI,

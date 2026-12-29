@@ -5,12 +5,12 @@ import cv2
 import numpy as np
 import pytest
 
-from neko520nya.agent.orchard import OrchardError, Point, Pulse, Tree
-from neko520nya.agent.orchard.camera import SceneTrack, look_while_walking
-from neko520nya.agent.orchard.harvest import Attempt
-from neko520nya.agent.orchard.map import Selection, terrain
-from neko520nya.agent.orchard.navigation import Approach, Route
-from neko520nya.agent.task_control import TaskStopped
+from nekomaapetit.agent.orchard import OrchardError, Point, Pulse, Tree
+from nekomaapetit.agent.orchard.camera import SceneTrack, look_while_walking
+from nekomaapetit.agent.orchard.harvest import Attempt
+from nekomaapetit.agent.orchard.map import Selection, terrain
+from nekomaapetit.agent.orchard.navigation import Approach, Route
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.test_orchard import fake_controller
 
 

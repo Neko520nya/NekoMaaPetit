@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-const RELEASES_URL = 'https://github.com/neko520nya/Neko520nya/releases';
+const RELEASES_URL = 'https://github.com/neko520nya/NekoMaaPetit/releases';
 
 interface VersionWarningModalProps {
   current: string;

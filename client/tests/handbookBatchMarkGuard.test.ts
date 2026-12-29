@@ -154,7 +154,7 @@ function lastToastUndo(): () => void {
 describe('handbook batch mark/clear guard (#996)', () => {
   it('only marks and clears the seasonal results, preserving hidden progress through undo', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 0, 15).getTime());
-    const key = 'neko520nya-creature-owned-v1';
+    const key = 'nekomaapetit-creature-owned-v1';
     storage.set(key, JSON.stringify(['41009', '41298']));
     await render(React.createElement(CreatureWorkbenchModal, { open: true, onClose, variant: 'page' }));
     await click(batchButton());
@@ -174,7 +174,7 @@ describe('handbook batch mark/clear guard (#996)', () => {
   });
 
   it('protects scanned creature progress from accidental batch clear, supports undo on mark and clear, and ignores Enter on confirm dialog', async () => {
-    const storageKey = 'neko520nya-creature-owned-v1';
+    const storageKey = 'nekomaapetit-creature-owned-v1';
     vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 0, 15).getTime());
     const scannedIds = ['41077', '41079', '41080', '41081', '41083'];
     const winterCount = 255;
@@ -268,7 +268,7 @@ describe('handbook batch mark/clear guard (#996)', () => {
   });
 
   it('keeps undo working when clearing empties the filtered "owned" view', async () => {
-    const storageKey = 'neko520nya-neighbor-met-v1';
+    const storageKey = 'nekomaapetit-neighbor-met-v1';
     const initialMet = neighbors.slice(0, 3).map((item) => item.id);
     storage.set(storageKey, JSON.stringify(initialMet));
 
@@ -299,7 +299,7 @@ describe('handbook batch mark/clear guard (#996)', () => {
   });
 
   it('enforces the same confirmation guard and undo flow in FlowerWorkbenchModal and fixes empty-list label', async () => {
-    const storageKey = 'neko520nya-flower-owned-v1';
+    const storageKey = 'nekomaapetit-flower-owned-v1';
     const moonRoseTiers = getFamilyColorTiers('moon_rose');
     const moonRoseKeys = moonRoseTiers.map(({ color }) => flowerKey('moon_rose', color));
     // Start with only the first color owned.
@@ -343,15 +343,15 @@ describe('handbook batch mark/clear guard (#996)', () => {
     await render(React.createElement(StarseaWorkbenchModal, { open: true, onClose, variant: 'page' }));
     expect(text(batchButton())).toBe(i18n.t('handbook.markAll'));
     await click(batchButton());
-    expect(readStoredList('neko520nya-starsea-visited-v1').length).toBeGreaterThan(0);
+    expect(readStoredList('nekomaapetit-starsea-visited-v1').length).toBeGreaterThan(0);
     expect(text(batchButton())).toBe(i18n.t('handbook.unmarkAll'));
     // Visiting an islet says nothing about catching what lives there.
-    expect(readStoredList('neko520nya-creature-owned-v1')).toEqual([]);
+    expect(readStoredList('nekomaapetit-creature-owned-v1')).toEqual([]);
   });
 
   it('works identically across locales using the real i18n instance', async () => {
     setLanguage('en-US');
-    const storageKey = 'neko520nya-neighbor-met-v1';
+    const storageKey = 'nekomaapetit-neighbor-met-v1';
     const allIds = neighbors.map((item) => item.id);
     storage.set(storageKey, JSON.stringify(allIds));
 

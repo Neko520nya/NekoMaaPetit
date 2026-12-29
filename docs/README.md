@@ -1,4 +1,4 @@
-# Neko520nya 文档目录 / Documentation Index
+# NekoMaaPetit 文档目录 / Documentation Index
 
 在线文档站 / Official Website: [https://neko520nya.com](https://neko520nya.com)
 
@@ -40,9 +40,9 @@ docs/
 │   │   ├── settings.md                    # 设置、主题与更新
 │   │   ├── ai-assistant.md                # AI 助手与 MCP 接入
 │   │   ├── faq.md                         # 常见问题与排障
-│   │   ├── user-agreement.md              # Neko520nya 用户协议
-│   │   ├── risk-disclaimer.md             # Neko520nya 风险声明与免责协议
-│   │   └── privacy-policy.md              # Neko520nya 隐私与遥测信息采集政策
+│   │   ├── user-agreement.md              # NekoMaaPetit 用户协议
+│   │   ├── risk-disclaimer.md             # NekoMaaPetit 风险声明与免责协议
+│   │   └── privacy-policy.md              # NekoMaaPetit 隐私与遥测信息采集政策
 │   ├── protocol/                          # 协议规范
 │   │   ├── README.md                      # 协议规范总览
 │   │   ├── interface-schema.md            # Interface 与任务配置

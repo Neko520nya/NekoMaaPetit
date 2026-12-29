@@ -1,5 +1,5 @@
 [package]
-name = "neko520nya-platform"
+name = "nekomaapetit-platform"
 version.workspace = true
 edition = "2021"
 publish = false

@@ -1,8 +1,8 @@
 {
-  "Neko520nya_IslandMapInit": {
+  "NekoMaaPetit_IslandMapInit": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.island_map_init",
+    "custom_action": "nekomaapetit.island_map_init",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -12,10 +12,10 @@
     },
     "timeout": 240000
   },
-  "Neko520nya_IslandMapUpdate": {
+  "NekoMaaPetit_IslandMapUpdate": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.island_map_update",
+    "custom_action": "nekomaapetit.island_map_update",
     "custom_action_param": {
       "grid_rows": 4,
       "grid_cols": 4,
@@ -23,10 +23,10 @@
     },
     "timeout": 240000
   },
-  "Neko520nya_CalibrateMotion": {
+  "NekoMaaPetit_CalibrateMotion": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "neko520nya.calibrate_motion",
+    "custom_action": "nekomaapetit.calibrate_motion",
     "custom_action_param": {
       "allow_relocate": true,
       "walk_sec": 1.4,
@@ -37,7 +37,7 @@
     },
     "timeout": 180000
   },
-  "Neko520nya_Key_Forward": {
+  "NekoMaaPetit_Key_Forward": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -46,7 +46,7 @@
       "key": "w"
     }
   },
-  "Neko520nya_Key_Backward": {
+  "NekoMaaPetit_Key_Backward": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -55,7 +55,7 @@
       "key": "s"
     }
   },
-  "Neko520nya_Key_Left": {
+  "NekoMaaPetit_Key_Left": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -64,7 +64,7 @@
       "key": "a"
     }
   },
-  "Neko520nya_Key_Right": {
+  "NekoMaaPetit_Key_Right": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",
@@ -73,7 +73,7 @@
       "key": "d"
     }
   },
-  "Neko520nya_Key_Sprint": {
+  "NekoMaaPetit_Key_Sprint": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "PressConfiguredKeyAction",

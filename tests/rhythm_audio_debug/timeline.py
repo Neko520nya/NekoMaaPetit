@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from neko520nya.agent import rhythm_audio as ra
+from nekomaapetit.agent import rhythm_audio as ra
 
 from . import charts
 

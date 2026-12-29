@@ -7,12 +7,12 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
-import neko520nya.agent.account_state as acct
-from neko520nya.agent.action import tree_chopping_orchard as action
-from neko520nya.agent.orchard import OrchardError, Point, Tree
-from neko520nya.agent.orchard.map import OX, OY, RouteBlocked, Selection, cell, terrain
-from neko520nya.agent.orchard.navigation import Route
-from neko520nya.agent.task_control import FocusLost, TaskStopped
+import nekomaapetit.agent.account_state as acct
+from nekomaapetit.agent.action import tree_chopping_orchard as action
+from nekomaapetit.agent.orchard import OrchardError, Point, Tree
+from nekomaapetit.agent.orchard.map import OX, OY, RouteBlocked, Selection, cell, terrain
+from nekomaapetit.agent.orchard.navigation import Route
+from nekomaapetit.agent.task_control import FocusLost, TaskStopped
 from tests.test_orchard import config, fake_controller
 from tests.test_orchard_map import scene
 

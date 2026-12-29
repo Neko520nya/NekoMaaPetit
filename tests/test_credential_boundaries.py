@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from neko520nya import mcp
-from neko520nya.mcp import shared
+from nekomaapetit import mcp
+from nekomaapetit.mcp import shared
 
 FIXTURE = Path(__file__).resolve().parents[1] / "client" / "tests" / "credentialBoundaries.json"
 

@@ -491,7 +491,7 @@ export async function backupConfigBeforeUpdate(
 
 /** The host applies the portable subset, then broadcasts the new snapshot revision. */
 export async function importConfiguration(config: unknown): Promise<void> {
-  if (!isValidNekoConfig(config)) throw new Error('Invalid Neko520nya configuration');
+  if (!isValidNekoConfig(config)) throw new Error('Invalid NekoMaaPetit configuration');
   await importHostConfig({ revision, config });
 }
 

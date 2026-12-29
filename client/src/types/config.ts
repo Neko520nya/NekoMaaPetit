@@ -620,7 +620,7 @@ export interface NekoConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** Neko520nya 默认页签布局版本，用于一次性更新默认预设。 */
+  /** NekoMaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 

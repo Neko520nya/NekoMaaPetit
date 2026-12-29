@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="resource/icon.png" alt="Neko520nya" width="220" height="220" />
+<img src="resource/icon.png" alt="NekoMaaPetit" width="220" height="220" />
 
-# Neko520nya
+# NekoMaaPetit
 
 **简体中文** · [English](README.en.md)
 
 一款《星布谷地》（Petit Planet）游戏小助手
 
-[![版本](https://img.shields.io/github/v/release/neko520nya/Neko520nya?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/Neko520nya/releases)
-[![Stars](https://img.shields.io/github/stars/neko520nya/Neko520nya?color=d6a24a)](https://github.com/neko520nya/Neko520nya/stargazers)
-[![下载量](https://img.shields.io/github/downloads/neko520nya/Neko520nya/total?color=4a9f76)](https://github.com/neko520nya/Neko520nya/releases)
-[![平台](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/neko520nya/Neko520nya/releases)
+[![版本](https://img.shields.io/github/v/release/nekomaapetit/NekoMaaPetit?include_prereleases&label=release&color=2f7d57)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![Stars](https://img.shields.io/github/stars/nekomaapetit/NekoMaaPetit?color=d6a24a)](https://github.com/neko520nya/NekoMaaPetit/stargazers)
+[![下载量](https://img.shields.io/github/downloads/nekomaapetit/NekoMaaPetit/total?color=4a9f76)](https://github.com/neko520nya/NekoMaaPetit/releases)
+[![平台](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-237483)](https://github.com/neko520nya/NekoMaaPetit/releases)
 [![QQ用户群](https://img.shields.io/badge/QQ用户群-1131051992%20%7C%201139251633%20%7C%201129074063%20%7C%201140330401%20%7C%20633120135-4c8bf5)](#交流与反馈)
 [![许可](https://img.shields.io/badge/license-AGPL--3.0--only-54665e)](LICENSE)
 
@@ -19,13 +19,13 @@
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[官网](https://neko520nya.com) · [下载最新版](https://github.com/neko520nya/Neko520nya/releases) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
+[官网](https://neko520nya.com) · [下载最新版](https://github.com/neko520nya/NekoMaaPetit/releases) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
 
 </div>
 
 > [!CAUTION]
 >
-> 近期如出现非官方账号二次分发、捆绑销售本软件或冒充官方进行“防封”宣传的情况，请务必保持警惕。通过非官方途径获取的安装包或整合包可能**含有病毒或恶意代码**，且通常并非最新版本。请务必从 [GitHub Releases](https://github.com/neko520nya/Neko520nya/releases) 或[官方网站](https://neko520nya.com)等官方渠道下载。
+> 近期如出现非官方账号二次分发、捆绑销售本软件或冒充官方进行“防封”宣传的情况，请务必保持警惕。通过非官方途径获取的安装包或整合包可能**含有病毒或恶意代码**，且通常并非最新版本。请务必从 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 或[官方网站](https://neko520nya.com)等官方渠道下载。
 
 ## ⚠️ 免责声明与风险提示
 
@@ -35,9 +35,9 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 >
 > 本项目遵循相关法律法规，开源、免费且仅供个人学习与技术交流使用，请勿用于任何商业或营利性目的。
 
-1. **用途声明**：本项目（Neko520nya）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
+1. **用途声明**：本项目（NekoMaaPetit）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
 2. **版权归属**：本项目所涉及的游戏画面、文本、图标及相关素材的著作权均归游戏开发商与运营商所有。本项目为第三方开源项目，与《星布谷地》官方运营团队没有任何关联。
-3. **完全免费**：本项目在 GitHub 完全免费开源（[Mirror酱](https://mirrorchyan.com/zh/projects?rid=Neko520nya&source=neko520nya_readme) 仅为可选的高速下载与更新分发渠道）。若您未被告知以上内容并付费购买了本项目、整合包或其衍生修改版本，请您立即向商家申请退款。
+3. **完全免费**：本项目在 GitHub 完全免费开源（[Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme) 仅为可选的高速下载与更新分发渠道）。若您未被告知以上内容并付费购买了本项目、整合包或其衍生修改版本，请您立即向商家申请退款。
 4. **风险自担**：请合理使用辅助工具，并遵守《星布谷地》相关用户协议与法律法规。由于使用本项目可能导致的任何风险（包括但不限于账号异常、功能限制、收益追缴、游戏封禁、误操作损耗物品或设备问题等），均需由使用者自行评估并承担，本项目开发者及贡献者不承担任何形式的责任。
 
 > [!CAUTION]
@@ -46,23 +46,23 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 >
 > 游戏官方条款参考：国服 [《用户协议》](https://planet.mihoyo.com/terms/user) / [《隐私政策》](https://planet.mihoyo.com/terms/privacy) ｜ 国际服 [《用户协议》](https://planet.hoyoverse.com/en-us/terms/user) / [《隐私政策》](https://planet.hoyoverse.com/en-us/terms/privacy)
 >
-> 请在使用前充分了解并自愿承担可能带来的所有风险，详细条款请参阅 [Neko520nya 风险声明与免责协议](docs/zh-cn/manual/risk-disclaimer.md) 及 [Neko520nya 用户协议](docs/zh-cn/manual/user-agreement.md)。
+> 请在使用前充分了解并自愿承担可能带来的所有风险，详细条款请参阅 [NekoMaaPetit 风险声明与免责协议](docs/zh-cn/manual/risk-disclaimer.md) 及 [NekoMaaPetit 用户协议](docs/zh-cn/manual/user-agreement.md)。
 
 ## 下载与安装
 
-前往 [GitHub Releases](https://github.com/neko520nya/Neko520nya/releases) 选择对应系统的安装包或便携包：
+前往 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 选择对应系统的安装包或便携包：
 
 | 系统 | 下载 | 说明 |
 | --- | --- | --- |
-| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/Neko520nya/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/Neko520nya/releases) | 推荐安装包（支持后台静默更新）；便携包完整解压到普通目录后运行 `Neko520nya.exe` |
-| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/Neko520nya/releases) | 仅 Apple Silicon（macOS 14+），DMG 拖入应用程序目录（[macOS 指南](docs/zh-cn/manual/macos.md)） |
-| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/Neko520nya/releases) | 便携包，解压后运行 `./Neko520nya.sh` |
+| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | 推荐安装包（支持后台静默更新）；便携包完整解压到普通目录后运行 `NekoMaaPetit.exe` |
+| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 仅 Apple Silicon（macOS 14+），DMG 拖入应用程序目录（[macOS 指南](docs/zh-cn/manual/macos.md)） |
+| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 便携包，解压后运行 `./NekoMaaPetit.sh` |
 
 > Releases 附件中 `*.patch.zip`、`*-update.json` 仅供软件内自动更新使用，请勿手动下载。
 
-只需浏览器控制时，可在解压目录运行 `neko520nyad.exe`。首次连接、局域网证书与定时任务见[无头服务](docs/zh-cn/manual/settings.md#无头服务)。
+只需浏览器控制时，可在解压目录运行 `nekomaapetitd.exe`。首次连接、局域网证书与定时任务见[无头服务](docs/zh-cn/manual/settings.md#无头服务)。
 
-[已有 Mirror酱 CDK？前往 Mirror酱高速下载 →](https://mirrorchyan.com/zh/projects?rid=Neko520nya&source=neko520nya_readme)
+[已有 Mirror酱 CDK？前往 Mirror酱高速下载 →](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme)
 
 首次配置请看[快速开始与安装](docs/zh-cn/manual/quick-start.md)，按游戏比例选择 16:9 窗口或 16:10 全屏配置，并核对按键与任务预设。开启了系统 HDR 的设备无需手动关闭 HDR，客户端默认通过 Windows WGC FP16 采集与 GPU 色调映射自动还原色彩（详见[连接、画面与 HDR](docs/zh-cn/manual/connection.md)）。软件内置 Mirror酱 与 GitHub（含自定义镜像站）在线增量更新。
 
@@ -81,7 +81,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 - 📚 **友邻、生物与星海离线手册**：收录 10 位友邻、317 种生物与 45 座星屿图文详情，提供交互式星图检索、跨手册条目直达与本地收集进度记录。
 - ⏱️ **状态看板、渔获日报与多主题**：提供中英双语全量适配界面、服务器时区 06:00 日切与今日菜市刷价倒计时、按游戏日汇总的运行统计与紫/金/焕彩渔获日报、浅色/深色模式与 8 套内置强调色，以及定时执行、局域网 Web 远程面板与[微信、QQ 机器人与 Webhook 通知](docs/zh-cn/manual/notifications.md)。
 
-![Neko520nya 主界面：日常任务、快捷工作台、常驻辅助与运行日志](docs/images/overview-light.png)
+![NekoMaaPetit 主界面：日常任务、快捷工作台、常驻辅助与运行日志](docs/images/overview-light.png)
 
 <details>
 <summary>🎣 看看自动钓鱼与常驻辅助</summary>
@@ -143,9 +143,9 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 - 👨‍💻 **开发 QQ 群**：**1136899996**  
   仅用于技术讨论、代码贡献与开发调试，日常使用问题请前往用户交流群。
 
-也可以直接提交 [GitHub Issue](https://github.com/neko520nya/Neko520nya/issues) 反馈问题或建议。
+也可以直接提交 [GitHub Issue](https://github.com/neko520nya/NekoMaaPetit/issues) 反馈问题或建议。
 
-如果 Neko520nya 帮你省下了时间，欢迎点个 [⭐ Star](https://github.com/neko520nya/Neko520nya) 支持我们。
+如果 NekoMaaPetit 帮你省下了时间，欢迎点个 [⭐ Star](https://github.com/neko520nya/NekoMaaPetit) 支持我们。
 
 ## 致谢
 
@@ -154,23 +154,23 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
 - [NEKO](https://github.com/MistEO/NEKO)：桌面客户端基础。
-- [Mirror酱](https://mirrorchyan.com/zh/projects?rid=Neko520nya&source=neko520nya_readme)：高速下载与更新分发。
+- [Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme)：高速下载与更新分发。
 - [XXB](https://github.com/mywen35-beep/XXB)：钓鱼咬钩图标与红线张力检测思路参考。
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)：OCR 模型。
 
 感谢参与开发、反馈问题和分享实机样本的朋友。
 
-<a href="https://github.com/neko520nya/Neko520nya/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=neko520nya/Neko520nya" alt="Contributors" />
+<a href="https://github.com/neko520nya/NekoMaaPetit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=nekomaapetit/NekoMaaPetit" alt="Contributors" />
 </a>
 
 ## Star History
 
-<a href="https://www.star-history.com/#neko520nya/Neko520nya&Date">
+<a href="https://www.star-history.com/#nekomaapetit/NekoMaaPetit&Date">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=neko520nya/Neko520nya&type=Date" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=nekomaapetit/NekoMaaPetit&type=Date" />
  </picture>
 </a>
 

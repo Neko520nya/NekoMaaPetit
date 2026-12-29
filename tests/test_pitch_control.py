@@ -5,7 +5,7 @@ import unittest
 import cv2
 import numpy as np
 
-from neko520nya.agent.navigation.pitch_control import (
+from nekomaapetit.agent.navigation.pitch_control import (
     PitchCalibration,
     PitchControlConfig,
     PitchController,

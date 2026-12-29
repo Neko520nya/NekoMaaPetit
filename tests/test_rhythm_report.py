@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from neko520nya.agent import rhythm_charts as rc
-from neko520nya.agent import rhythm_report as rr
-from neko520nya.agent import telemetry
-from neko520nya.agent.daily import exploration as exp_mod
-from neko520nya.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from nekomaapetit.agent import rhythm_charts as rc
+from nekomaapetit.agent import rhythm_report as rr
+from nekomaapetit.agent import telemetry
+from nekomaapetit.agent.daily import exploration as exp_mod
+from nekomaapetit.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
 from tests.test_resident_auto_jump import START, _flat_frame, _make_exp, _run_case
 
 _LIBRARY = rc.load_library()
@@ -288,7 +288,7 @@ class TestResidentRhythmEvents(unittest.TestCase):
 
     def _run(self, reports: list[rr.RhythmSessionReport | None], emit_ok: bool = True) -> list[dict[str, object]]:
         exp = _make_exp()
-        exp._feature_enabled = lambda name, _default: name == "Neko520nya_Assist_Rhythm"
+        exp._feature_enabled = lambda name, _default: name == "NekoMaaPetit_Assist_Rhythm"
         sessions = iter(reports)
         played = [0]
         sent: list[dict[str, object]] = []
@@ -306,8 +306,8 @@ class TestResidentRhythmEvents(unittest.TestCase):
             return emit_ok
 
         with (
-            patch("neko520nya.agent.rhythm_vision.RhythmVision", _BannerVision),
-            patch("neko520nya.agent.rhythm_vision.run_rhythm_session", side_effect=fake_session),
+            patch("nekomaapetit.agent.rhythm_vision.RhythmVision", _BannerVision),
+            patch("nekomaapetit.agent.rhythm_vision.run_rhythm_session", side_effect=fake_session),
             patch.object(telemetry, "emit_event", side_effect=fake_emit),
             patch.object(telemetry, "get_perf_summary", return_value={"capture_ms_p50": 9.0, "capture_ms_p95": 15.0}),
             # A session every ~0.3 s instead of every 2 s.

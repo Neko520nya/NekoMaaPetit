@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from neko520nya.agent import debug_hud
-from neko520nya.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
-from neko520nya.agent.file_io import read_json
+from nekomaapetit.agent import debug_hud
+from nekomaapetit.agent.harvest_stats import HarvestSessionTracker, harvest_stats_path
+from nekomaapetit.agent.file_io import read_json
 
 
 def test_update_beachcombing_emits_category_and_critical_claw_warning(tmp_path):
     sent: list[dict] = []
     with (
-        patch("neko520nya.agent.debug_hud.is_active", return_value=True),
-        patch("neko520nya.agent.debug_hud._send_packet", side_effect=lambda p, **_: sent.append(p) or True),
-        debug_hud.debug_hud_scope("neko520nya.beachcombing", "Neko520nya_Beachcombing", root=tmp_path),
+        patch("nekomaapetit.agent.debug_hud.is_active", return_value=True),
+        patch("nekomaapetit.agent.debug_hud._send_packet", side_effect=lambda p, **_: sent.append(p) or True),
+        debug_hud.debug_hud_scope("nekomaapetit.beachcombing", "NekoMaaPetit_Beachcombing", root=tmp_path),
     ):
         debug_hud.update_beachcombing(
             phase="patrolling",

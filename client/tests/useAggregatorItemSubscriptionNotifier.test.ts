@@ -102,7 +102,7 @@ describe('subscription receipts', () => {
   });
 });
 
-const storageKey = 'neko520nya.aggregator.itemSubscriptions';
+const storageKey = 'nekomaapetit.aggregator.itemSubscriptions';
 
 afterEach(() => {
   hookHarness.clear();

@@ -5,11 +5,11 @@ from pathlib import PureWindowsPath
 
 import pytest
 
-import neko520nya.agent.account_state as acct
-from neko520nya.agent.orchard import OrchardError, Point, Tree
-from neko520nya.agent.orchard.harvest import HarvestLog
-from neko520nya.agent.orchard.ledger import Ledger
-from neko520nya.agent.orchard.map import Atlas, publish
+import nekomaapetit.agent.account_state as acct
+from nekomaapetit.agent.orchard import OrchardError, Point, Tree
+from nekomaapetit.agent.orchard.harvest import HarvestLog
+from nekomaapetit.agent.orchard.ledger import Ledger
+from nekomaapetit.agent.orchard.map import Atlas, publish
 from tests.test_orchard_map import scene
 
 
@@ -58,8 +58,8 @@ def test_return_is_durable_before_next_progress_save(tmp_path, monkeypatch):
 
 
 def test_default_config_works_on_a_system_drive_without_touching_it(monkeypatch):
-    from neko520nya.agent.orchard import ledger as orchard_ledger
-    monkeypatch.delenv("NEKO520NYA_ORCHARD_DIR", raising=False)
+    from nekomaapetit.agent.orchard import ledger as orchard_ledger
+    monkeypatch.delenv("NEKOMAAPETIT_ORCHARD_DIR", raising=False)
     root = PureWindowsPath("C:", "/") / "config"
     monkeypatch.setattr(orchard_ledger, "account_state_path", lambda: root / "account_state.json")
     assert orchard_ledger.orchard_dir() == root / "orchard"

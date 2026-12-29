@@ -56,8 +56,8 @@ function albumLocked(): boolean {
   return busy || saving;
 }
 
-const INSTANCE_ID = 'neko520nya-album-sync';
-const LAST_SESSION_KEY = 'neko520nya-album-session-v1';
+const INSTANCE_ID = 'nekomaapetit-album-sync';
+const LAST_SESSION_KEY = 'nekomaapetit-album-session-v1';
 
 export type AlbumSyncReport = {
   session?: string;
@@ -543,7 +543,7 @@ export async function startAlbum(): Promise<void> {
       instanceId: INSTANCE_ID,
       taskName: 'album_sync',
       label: i18n.t('album.task'),
-      entry: 'Neko520nya_AlbumScanNext',
+      entry: 'NekoMaaPetit_AlbumScanNext',
       params: { session, speed, ...options },
       signal,
       allowWeb: true,

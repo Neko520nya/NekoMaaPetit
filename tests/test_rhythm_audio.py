@@ -1,12 +1,12 @@
-"""Offline tests for the audio-side rhythm detector (``neko520nya.agent.rhythm_audio``)."""
+"""Offline tests for the audio-side rhythm detector (``nekomaapetit.agent.rhythm_audio``)."""
 from __future__ import annotations
 
 import unittest
 
 import numpy as np
 
-from neko520nya.agent import rhythm_audio as ra
-from neko520nya.agent.rhythm_dsp import fir_filter, ncc
+from nekomaapetit.agent import rhythm_audio as ra
+from nekomaapetit.agent.rhythm_dsp import fir_filter, ncc
 
 TEMPLATE_DIR = ra.DEFAULT_TEMPLATE_DIR
 

@@ -15,26 +15,26 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from neko520nya.agent.action import tree_chopping as tc
-from neko520nya.agent.action import tree_chopping_low_angle as low
-from neko520nya.agent.action import tree_chopping_pickup as pickup
-from neko520nya.agent.action import tree_chopping_side as side
-from neko520nya.agent.action.tree_chopping import TreeChoppingAction, run_tree_chopping_loop
-from neko520nya.agent.action.tree_chopping_pickup import DropPickup, PickupResult, TreeChoppingPickupAction
-from neko520nya.agent.daily.exploration import Exploration, PickupHit
-from neko520nya.agent.img_types import OCRHit
-from neko520nya.agent.navigation import line_route
-from neko520nya.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
-from neko520nya.agent.navigation.line_route import END_PROBE_S, LineRouteNavigator
-from neko520nya.agent.network_recovery import NetworkReconnectGuard
-from neko520nya.agent.tree_chopping.line import LineRouteView
-from neko520nya.agent.tree_chopping.low_angle import LOWANGLE_FEET_X, LOWANGLE_FEET_Y, analyze_low_angle_masks
-from neko520nya.agent.tree_chopping.viewgen_ai import (
+from nekomaapetit.agent.action import tree_chopping as tc
+from nekomaapetit.agent.action import tree_chopping_low_angle as low
+from nekomaapetit.agent.action import tree_chopping_pickup as pickup
+from nekomaapetit.agent.action import tree_chopping_side as side
+from nekomaapetit.agent.action.tree_chopping import TreeChoppingAction, run_tree_chopping_loop
+from nekomaapetit.agent.action.tree_chopping_pickup import DropPickup, PickupResult, TreeChoppingPickupAction
+from nekomaapetit.agent.daily.exploration import Exploration, PickupHit
+from nekomaapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.navigation import line_route
+from nekomaapetit.agent.navigation.line_contour import LineContour2DPlan, smooth_white_line_turnaround
+from nekomaapetit.agent.navigation.line_route import END_PROBE_S, LineRouteNavigator
+from nekomaapetit.agent.network_recovery import NetworkReconnectGuard
+from nekomaapetit.agent.tree_chopping.line import LineRouteView
+from nekomaapetit.agent.tree_chopping.low_angle import LOWANGLE_FEET_X, LOWANGLE_FEET_Y, analyze_low_angle_masks
+from nekomaapetit.agent.tree_chopping.viewgen_ai import (
     ViewGenSegResult,
     build_low_angle_chop_roi_mask,
     build_low_angle_line_roi_mask,
 )
-from neko520nya.agent.tree_chopping.vision import GRID_STEP_X, GRID_STEP_Y, PLAYER_TILE_CENTER_XY, TreeChoppingVision
+from nekomaapetit.agent.tree_chopping.vision import GRID_STEP_X, GRID_STEP_Y, PLAYER_TILE_CENTER_XY, TreeChoppingVision
 
 from .test_tree_chopping import _install_swing_recorder, _VirtualTileWorld
 from .test_tree_chopping_line import _patched_camera
@@ -1108,7 +1108,7 @@ class SettingsTests(unittest.TestCase):
         params: dict[str, Any] = {}
 
         def add(override: dict, fill=lambda v: v) -> None:
-            for key, value in override.get("Neko520nya_TreeChopping", {}).get("custom_action_param", {}).items():
+            for key, value in override.get("NekoMaaPetit_TreeChopping", {}).get("custom_action_param", {}).items():
                 params[key] = fill(value)
 
         def walk(names) -> None:
@@ -1225,7 +1225,7 @@ class TaskTests(unittest.TestCase):
         self.assertEqual((pick["group"], pick["controller"]), (chop["group"], chop["controller"]))
         self.assertNotIn("option", pick)
         node = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))[pick["entry"]]
-        self.assertEqual((node["action"], node["custom_action"]), ("Custom", "neko520nya.tree_chopping_pickup"))
+        self.assertEqual((node["action"], node["custom_action"]), ("Custom", "nekomaapetit.tree_chopping_pickup"))
         presets = json.loads((ROOT / "tasks" / "Presets.json").read_text(encoding="utf-8"))["preset"]
         preset = next(p for p in presets if p["name"] == "TreeChopping")
         self.assertEqual(
