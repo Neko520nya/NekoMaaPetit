@@ -89,54 +89,17 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions 工作流一览
 
-工作流定义见 [`.github/workflows/`](https://github.com/neko520nya/NekoMaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
+上游的构建、发版、测试与镜像工作流已全部移除，本分支只保留一个随机构建工作流：
 
-| 工作流文件 | 触发条件 | 用途与对 PR 的影响 |
+| 工作流文件 | 触发条件 | 用途 |
 | --- | --- | --- |
-| `ci.yml` | 向 `main` 提 PR 或推送 | `CI Gate` 汇总路径检测、预检和按路径选中的测试。必跑作业失败或跳过都会使门禁失败。 |
-| `architecture.yml` | 向 `main` 提 PR、推送或手动运行 | 独立运行 `deslop-please` 和 Ruff。发现问题只报告，扫描失败或报告格式异常会使 Architecture 失败。 |
-| `pr-frontend-screenshot.yml` | 面向 `main` 的 PR，且改动命中 `client/src/**`、`client/index.html`、本工作流或 `.github/scripts/pr_frontend_screenshot_check.py`；事件包括新建、编辑、重新打开、转为待评审、更新提交或增删标签 | 独立检查前端截图。缺少截图且无豁免时检查失败。`__tests__`、`__mocks__`、测试文件和 `*.d.ts` 不计入界面改动。草稿 PR 与无 UI 变更由检查脚本返回 `PASS`。 |
-| `antispam-guard.yml` | 新建或编辑 Issue 评论、PR 会话评论或行内评审评论 | 检测并移除恶意评论，不参与合并检查。 |
-| `issue-triage-commands.yml` | 新建 Issue 评论，排除 PR | 执行白名单维护者的 `/close`、`/reopen`，不参与合并检查。 |
-| `tracking-issue-sync.yml` | Issue 新建、编辑（跳过机器人编辑）、关闭或重开，推送到 `main` 或手动运行 | 同步追踪帖、子议题与复选框，不参与合并检查。 |
-| `build-windows.yml` | 在默认分支、`main` 或 `release/*` 手动运行 | 定稿版本、构建 Windows x64 包并发布，非 PR 检查。 |
-| `build-linux.yml` | 由其他工作流调用或手动运行 | 构建 Linux x86_64 便携包，可追加到指定 Release，非 PR 检查。 |
-| `build-macos.yml` | 由其他工作流调用或手动运行 | 构建 macOS ARM64 的 `.dmg` 和 `.zip`，支持备用运行器和延迟重试，非 PR 检查。 |
-| `sync-update-mirrors.yml` | 由其他工作流调用或手动运行 | 启用 SourceForge 时同步附件与版本索引，非 PR 检查。 |
-| `mirrorchyan_release.yml` | 发版流程派发或手动运行 | 将 Windows x64 运行包上传至 Mirror酱，非 PR 检查。 |
-| `mirrorchyan_release_note.yml` | 工作流派发、手动运行或编辑标签以 `v` 开头的 Release | 同步 Mirror酱更新说明，非 PR 检查。 |
+| `nightly-random.yml` | 每天 18:00 UTC 定时，或手动 `workflow_dispatch` | 用随机种子构建 Windows x64 包，并把产物以固定文件名覆盖发布到 `nightly` prerelease |
 
-`ci.yml` 的 `changes` 根据路径选择作业。`preflight` 始终校验源码清单，按需检查 `.github/` 下的 YAML 和文档与 MCP 契约。未命中路径的 Python、前端和 Rust 作业允许跳过。Architecture 和截图检查独立于 `CI Gate`。
-
-`Python & Manifest Checks` 在常规 `ty check` 通过后另报两类警告。Actions 摘要按规则计数，展开「Report Python condition warnings」可查文件和行号。警告本身不影响门禁，类型错误或命令失败仍会使作业失败。
-
-- `redundant-condition-strict` 提示条件可能恒真或恒假。截图期间用户可能停止任务，应保留截图后的 `runtime.stopped` 检查。
-- `truthiness-test-of-none-union` 提示判断可能混淆 `None` 与其他假值。若超时值 `0` 表示立即超时，`None` 表示采用默认值，应显式判断 `is None`。
-
-按文件复现命令和架构报告处理方法见[贡献指南](contributing.md#设计约定与架构报告)。
+`build` 作业依次执行 `scripts/build.ps1 -Action Build`、给 exe 追加随机数据、`scripts/release.py package --installer skip`，再把三个文件上传为 Actions artifact（保留 30 天）；`publish` 作业用 `gh release upload --clobber` 覆盖 `nightly` Release 的资产。种子写入 `NEKO_BUILD_SEED` 并编进二进制，因此每次产物的哈希与大小都不同。
 
 ## GitHub 发布流程与版本定稿规则
 
-`prepare` 定稿并确认需要构建后，Windows 和 macOS 并行构建。`publish` 确认发布后派发 Mirror酱工作流，`linux` 开始构建 Linux 包，`macos-publish` 将构建成功的 macOS 包追加到同一 Release。配置了 `sourceforge_project` 时，`mirrors` 在 `publish` 成功后调用 `sync-update-mirrors.yml`。
-
-日常开发提交与合并只同步源码，不自动发版。开发者将用户可见的改动作为独立碎片文件累积在 `changelog.d/` 目录下（同时兼容历史上已写入 `CHANGELOG.md` 顶部 `## [待发布]` 的条目）。需要发布新版本时，可在 `main` 或独立的 `release/*` 分支（例如 `release/0.2.5`，便于公测封版期间 `main` 继续合入新 PR）手动触发 `Build Windows x64` 工作流：
-
-```powershell
-# 在 main 自动按小版本号递增（如 0.9.5 -> 0.9.6）
-gh workflow run build-windows.yml --ref main
-
-# 或在独立发布分支上发公测 / 正式版（如从 v0.2.5-beta.1 切出 release/0.2.5 并挑选修复）
-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
-```
-
-若希望发布大版本（如 `0.10.0`），除了传 `-f version=...` 外，也可以提前把 `CHANGELOG.md` 顶部的章节标题改为 `## [0.10.0]`。`scripts/publish_release.py` 按以下规则处理版本与异常恢复：
-
-1. **空发版短路**：若 `changelog.d/` 无待发布碎片、`CHANGELOG.md` 没有 `## [待发布]` 内容且顶部版本已在 GitHub Releases 公开，`prepare` 任务直接输出 `should_build=false` 并跳过后续构建。
-2. **碎片汇总与双轨版本号联动递增**：存在 `changelog.d/` 碎片或 `## [待发布]` 内容时，`prepare` 自动将碎片按分类汇总进 `CHANGELOG.md`（若原顶部已有已发布版本则自动插入新版本章节）并删除已消费的碎片文件，自动递增 `interface.json` 的项目版本号；同时检查自最近已发布的祖先版本标签以来 `client/`（及编译期内嵌清单）是否有变更，若有变更则同步递增 `client/package.json`、`client/src-tauri/Cargo.toml` 和 `client/src-tauri/tauri.conf.json` 的客户端版本号，提交并推送到当前触发的发布分支（`main` 或 `release/*`）。
-3. **公测版转正式版自动汇总**：当目标版本为正式版（如 `-f version=0.2.5`，不含 `-beta`/`-rc` 后缀）且 `CHANGELOG.md` 顶部紧邻同系列预发布章节（如 `0.2.5-beta.1`、`0.2.5-beta.2`）时，`prepare` 会自动把这些预发布章节与新增碎片按分类去重合并进新的正式版章节（同时保留历史预发布章节），即使没有新增碎片也可一键转正。
-4. **未公开版本续接**：若上一次运行已完成版本定稿提交，但后续 Windows 编译或上传失败导致该版本尚未公开，下次触发工作流时会把新补充的 `changelog.d/` 碎片或 `## [待发布]` 条目按分类并入该未公开版本，不会在 `CHANGELOG.md` 中产生重复的版本标题。
-5. **哈希核验与草稿保护**：`publish` 阶段将更新说明里的 `docs/...` 相对路径重写为 GitHub blob 绝对链接，创建指向本次构建提交的 `v<版本号>` 标签，上传所有产物到草稿 Release，逐个比对 GitHub 远端附件哈希无误后才将 Release 公开（默认标为预发布）。
-6. **失败重跑边界**：若上传中途网络中断，附件不完整的 Release 会保留为草稿（Draft），维护者可直接在原工作流运行页重跑失败的 `publish` 任务以同一提交恢复上传。若同名标签或草稿已归属其他提交，发布脚本会立即拒绝覆盖，防止移动已存在的标签或混拼不同提交的二进制附件；此时应重跑原构建或递增版本号发布新提交。同一版本已公开时保留原有标签与附件。
+本分支不再有版本定稿与正式发版流程，只有 `nightly-random.yml` 的每日随机构建。
 
 ## 增量补丁机制（`scripts/incremental.py`）
 

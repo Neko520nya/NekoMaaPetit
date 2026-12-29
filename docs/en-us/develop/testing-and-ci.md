@@ -84,42 +84,17 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions Workflows (`.github/workflows/`)
 
-| Workflow File | Trigger | Runner(s) | Purpose |
-| --- | --- | --- | --- |
-| `ci.yml` | `push` & `pull_request` on `main` | `ubuntu-24.04`, `windows-2022` | Runs `preflight`, path-filtered `python-checks` / `client-checks` / `rust-checks`, and aggregates them into the single required `CI Gate` check |
-| `antispam-guard.yml` | `issue_comment` or `pull_request_review_comment` created or edited | `ubuntu-24.04` | Checks and removes malicious comments |
-| `build-linux.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Builds a portable `.tar.gz`; attaches it to the GitHub Release with `release_tag`, otherwise keeps it as a workflow artifact |
-| `pr-frontend-screenshot.yml` | `pull_request` on `main` (including body edits & labels) | `ubuntu-24.04` | Runs `.github/scripts/pr_frontend_screenshot_check.py` with read-only permissions to verify non-draft PRs touching `client/src/` or `client/index.html` include UI screenshots in the PR description (excludes test-only files; supports `no-ui-change: <reason>` or the `no-screenshot-needed` label) |
-| `tracking-issue-sync.yml` | `issues` events, `push` on `main`, or `workflow_dispatch` | `ubuntu-24.04` | Runs `.github/scripts/tracking_issue_sync.py` to keep tracking issue checklists and native sub-issues synchronized without `pull_request_target` |
-| `issue-triage-commands.yml` | `issue_comment` created on non-PR issues | `ubuntu-24.04` | Handles `/close` and `/reopen` triage commands from allowlisted maintainers on issues |
-| `build-windows.yml` | `workflow_dispatch` on `main` or `release/*` | `ubuntu-24.04`, `windows-2022` | Finalizes `CHANGELOG.md` & versions (`prepare`), builds Windows x64 packages (`build`), creates tag/delta patches/GitHub Release (`publish`), and calls Linux packaging and conditional mirror sync |
-| `sync-update-mirrors.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Uploads full zip, `.patch.zip` files, checksums, and `releases.json` to SourceForge when `sourceforge_project` is configured |
-| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `NekoMaaPetit-v*-win-x86_64.zip` to MirrorChyan (`rid: NekoMaaPetit`) on `nekomaapetit/NekoMaaPetit` |
-| `mirrorchyan_release_note.yml` | Automatically on release edits (`release: edited`) or via `workflow_dispatch` (by `publish` or manually) | `ubuntu-24.04` | Syncs release notes for the published tag to MirrorChyan |
+All upstream build, release, test and mirror workflows were removed. This branch keeps a single randomized build workflow:
+
+| Workflow File | Trigger | Purpose |
+| --- | --- | --- |
+| `nightly-random.yml` | Daily at 18:00 UTC, or manual `workflow_dispatch` | Builds Windows x64 with a random seed and overwrites the `nightly` prerelease assets under fixed filenames |
+
+The `build` job runs `scripts/build.ps1 -Action Build`, appends random bytes to the executables, runs `scripts/release.py package --installer skip`, and uploads the three files as an Actions artifact (30-day retention). The `publish` job overwrites the `nightly` release assets with `gh release upload --clobber`. The seed goes into `NEKO_BUILD_SEED` and is compiled into the binary, so every build has a different hash and size.
 
 ## Release Automation & `CHANGELOG.md`
 
-Once publication is confirmed, `publish` invokes `gh workflow run` twice with the same tag to dispatch the MirrorChyan package and release-note workflows. The downstream `linux` job automatically calls `build-linux.yml` to attach the Linux `.tar.gz` built from the prepared commit. The `mirrors` job automatically calls `sync-update-mirrors.yml` only when `prepare` detects a configured `sourceforge_project`.
-
-Ordinary commits and pull requests run CI but never build release installers. During day-to-day development, record user-facing changes as individual fragment files under `changelog.d/` (existing entries under `## [待发布]` in `CHANGELOG.md` remain supported and are merged automatically).
-
-When ready to cut a release on `main` or a stabilization `release/*` branch (so `main` can continue accepting feature PRs during beta soak testing), trigger `Build Windows x64`:
-
-```powershell
-gh workflow run build-windows.yml --ref main
-# Optional: cut or promote a stable release on a dedicated release/* branch
-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
-```
-
-### How `scripts/publish_release.py` Manages Versions
-
-1. **No-op guard**: If `changelog.d/` has no fragments, `CHANGELOG.md` has no entries under `## [待发布]`, and the top versioned heading is already published on GitHub Releases, `prepare` sets `should_build=false` and skips compilation.
-2. **Fragment assembly & automatic version bump**: When `changelog.d/` fragments or `## [待发布]` entries exist, `prepare` merges them by category into `CHANGELOG.md` (inserting a new `## [<version>] - YYYY-MM-DD` section above the latest published version when needed), deletes consumed fragments, increments the patch version in `interface.json` (for example `0.9.5` -> `0.9.6`), bumps the three client version files (`client/package.json`, `client/src-tauri/Cargo.toml`, `client/src-tauri/tauri.conf.json`) if `client/` or compile-time embedded manifests changed since the latest published ancestor tag, and commits and pushes to the active release branch (`main` or `release/*`).
-3. **Beta-to-stable promotion rollup**: When targeting a stable version (such as `-f version=0.2.5`, without a `-beta`/`-rc` suffix) and `CHANGELOG.md` starts with contiguous prerelease sections for that version (such as `0.2.5-beta.2` and `0.2.5-beta.1`), `prepare` automatically rolls up those prerelease sections together with any new pending fragments into the new `## [0.2.5]` section (preserving historical beta sections below), enabling one-click promotion even with zero new fragments.
-4. **Retry merging**: If a previous run finalized a version heading on the release branch but failed during compilation or upload, the next run merges any new `changelog.d/` fragments or `## [待发布]` bullets by category into that unpublished version heading instead of creating duplicate version numbers.
-5. **Major/minor releases**: Either rename the top `CHANGELOG.md` heading to `## [0.10.0]` beforehand or pass `-f version=minor` / `-f version=0.10.0` to `workflow_dispatch`.
-6. **Tagging & integrity verification**: After `build` succeeds on `windows-2022`, `publish` creates tag `v{version}` pointing to the exact prepared commit SHA, rewrites relative `docs/...` links in release notes to GitHub blob URLs, uploads all archives and SHA-256 manifests, verifies remote asset hashes on GitHub, and marks the release as a pre-release.
-7. **Failure safety**: If `publish` fails midway, the incomplete GitHub Release stays in **draft** state. You can re-run the failed `publish` job on the same workflow run to resume uploading from the identical commit. If an existing tag or draft belongs to a different commit SHA, `publish` halts rather than moving tags or mixing artifacts across commits.
+This branch has no version finalization or formal release pipeline — only the daily randomized build in `nightly-random.yml`.
 
 ## Incremental Delta Updates (`scripts/incremental.py`)
 
