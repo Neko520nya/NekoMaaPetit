@@ -4,6 +4,7 @@
 
 - `beachcombing_det.onnx` 基于 [Ultralytics YOLOv8n](https://github.com/ultralytics/ultralytics) 的 15 类检测器，由 [full_yolov8n_960](https://github.com/YbwElysia/Petit-Dataset/tree/b3e24249113365f67865aaf22603b2b0b736afb9/models/full_yolov8n_960) 导出，使用 960 × 544 输入、FP16 卷积参数和 FP32 输入输出。模型元数据标注 [AGPL-3.0](https://www.ultralytics.com/license)。全图检测和局部复核共用这一份权重。
 - `beach_seg.onnx` 为独立训练的地形分割模型，采用 MobileNetV2 风格的编码器与多尺度特征金字塔融合，输入为 320 × 192，输出其他、深海、浅滩和沙滩四类像素。模型使用 FP32。
+- `fish_det.onnx` 为自动钓鱼咬钩检测模型（`resource/model/fish/fish_det.onnx`），基于 [Ultralytics YOLOv8](https://github.com/ultralytics/ultralytics) 导出，模型元数据标注 [AGPL-3.0](https://www.ultralytics.com/license)。
 
 作者 YbwElysia 已授权这两个导出的 ONNX 权重随 Neko520nya 按 [AGPL-3.0](LICENSE) 分发。该授权仅适用于上述两个模型权重。数据集的使用范围见 [Petit-Dataset 的版权声明](https://github.com/YbwElysia/Petit-Dataset/blob/b3e24249113365f67865aaf22603b2b0b736afb9/README.md#copyright--compliance)。发行包不含训练视频和标注数据，游戏素材的权利归相应权利人。
 

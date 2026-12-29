@@ -36,7 +36,7 @@ SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version
                 ".python-version", "rust-toolchain.toml", "pyproject.toml", "uv.lock",
                 "AGENTS.md", "DESIGN.md", "requirements.macos.txt", "requirements.macos.lock",
                 "README.md", "README.en.md", "CHANGELOG.md",
-                "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md")
+                "THIRD_PARTY_NOTICES.md", "NOTICE.md", "LICENSE", "LICENSE.md")
 RUNTIME_DIRS = ("ai", "resource", "tasks", "options")
 UPGRADE_STASH_PREFIX = ".neko520nya-upgrade-old"
 FORBIDDEN_MANAGED_DIRS = USER_DATA_DIRS | {"dist"}
@@ -254,7 +254,7 @@ def copy_runtime_assets(output: Path) -> None:
         shutil.copytree(ROOT / "licenses", output / "licenses", dirs_exist_ok=True)
     shutil.copytree(ROOT / "docs", output / "docs", ignore=runtime_ignored, dirs_exist_ok=True)
     for name in ("README.md", "README.en.md", "CHANGELOG.md",
-                 "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md"):
+                 "THIRD_PARTY_NOTICES.md", "NOTICE.md", "LICENSE", "LICENSE.md"):
         if (ROOT / name).is_file():
             (output / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, output / name)

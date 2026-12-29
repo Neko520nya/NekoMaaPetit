@@ -76,7 +76,7 @@ version = "2.7.1-neko520nya.36"
 name = "neko"
 version.workspace = true
 description = "Neko520nya desktop client for Petit Planet automation, based on NEKO"
-authors = ["Neko520nya contributors"]
+authors = ["Neko520nya contributors", "MaaPetit contributors (architect9331)"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

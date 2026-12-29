@@ -149,6 +149,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 致谢
 
+- [MaaPetit](https://github.com/architect9331/MaaPetit)：上游项目，本项目在其代码基础上改名并修改（AGPL-3.0-only）。
 **特别致谢：[布谷小调 / 听谱（xingbugudi-music-tool）](https://github.com/Yun-19999/xingbugudi-music-tool)**。本项目的自动音乐（地砖/乐器）工作台参考了听谱 v2.1.0 的主旋律跟踪、调性拟合与节奏转谱思路，并接入[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/)：玩家可以在应用内按曲名、乐器和难度搜索，并一键导入公开曲谱。感谢布谷小调与听谱的作者，以及每一位为曲库贡献乐谱的编谱者！
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
