@@ -13,7 +13,6 @@ import {
   getPendingUpdateInfo,
   isDebugVersion,
 } from '@/services/updateService';
-import { setAutoTaskLaunchPending, tryAutoInstallUpdate } from '@/services/silentUpdater';
 import { taskStartService, type DesktopStartupQueue } from '@/services/taskStartService';
 import { initTelemetry, isTelemetryBlockedByBuild } from '@/services/telemetryService';
 import { invoke } from '@tauri-apps/api/core';
@@ -53,7 +52,6 @@ const log = loggers.app;
 export function useAppStartup(
   bindings: AppBindings,
   { pendingLockedBannerRef, pendingRecoveryRef }: ReturnType<typeof useStartupNotices>,
-  setUpdateStartupReady: (ready: boolean) => void,
 ) {
   const {
     setProjectInterface,
@@ -531,14 +529,12 @@ export function useAppStartup(
 
       // 检查是否有待安装的更新（上次下载完成但未安装）
       // 调试版本跳过待安装更新检测
-      let hasPendingUpdate = false;
       if (!isDebugVersion(result.interface.version)) {
         const { channel } = useAppStore.getState().mirrorChyanSettings;
         const pendingUpdate = await getPendingUpdateInfo(result.interface.version, channel);
         const current = useAppStore.getState();
         if (pendingUpdate && current.mirrorChyanSettings.channel === channel
           && current.downloadStatus === 'idle' && current.installStatus === 'idle') {
-          hasPendingUpdate = true;
           log.info('检测到待安装更新:', pendingUpdate.versionName);
           // 恢复更新状态
           setUpdateInfo({
@@ -562,14 +558,6 @@ export function useAppStartup(
         void cleanupOrphanCache(downloadStatus === 'completed' ? downloadSavePath : null);
       }
 
-      // 启动时若已有下载好的待安装包，先自动安装并重启到新版本再执行任务；失败或外部安装程序时再继续启动任务。
-      if (hasPendingUpdate && isTauri() && !import.meta.env.DEV) {
-        const installed = await tryAutoInstallUpdate();
-        if (installed && useAppStore.getState().installStatus === 'completed') {
-          return;
-        }
-      }
-
       if (target) {
         try {
           const queue = await invoke<DesktopStartupQueue | null>('claim_desktop_startup');
@@ -577,7 +565,7 @@ export function useAppStartup(
             let started = false;
             try {
               const outcome = await taskStartService.startDesktopStartup(
-                useAppStore.getState().instances, queue, setAutoTaskLaunchPending,
+                useAppStore.getState().instances, queue,
               );
               started = outcome.status === 'started';
               if (outcome.status === 'failed') log.warn('桌面端自动执行失败:', outcome.reason);
@@ -590,7 +578,6 @@ export function useAppStartup(
           log.error('桌面端自动执行异常:', err);
         }
       }
-      setUpdateStartupReady(true);
     } catch (err) {
       log.error('加载 interface.json 失败:', err);
       setErrorMessage(err instanceof Error ? err.message : t('taskRuntime.loadFailed'));

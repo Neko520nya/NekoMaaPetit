@@ -142,9 +142,6 @@ jobs:
         run: ./scripts/build.ps1 -Action Build
       - name: Package and verify release packages
         shell: pwsh
-        env:
-          INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          NEKO520NYA_REQUIRE_INTEGRITY_SIGNATURE: ${{ !github.event.repository.fork && '1' || '0' }}
         run: |
           $compiler = uv run --no-project python -c "import sys; sys.path.insert(0, 'scripts'); import release; print(release.find_makensis() or '')"
           if ($compiler) {
@@ -234,8 +231,6 @@ jobs:
     with:
       ref: ${{ needs.prepare.outputs.sha }}
       release_tag: v${{ needs.prepare.outputs.version }}
-    secrets:
-      INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
 
   macos:
     needs: prepare
@@ -248,8 +243,6 @@ jobs:
       ref: ${{ needs.prepare.outputs.sha }}
       release_tag: v${{ needs.prepare.outputs.version }}
       publish_release: false
-    secrets:
-      INTEGRITY_SIGNING_KEY: ${{ secrets.INTEGRITY_SIGNING_KEY }}
 
   macos-publish:
     name: Attach macOS ARM64 packages to GitHub Release

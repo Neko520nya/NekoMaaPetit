@@ -247,22 +247,19 @@ describe('appStore credential migration', () => {
 });
 
 
-describe('silent update settings remain non-sensitive and backward compatible', () => {
-  it('defaults old configs, normalizes intervals, and persists only the allowlist', () => {
-    useAppStore.getState().importConfig(asConfig({ channel: 'stable' }));
-    assert.equal(useAppStore.getState().mirrorChyanSettings.autoUpdate, true);
-    assert.equal(useAppStore.getState().mirrorChyanSettings.autoCheckIntervalMinutes, 30);
-    useAppStore.getState().setMirrorChyanAutoUpdate(false);
-    useAppStore.getState().setMirrorChyanAutoCheckInterval(15);
+describe('update settings are manual-only and drop legacy auto-update fields', () => {
+  it('loads old configs without the auto-update keys and never writes them back', () => {
+    useAppStore.getState().importConfig(asConfig({
+      channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 360,
+    } as any));
+    assert.equal(useAppStore.getState().mirrorChyanSettings.channel, 'beta');
+    assert.equal('autoUpdate' in useAppStore.getState().mirrorChyanSettings, false);
+    assert.equal('autoCheckIntervalMinutes' in useAppStore.getState().mirrorChyanSettings, false);
     markReady();
     const config = flushConfig();
-    assert.equal(config?.settings.mirrorChyan?.autoUpdate, false);
-    assert.equal(config?.settings.mirrorChyan?.autoCheckIntervalMinutes, 15);
-    useAppStore.getState().setMirrorChyanAutoCheckInterval(7);
-    assert.equal(useAppStore.getState().mirrorChyanSettings.autoCheckIntervalMinutes, 30);
-    useAppStore.getState().importConfig(asConfig({ channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 360 }));
-    assert.equal(useAppStore.getState().mirrorChyanSettings.autoUpdate, false);
-    assert.equal(useAppStore.getState().mirrorChyanSettings.autoCheckIntervalMinutes, 360);
+    assert.equal('autoUpdate' in (config?.settings.mirrorChyan ?? {}), false);
+    assert.equal('autoCheckIntervalMinutes' in (config?.settings.mirrorChyan ?? {}), false);
+    assert.equal(config?.settings.mirrorChyan?.channel, 'beta');
   });
 });
 

@@ -10,7 +10,7 @@
   },
   "name": "Neko520nya",
   "label": "Neko520nya",
-  "version": "0.3.0-beta.5",
+  "version": "0.3.0-beta.8",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",
@@ -18,18 +18,6 @@
   "github": "https://github.com/neko520nya/Neko520nya",
   "mirrorchyan_rid": "Neko520nya",
   "mirrorchyan_multiplatform": true,
-  "telemetry": {
-    "sentry": {
-      "dsn": "https://77ed90c565f543fe88d4239fc4db0bea@sentry.maanikki.cn/1",
-      "environment": "production",
-      "tracing": true,
-      "traces_sample_rate": 0.25,
-      "node_trace_sample_rate": 0.1,
-      "failure_attachments_sample_rate": 0.5,
-      "failure_upload_endpoint": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/upload",
-      "coastal_sample_endpoint": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload"
-    }
-  },
   "auto_update_ui": true,
   "auto_update_maafw": true,
   "icon": "resource/icon.png",

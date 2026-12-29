@@ -1,4 +1,3 @@
-import { IntegrityBanner } from '@/components/shell/IntegrityNotice';
 import { lazy, Suspense } from 'react';
 import { ShellProvider } from '@/components/shell/ShellContext';
 import { DesktopAppShell } from '@/components/shell/DesktopAppShell';
@@ -18,7 +17,6 @@ import { useQqCommands } from '@/hooks/app/useQqCommands';
 import { useBackgroundBlobUrl } from '@/hooks/app/useBackgroundBlobUrl';
 import { useSettingsTransition } from '@/hooks/app/useSettingsTransition';
 import { useStartupNotices } from '@/hooks/app/useStartupNotices';
-import { useAutoInstallOnIdle } from '@/hooks/app/useAutoInstallOnIdle';
 import { useWindowChromeSync } from '@/hooks/app/useWindowChromeSync';
 import { useAppStartup } from '@/hooks/app/useAppStartup';
 import { useBackendSync } from '@/hooks/app/useBackendSync';
@@ -96,12 +94,11 @@ function App() {
   const { backgroundImageDataUrl, onBackgroundError } = useBackgroundBlobUrl(bindings);
   const { isSettingsExiting, closeSettingsWithAnimation } = useSettingsTransition(bindings);
   const notices = useStartupNotices(bindings);
-  const setUpdateStartupReady = useAutoInstallOnIdle(bindings);
   useWindowChromeSync(bindings);
   const {
     loadInterface, errorMessage, versionWarning, setVersionWarning,
     showVCRedistModal, setShowVCRedistModal, showBadPathModal, badPathType,
-  } = useAppStartup(bindings, notices, setUpdateStartupReady);
+  } = useAppStartup(bindings, notices);
   useBackendSync(bindings);
   useWindowPreferences(bindings);
   useAppHotkeys(bindings);
@@ -218,14 +215,6 @@ function App() {
     </>
   );
 
-  const canShowIntegrityBanner =
-    !showBadPathModal &&
-    !showVCRedistModal &&
-    setupVersion >= SETUP_VERSION &&
-    onboardingCompleted &&
-    !showInstallConfirmModal &&
-    installStatus !== 'installing';
-
   const desktopTopBanner = (
     <>
       {versionWarning && (
@@ -237,7 +226,6 @@ function App() {
           />
         </Suspense>
       )}
-      {canShowIntegrityBanner && <IntegrityBanner />}
     </>
   );
 

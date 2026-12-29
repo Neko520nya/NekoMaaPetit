@@ -26,12 +26,10 @@ from typing import Literal, NamedTuple
 from changelog_fragments import validate_fragments
 
 ROOT = Path(__file__).resolve().parents[1]
-_BUILD_DIR = str(ROOT / "build")
-if _BUILD_DIR not in sys.path:
-    sys.path.append(_BUILD_DIR)
-import integrity_manifest as gim
 
-USER_DATA_DIRS = gim.TOP_LEVEL_IGNORED_DIRS_LOWER
+USER_DATA_DIRS = frozenset({
+    "config", "cache", "logs", "debug", "debug_exports", "assets", "exports", "screenshots",
+})
 CACHE = ROOT / ".build" / "downloads"
 SOURCE_DIRS = ("src", "ai", "client", "resource", "tasks", "options", "docs", "build", "scripts", "tests", "licenses", "changelog.d", ".github")
 SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version",
@@ -331,20 +329,6 @@ def stage_maafw_from_wheels(site_packages: Path, output: Path, maafw_ver: str) -
     dest = output / "licenses" / "MaaFramework-LGPL-3.0.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(license_matches[0], dest)
-
-    # This inventory is read only after a client-side library load failure.
-    # Keeping it beside the native libraries also lets incremental updates replace it.
-    framework_files = {
-        path.name: {"size": path.stat().st_size, "sha256": sha256(path)}
-        for path in sorted(maafw_dir.iterdir())
-        if path.is_file() and not path.is_symlink() and _is_native_library(path)
-    }
-    if not framework_files:
-        raise ValueError(f"No MaaFramework native libraries found in {maafw_dir}")
-    (maafw_dir / "integrity.json").write_text(json.dumps({
-        "schema_version": 1, "maafw_version": maafw_ver, "files": framework_files,
-    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
 
 def prepare(output: Path, *, verify: bool = True, clean: bool = False) -> Path:
     if platform.system() != "Windows" or platform.machine().lower() not in ("amd64", "x86_64"):
@@ -775,9 +759,7 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
-            installer_mode: Literal["auto", "required", "skip"] = "auto",
-            signing_key_pem: str | None = None) -> None:
-    signing_key = signing_key_pem if signing_key_pem is not None else os.environ.get("INTEGRITY_SIGNING_KEY", "")
+            installer_mode: Literal["auto", "required", "skip"] = "auto") -> None:
     if installer_mode not in {"auto", "required", "skip"}:
         raise ValueError("Invalid installer mode")
     compiler = None if installer_mode == "skip" else find_makensis()
@@ -803,20 +785,8 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             if save_cache is not None:
                 save_client_cache(save_cache, executable, stage / "licenses/dependencies")
                 print(f"Saved prebuilt desktop client cache: {save_cache}", flush=True)
-        manifest_path, _ = gim.generate_and_sign(
-            stage,
-            platform="windows-x86_64",
-            version=version,
-            client_version=expected_client_version(ROOT),
-            signing_key_pem=signing_key,
-        )
         # Runtime checks produce logs; only selected release files enter the archive.
         release_files = staged_release_files(stage)
-        stage_resolved = stage.resolve()
-        gim.assert_archive_covers_manifest(
-            manifest_path,
-            (p.relative_to(stage_resolved).as_posix() for p in release_files),
-        )
         out = ROOT / "artifacts"
         binary_zip = out / f"Neko520nya-v{version}-win-x86_64.zip"
         source_zip = out / f"Neko520nya-v{version}-source.zip"
@@ -871,13 +841,11 @@ def main():
     elif args.command == "installer":
         print(f"Installer: {installer_from_input(args.input, args.output)}", flush=True)
     else:
-        signing_key = os.environ.pop("INTEGRITY_SIGNING_KEY", "")
         package(
             args.executable.resolve(),
             client_cache=args.client_cache.resolve() if args.client_cache else None,
             save_cache=args.save_client_cache.resolve() if args.save_client_cache else None,
             installer_mode=args.installer,
-            signing_key_pem=signing_key,
         )
 
 

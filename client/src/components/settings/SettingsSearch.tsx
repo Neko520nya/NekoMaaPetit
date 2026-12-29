@@ -87,7 +87,7 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
     ],
     update: [
       'changelog.viewButton',
-      ...(desktop && !debugBuild ? ['silentUpdate.autoUpdate', 'mirrorChyan.checkUpdate'] : []),
+      ...(desktop && !debugBuild ? ['mirrorChyan.title', 'mirrorChyan.checkUpdate'] : []),
       ...(!desktop || !debugBuild ? ['mirrorChyan.channel'] : []),
     ],
     debug: [

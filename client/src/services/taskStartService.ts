@@ -92,7 +92,6 @@ export const taskStartService = {
   async startDesktopStartup(
     instances: Instance[],
     queue: DesktopStartupQueue,
-    setPending: (pending: boolean) => void,
   ): Promise<TaskStartRequestOutcome> {
     const target = instances.find((instance) => instance.id === queue.instanceId);
     if (!target || !queue.selected.length) return { status: 'failed', reason: 'missing' };
@@ -103,12 +102,7 @@ export const taskStartService = {
       if (task?.taskName !== name) return { status: 'failed', reason: 'missing' };
       selectedTasks.push({ ...task, enabled: true });
     }
-    setPending(true);
-    try {
-      return await taskStartService.startWithPreflight({ ...target, selectedTasks }, { desktopStartup: true });
-    } finally {
-      setPending(false);
-    }
+    return taskStartService.startWithPreflight({ ...target, selectedTasks }, { desktopStartup: true });
   },
 
   async startWithPreflight(

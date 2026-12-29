@@ -44,13 +44,13 @@ class TestStructuredTelemetry(unittest.TestCase):
         base_env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_TELEMETRY_URL": "",
         }
         with patch.dict(os.environ, base_env, clear=False):
             self.assertEqual(
                 tm.resolve_telemetry_url(),
-                "https://diagnostics.maanikki.cn/neko520nya-diagnostics/telemetry/events",
+                "https://diagnostics.example.invalid/neko520nya-diagnostics/telemetry/events",
             )
             self.assertTrue(tm.telemetry_enabled())
 
@@ -189,7 +189,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_APP_VERSION": "0.1.12",
         }
         with tempfile.TemporaryDirectory() as td:
@@ -482,7 +482,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         base_env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
         }
         with tempfile.TemporaryDirectory() as td:
             qpath = Path(td) / "telemetry_quota.json"
@@ -523,7 +523,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_APP_VERSION": "0.1.17",
         }
         with tempfile.TemporaryDirectory() as td:
@@ -784,7 +784,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         frame = np.full((720, 1280, 3), (120, 130, 140), dtype=np.uint8)
         with patch.object(cs.urllib.request, "urlopen", side_effect=_fake_urlopen):
             cs._upload_masked_frame(
-                "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+                "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
                 frame,
                 "reticle_hit",
                 "day_bright",
@@ -974,7 +974,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_APP_VERSION": "0.1.17",
         }
         with tempfile.TemporaryDirectory() as td:
@@ -1071,7 +1071,7 @@ class TestStructuredTelemetry(unittest.TestCase):
         env = {
             "PI_NEKO520NYA_COASTAL_SAMPLES": "1",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_APP_VERSION": "0.1.18",
         }
         with tempfile.TemporaryDirectory() as td:
@@ -1139,7 +1139,7 @@ class TestStructuredTelemetry(unittest.TestCase):
             "PI_NEKO520NYA_USAGE_TELEMETRY": "1",
             "PI_NEKO520NYA_COASTAL_SAMPLES": "0",
             "PI_NEKO520NYA_DEV_MODE": "0",
-            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.maanikki.cn/neko520nya-diagnostics/coastal-samples/upload",
+            "PI_NEKO520NYA_COASTAL_UPLOAD_URL": "https://diagnostics.example.invalid/neko520nya-diagnostics/coastal-samples/upload",
             "PI_NEKO520NYA_APP_VERSION": "0.2.6-beta.4",
         }
         with tempfile.TemporaryDirectory() as td:

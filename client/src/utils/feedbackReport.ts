@@ -99,7 +99,6 @@ export function captureFeedback(
     ['OS', system],
     ['Elevated', values.get('elevated')],
     ['HDR capture', values.get('hdrCaptureMode')],
-    ['Integrity', values.get('integritySummary') ?? values.get('integrityStatus')],
   ].flatMap(([key, value]) => value ? [`${key}: ${clean(value)}`] : []);
   const execution = failure && {
     taskId: failure.taskId,

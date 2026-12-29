@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { flushSaveConfigAsync, useAppStore } from '@/stores/appStore';
 import type { DownloadStatus, InstallStatus, UpdateInfo } from '@/stores/types';
-import { normalizeAutoUpdateInterval, type UpdateChannel } from '@/types/config';
+import type { UpdateChannel } from '@/types/config';
 import { detectPlatform, isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 import {
@@ -36,13 +36,8 @@ let lastBackgroundCheck = Number.NEGATIVE_INFINITY;
 let checkId = 0;
 let downloadId = 0;
 let cancellingDownload: Promise<boolean> | undefined;
-let autoTaskLaunchPending = false;
-
-export const MANDATORY_AUTO_UPDATE_INTERVAL_MINUTES = 6 * 60;
 
 export interface UpdateBlockers {
-  /** A queued run is about to start; starting now would race the restart. */
-  autoTaskLaunchPending: boolean;
   /** User task queue, daily run or a manual instance is working. */
   runningTasks: boolean;
   dailyWindow: boolean;
@@ -53,7 +48,6 @@ export interface UpdateBlockers {
 export function updateBlockers(): UpdateBlockers {
   const state = useAppStore.getState();
   return {
-    autoTaskLaunchPending,
     runningTasks: state.instances.some(instance => instance.isRunning),
     dailyWindow: dailyWindowReserved(),
     assist: explorationOwnsWindow(),
@@ -67,24 +61,15 @@ export function updateBlockers(): UpdateBlockers {
  */
 export function assistIsOnlyBlocker(blockers: UpdateBlockers): boolean {
   return blockers.assist
-    && !blockers.autoTaskLaunchPending
     && !blockers.runningTasks
     && !blockers.dailyWindow;
 }
 
 export function isAppBusyForUpdate(): boolean {
   const blockers = updateBlockers();
-  return blockers.autoTaskLaunchPending
-    || blockers.runningTasks
+  return blockers.runningTasks
     || blockers.dailyWindow
     || blockers.assist;
-}
-
-export function setAutoTaskLaunchPending(pending: boolean): void {
-  autoTaskLaunchPending = pending;
-  if (!pending) {
-    void tryAutoInstallUpdate();
-  }
 }
 
 export function hasActionableUpdateAttention(updateInfo?: UpdateInfo | null): boolean {
@@ -168,7 +153,6 @@ export async function startUpdateDownload(info: UpdateInfo | null = useAppStore.
       downloadSavePath: result.actualSavePath, fileSize: info.fileSize, updateType: info.updateType,
       downloadSource: info.downloadSource, fullPackage: info.fullPackage, timestamp: Date.now() });
     state.setDownloadStatus('completed');
-    void tryAutoInstallUpdate();
   } catch (error) {
     if (id !== downloadId || useAppStore.getState().downloadStatus !== 'downloading') {
       return;
@@ -270,8 +254,6 @@ export async function checkForSilentUpdate(force = false, onFailure?: () => void
       // Linux / macOS：仅检查并展示上游版本信息，不自动触发后台下载或弹窗安装
       // （见 updateService.platformHasInstallableUpdate）。
       loggers.app.info('当前平台仅检查版本不自动安装，已记录上游版本信息');
-    } else if (result.hasUpdate && result.downloadUrl) {
-      await startUpdateDownload(result);
     }
   } catch {
     if (id === checkId) onFailure?.();
@@ -307,6 +289,10 @@ export async function retryUpdateDownload(): Promise<void> {
   }
   state.setUpdateInfo(null);
   await checkForUpdateNow(() => toast.error(i18n.t('mirrorChyan.checkFailed')));
+  // 手动「重新下载」：刷新到新链接后立刻开始下载（检查本身不再自动下载）。
+  if (useAppStore.getState().updateInfo?.downloadUrl) {
+    await startUpdateDownload();
+  }
 }
 
 // Switching back to the same channel must not revive its first, possibly still pending, check.
@@ -360,17 +346,10 @@ export async function retryUpdateWithCdk(): Promise<void> {
   }
 }
 
-/** Automatically installs and restarts once a downloaded package is ready and no task is active. */
-export function tryAutoInstallUpdate(): Promise<boolean> {
-  return applyUpdateAndRestart({ automatic: true });
-}
-
-export async function applyUpdateAndRestart(
-  options: { automatic?: boolean } = {},
-): Promise<boolean> {
-  const automatic = Boolean(options.automatic);
+/** 用户点击「立即安装」后安装已下载的更新包并重启。 */
+export async function applyUpdateAndRestart(): Promise<boolean> {
   const state = useAppStore.getState();
-  const allowedInstallStates: InstallStatus[] = automatic ? ['idle'] : ['idle', 'failed'];
+  const allowedInstallStates: InstallStatus[] = ['idle', 'failed'];
   if (
     applying
     || !isTauri()
@@ -384,21 +363,16 @@ export async function applyUpdateAndRestart(
   }
   let suspendedAssist = false;
   let reserved = false;
-  // Claim the install slot before ANY await: suspending the assist notifies the store,
-  // and its subscriber calls tryAutoInstallUpdate() synchronously — a second call must
-  // see `applying` already set instead of hijacking the lock mid-install.
+  // Claim the install slot before ANY await so a second trigger cannot hijack the lock.
   applying = true;
   try {
     const blockers = updateBlockers();
     if (
-      blockers.autoTaskLaunchPending
-      || blockers.runningTasks
+      blockers.runningTasks
       || blockers.dailyWindow
     ) {
-      // Real work keeps the wait-until-idle behaviour; only the assist may be pre-empted.
-      if (!automatic) {
-        toast.warning(i18n.t('silentUpdate.busy'));
-      }
+      // Real work blocks the install; only the assist may be pre-empted.
+      toast.warning(i18n.t('silentUpdate.busy'));
       return false;
     }
     // The resident assist never goes idle on its own and is the one busy source we may
@@ -413,9 +387,7 @@ export async function applyUpdateAndRestart(
       }
       if (isAppBusyForUpdate()) {
         if (suspendedAssist) resumeExplorationAfterUpdate();
-        if (!automatic) {
-          toast.warning(i18n.t('silentUpdate.busy'));
-        }
+        toast.warning(i18n.t('silentUpdate.busy'));
         return false;
       }
     }
@@ -429,9 +401,7 @@ export async function applyUpdateAndRestart(
     }
     if (!reserved) {
       if (suspendedAssist) resumeExplorationAfterUpdate();
-      if (!automatic) {
-        toast.warning(i18n.t('silentUpdate.busy'));
-      }
+      toast.warning(i18n.t('silentUpdate.busy'));
       return false;
     }
     state.setInstallError(null);
@@ -490,43 +460,4 @@ export async function applyUpdateAndRestart(
     if (reserved) await invoke('end_update_install').catch(() => {});
     applying = false;
   }
-}
-
-/** All background triggers share the same interval, including network recovery. */
-export function scheduleAutoUpdateChecks(check: () => Promise<void>, minutes: number = MANDATORY_AUTO_UPDATE_INTERVAL_MINUTES,
-  target: Window = window, visibility: Document = document, clock = () => Date.now()): () => void {
-  let last = Number.NEGATIVE_INFINITY, pending = false, disposed = false;
-  const intervalMs = normalizeAutoUpdateInterval(minutes) * 60_000;
-  let timer: number;
-  const run = async () => {
-    if (disposed || pending || clock() - last < intervalMs) {
-      return;
-    }
-    pending = true;
-    last = clock();
-    target.clearInterval(timer);
-    timer = target.setInterval(run, intervalMs);
-    try {
-      await check();
-    } catch { /* a later wake can retry */ }
-    finally {
-      pending = false;
-    }
-  };
-  const wake = () => {
-    if (visibility.visibilityState !== 'hidden') {
-      void run();
-    }
-  };
-  target.addEventListener('focus', wake);
-  target.addEventListener('online', run);
-  visibility.addEventListener('visibilitychange', wake);
-  void run();
-  return () => {
-    disposed = true;
-    target.clearInterval(timer);
-    target.removeEventListener('focus', wake);
-    target.removeEventListener('online', run);
-    visibility.removeEventListener('visibilitychange', wake);
-  };
 }

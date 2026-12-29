@@ -178,16 +178,9 @@ uv run python scripts/optimize_onnx_models.py --check
 
 `--check` verifies the Opset floor, FP32 I/O, `Conv.kernel_shape`, Cast coverage for FP16-B, and conversion idempotency; commit the models and `build/resource-models.lock.json` only after every model reports `PASS`. `--validate-runtime` requires a usable ONNX Runtime or `cv2.dnn` backend and fails when neither can produce reference evidence.
 
-## Integrity Manifest and Signature
+## Integrity Manifest and Signature (removed)
 
-Release packaging (scripts/release.py, scripts/release_macos.py, scripts/package_linux.py) writes integrity-manifest.json into the staging tree. It records Tier 1 (core files hashed on startup and before task runs), Tier 2 (the remaining static shipped files), and the injection-watching watched_dirs, then signs the manifest with an Ed25519 key as integrity-manifest.sig. The client verifies it offline and only shows a notice; it never blocks startup or tasks.
-
-- Signing needs OpenSSL 3. The scripts try OPENSSL_BIN, openssl, /opt/homebrew/opt/openssl@3/bin/openssl, and similar paths; the LibreSSL shipped with macOS does not support Ed25519 pkeyutl -rawin.
-- Generate the key pair once: openssl genpkey -algorithm ED25519 -out integrity_private.pem, take the last 32 bytes printed by openssl pkey -in integrity_private.pem -pubout -outform DER, and put them into the public-key constant in client/src-tauri/crates/neko520nya-core/src/integrity.rs; store the private key in the GitHub Actions secret INTEGRITY_SIGNING_KEY.
-- Without the secret, packaging skips signing with a warning and still succeeds. While the public key is the all-zero placeholder, clients classify release packages as unofficial_build. Upstream release workflows set NEKO520NYA_REQUIRE_INTEGRITY_SIGNATURE=1 automatically so missing signatures fail the build (local and fork builds without the secret skip signing with a warning).
-- Verification covers manifest files plus watched_dirs: tasks/, options/, resource/pipeline/, resource/platforms/, neko520nya/, and dist/ are scanned recursively, while python/ and site-packages/ are scanned non-recursively for startup/path hooks. Runtime directories (config/, cache/, logs/, debug/, debug_exports/, assets/, exports/) are excluded. Copying the embedded runtime strips .pyc caches, but bare .pyc/.pyo already present in the staging tree stay in the manifest and are verified; only __pycache__/ and .pdb are ignored. Manifests bind platform and client_version; offline verification cannot detect rollbacks to older official releases sharing the same client_version.
-- Keypair self-check & scope boundaries: when INTEGRITY_SIGNING_KEY is set, packaging derives its Ed25519 public key and fails closed if OFFICIAL_PUBLIC_KEY in integrity.rs is still all-zero or mismatched; Windows Uninstall.exe is excluded from verification, and macOS Contents/MacOS/Neko520nya sits outside Contents/Resources/runtime and is covered by Apple bundle codesign and notarization.
-- Local debug builds (debug_assertions) report dev_build and are never treated as official packages.
+The client no longer verifies runtime file integrity (removed 2026-12-26), and packaging no longer writes integrity-manifest.json / integrity-manifest.sig. `build/integrity_manifest.py`, its tests and the `INTEGRITY_SIGNING_KEY` CI secret were removed as well. Download sha256 checks and the install file-integrity check are unaffected.
 
 ## Build Caches, Licenses & Clean-Machine Prerequisites
 

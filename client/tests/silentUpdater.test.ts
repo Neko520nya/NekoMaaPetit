@@ -95,10 +95,7 @@ import {
   switchUpdateChannel,
   retryUpdateWithCdk,
   hasActionableUpdateAttention,
-  scheduleAutoUpdateChecks,
-  setAutoTaskLaunchPending,
   clearMacInstallFailure, installMacUpdate, startUpdateDownload,
-  tryAutoInstallUpdate,
   updateStatusTranslationKey,
 } from '../src/services/silentUpdater';
 import {
@@ -144,7 +141,7 @@ beforeEach(() => {
     basePath: 'C:/Neko520nya',
     instances: [],
     projectInterface: { name: 'Neko520nya', version: '0.2.1' },
-    mirrorChyanSettings: { autoUpdate: true, channel: 'stable' },
+    mirrorChyanSettings: { channel: 'stable' },
     setMirrorChyanChannel: (channel: string) => { fixture.state.mirrorChyanSettings = { channel }; },
     proxySettings: {},
     updateInfo: {
@@ -340,11 +337,6 @@ describe('mandatory auto-update and idle install controller', () => {
     expect(fixture.suspend).not.toHaveBeenCalled();
     expect(fixture.warning).toHaveBeenCalledOnce();
     expect(fixture.install).not.toHaveBeenCalled();
-
-    fixture.warning.mockClear();
-    await expect(tryAutoInstallUpdate()).resolves.toBe(false);
-    expect(fixture.warning).not.toHaveBeenCalled();
-    expect(fixture.install).not.toHaveBeenCalled();
   });
 
   it('pre-empts the resident assist for a manual install instead of refusing', async () => {
@@ -359,16 +351,6 @@ describe('mandatory auto-update and idle install controller', () => {
     expect(fixture.restart).toHaveBeenCalledWith({ afterUpdate: true });
   });
 
-  it('pre-empts the resident assist for the automatic install as well', async () => {
-    fixture.busy = true;
-
-    await expect(tryAutoInstallUpdate()).resolves.toBe(true);
-
-    expect(fixture.suspend).toHaveBeenCalledOnce();
-    expect(fixture.warning).not.toHaveBeenCalled();
-    expect(fixture.install).toHaveBeenCalledOnce();
-  });
-
   it('pre-empts the assist while it is only enabled (starting / waiting)', async () => {
     // 还没置 needsStop：轮询随时会拉起任务，仍要先暂停再抢安装锁。
     fixture.assistEnabled = true;
@@ -380,11 +362,11 @@ describe('mandatory auto-update and idle install controller', () => {
   });
 
   it('does not re-enter the install when pausing the assist notifies subscribers', async () => {
-    // 暂停会同步触发 store 订阅 → App 立刻再调一次 tryAutoInstallUpdate()，必须被 applying 挡住。
+    // 暂停会同步触发 store 订阅 → 立刻再点一次「安装」，必须被 applying 挡住。
     fixture.busy = true;
     fixture.suspend.mockImplementationOnce(async () => {
       fixture.busy = false;
-      void tryAutoInstallUpdate();
+      void applyUpdateAndRestart();
       return true;
     });
 
@@ -546,49 +528,22 @@ describe('mandatory auto-update and idle install controller', () => {
     expect(fixture.state.installStatus).toBe('failed');
     expect(fixture.restart).not.toHaveBeenCalled();
 
-    await expect(tryAutoInstallUpdate()).resolves.toBe(false);
     expect(fixture.install).toHaveBeenCalledTimes(1);
 
     await applyUpdateAndRestart();
     expect(fixture.restart).toHaveBeenCalledOnce();
   });
 
-  it('auto-installs and restarts immediately after download completes when idle', async () => {
+  it('manual download stops at the ready state and never installs or restarts by itself', async () => {
     fixture.state.downloadStatus = 'idle';
-    fixture.download.mockResolvedValue({ success: true, actualSavePath: 'cache/update.zip' });
-
-    await startUpdateDownload();
-    await vi.waitFor(() => expect(fixture.restart).toHaveBeenCalledOnce());
-
-    expect(fixture.state.downloadStatus).toBe('completed');
-    expect(fixture.install).toHaveBeenCalledOnce();
-    expect(fixture.restart).toHaveBeenCalledWith({ afterUpdate: true });
-  });
-
-  it('defers auto-install while a task is running, then installs once idle', async () => {
-    fixture.state.downloadStatus = 'idle';
-    fixture.state.instances = [{ isRunning: true }];
     fixture.download.mockResolvedValue({ success: true, actualSavePath: 'cache/update.zip' });
 
     await startUpdateDownload();
 
     expect(fixture.state.downloadStatus).toBe('completed');
     expect(fixture.install).not.toHaveBeenCalled();
-    expect(fixture.warning).not.toHaveBeenCalled();
-
-    fixture.state.instances = [];
-    await expect(tryAutoInstallUpdate()).resolves.toBe(true);
-    expect(fixture.install).toHaveBeenCalledOnce();
-    expect(fixture.restart).toHaveBeenCalledWith({ afterUpdate: true });
-  });
-
-  it('defers auto-install while autostart launch is pending, then triggers when settled', async () => {
-    setAutoTaskLaunchPending(true);
-    await expect(tryAutoInstallUpdate()).resolves.toBe(false);
-    expect(fixture.install).not.toHaveBeenCalled();
-
-    setAutoTaskLaunchPending(false);
-    await vi.waitFor(() => expect(fixture.restart).toHaveBeenCalledOnce());
+    expect(fixture.restart).not.toHaveBeenCalled();
+    expect(fixture.save).not.toHaveBeenCalled();
   });
 });
 
@@ -871,7 +826,7 @@ describe('persistent installation recovery state', () => {
     }
   });
 
-  it('always checks and downloads regardless of legacy autoUpdate=false config', async () => {
+  it('always checks on startup but never downloads automatically, regardless of legacy autoUpdate=false config', async () => {
     vi.stubEnv('DEV', false);
     const result = {
       hasUpdate: true,
@@ -891,10 +846,10 @@ describe('persistent installation recovery state', () => {
 
     expect(fixture.check).toHaveBeenCalledOnce();
     expect(fixture.state.updateInfo).toEqual(result);
-    expect(fixture.download).toHaveBeenCalledOnce();
+    expect(fixture.download).not.toHaveBeenCalled();
   });
 
-  it('omits any opt-out auto-update switch from settings and relies on channel switching', () => {
+  it('omits the auto-update switch and states that updates are manual', () => {
     vi.stubEnv('DEV', false);
     fixture.state.downloadStatus = 'idle';
     fixture.state.updateInfo = null;
@@ -910,7 +865,8 @@ describe('persistent installation recovery state', () => {
     const settings = renderToStaticMarkup(createElement(UpdateSection));
     expect(settings).toContain(i18n.t('mirrorChyan.channelStable'));
     expect(settings).toContain(i18n.t('mirrorChyan.channelBeta'));
-    expect(settings).not.toContain(`aria-label="${i18n.t('silentUpdate.autoUpdate')}"`);
+    expect(settings).not.toContain('silentUpdate.autoUpdate');
+    expect(settings).toContain(i18n.t('silentUpdate.manualUpdateHint'));
   });
 });
 
@@ -1007,103 +963,6 @@ describe('update channel changes', () => {
     expect(fixture.state.mirrorChyanSettings.channel).toBe('beta');
     expect(fixture.state.updateInfo).toBe(available);
     expect(fixture.clear).not.toHaveBeenCalled();
-  });
-});
-
-describe('background scheduler', () => {
-  it.each([15, 30, 60, 360])('waits for the configured %s-minute period on focus and visibility', async minutes => {
-    vi.useFakeTimers();
-    const start = 1_000_000;
-    vi.setSystemTime(start);
-    const target = Object.assign(new EventTarget(), { setInterval, clearInterval }) as unknown as Window;
-    const visibility = Object.assign(new EventTarget(), { visibilityState: 'visible' }) as unknown as Document;
-    const check = vi.fn(async () => {});
-    const stop = scheduleAutoUpdateChecks(check, minutes, target, visibility);
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(1);
-
-    vi.setSystemTime(start + 60_000);
-    target.dispatchEvent(new Event('focus'));
-    visibility.dispatchEvent(new Event('visibilitychange'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(1);
-
-    vi.setSystemTime(start + minutes * 60_000 - 1);
-    target.dispatchEvent(new Event('focus'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(1);
-
-    vi.setSystemTime(start + minutes * 60_000);
-    visibility.dispatchEvent(new Event('visibilitychange'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(2);
-
-    target.dispatchEvent(new Event('online'));
-    expect(check).toHaveBeenCalledTimes(2);
-    vi.setSystemTime(start + minutes * 60_000 + 60_000);
-    target.dispatchEvent(new Event('online'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(2);
-
-    stop();
-    vi.setSystemTime(start + minutes * 120_000);
-    target.dispatchEvent(new Event('focus'));
-    target.dispatchEvent(new Event('online'));
-    visibility.dispatchEvent(new Event('visibilitychange'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(2);
-  });
-
-  it('checks at startup and every six hours in the tray despite reconnects', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(1_000_000);
-    const target = Object.assign(new EventTarget(), { setInterval, clearInterval }) as unknown as Window;
-    const visibility = Object.assign(new EventTarget(), { visibilityState: 'hidden' }) as unknown as Document;
-    const check = vi.fn(async () => {});
-    const stop = scheduleAutoUpdateChecks(check, undefined, target, visibility);
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(1);
-    visibility.dispatchEvent(new Event('visibilitychange'));
-    expect(check).toHaveBeenCalledTimes(1);
-
-    await vi.advanceTimersByTimeAsync(30 * 60_000);
-    target.dispatchEvent(new Event('online'));
-    await vi.advanceTimersByTimeAsync(330 * 60_000 - 1);
-    expect(check).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(check).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(6 * 60 * 60_000);
-    expect(check).toHaveBeenCalledTimes(3);
-    stop();
-  });
-
-  it('checks on an overdue reconnect and reschedules the next periodic check', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(1_000_000);
-    const target = Object.assign(new EventTarget(), { setInterval, clearInterval }) as unknown as Window;
-    const visibility = Object.assign(new EventTarget(), { visibilityState: 'visible' }) as unknown as Document;
-    const check = vi.fn(async () => {});
-    const stop = scheduleAutoUpdateChecks(check, 15, target, visibility);
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(1);
-    target.dispatchEvent(new Event('focus'));
-    target.dispatchEvent(new Event('online'));
-    expect(check).toHaveBeenCalledTimes(1);
-
-    vi.setSystemTime(1_000_000 + 16 * 60_000);
-    target.dispatchEvent(new Event('online'));
-    await vi.advanceTimersByTimeAsync(0);
-    expect(check).toHaveBeenCalledTimes(2);
-
-    await vi.advanceTimersByTimeAsync(15 * 60_000);
-    expect(check).toHaveBeenCalledTimes(3);
-    stop();
-    target.dispatchEvent(new Event('focus'));
-    await vi.advanceTimersByTimeAsync(30 * 60_000);
-    expect(check).toHaveBeenCalledTimes(3);
   });
 });
 

@@ -1,10 +1,15 @@
 import { detectPlatform } from '@/utils/paths';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, RefreshCw, Settings, X } from 'lucide-react';
+import { AlertTriangle, Download, RefreshCw, Settings, X } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
-import { applyUpdateAndRestart, checkForUpdateNow, retryUpdateDownload } from '@/services/silentUpdater';
+import {
+  applyUpdateAndRestart,
+  checkForUpdateNow,
+  retryUpdateDownload,
+  startUpdateDownload,
+} from '@/services/silentUpdater';
 import { platformHasInstallableUpdate } from '@/services/updateService';
 import { DownloadProgressBar, InstallErrorAlert, useOpenUpdateSettings } from './UpdateInfoCard';
 import { computeAnchoredPopoverStyle } from './shell/popoverPosition';
@@ -166,6 +171,18 @@ export function UpdatePanel({
               <span>{t('mirrorChyan.newVersion')}</span>
               <span className="font-mono font-semibold text-accent">{updateInfo.versionName}</span>
             </div>
+          )}
+
+          {updateInfo?.hasUpdate && updateInfo.downloadUrl && downloadStatus === 'idle'
+            && installStatus !== 'installing' && (
+            <button
+              type="button"
+              onClick={() => void startUpdateDownload()}
+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-2 text-xs font-medium text-white hover:bg-accent/90"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {t('mirrorChyan.downloadNow')}
+            </button>
           )}
 
           {hasInstallError && (detectPlatform(backendOS || undefined) === 'macos' ?

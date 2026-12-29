@@ -35,25 +35,21 @@ describe('remote start service', () => {
     ];
     const target = { ...instance, selectedTasks };
     const handler = vi.fn().mockResolvedValue({ status: 'started' });
-    const pending = vi.fn();
     taskStartService.setRequestHandler(handler);
     const start = () => taskStartService.startDesktopStartup(
       [{ ...instance, id: 'other' }, target],
       { instanceId: instance.id, selected: [['a', 'claim_mail'], ['c', '__NEKO_SLEEP__']] },
-      pending,
     );
     await expect(start()).resolves.toEqual({ status: 'started' });
     expect(handler).toHaveBeenCalledExactlyOnceWith(
       { ...instance, selectedTasks: [selectedTasks[0], task('c', '__NEKO_SLEEP__')] },
       { desktopStartup: true },
     );
-    expect(pending.mock.calls).toEqual([[true], [false]]);
     expect(selectedTasks.map(t => t.enabled)).toEqual([true, true, false]);
   });
 
   it('never falls back to another tab or substituted task when the startup selection changes', async () => {
     const handler = vi.fn();
-    const pending = vi.fn();
     taskStartService.setRequestHandler(handler);
     const launch = { instanceId: instance.id, selected: [['b', '__NEKO_SLEEP__']] as [string, string][] };
     for (const current of [
@@ -61,22 +57,19 @@ describe('remote start service', () => {
       { ...instance, selectedTasks: [task('b', '__NEKO_KILLPROC__')] },
       { ...instance, selectedTasks: [task('c', '__NEKO_SLEEP__')] },
     ]) {
-      await expect(taskStartService.startDesktopStartup([current], launch, pending)).resolves.toEqual({
+      await expect(taskStartService.startDesktopStartup([current], launch)).resolves.toEqual({
         status: 'failed', reason: 'missing',
       });
     }
     expect(handler).not.toHaveBeenCalled();
-    expect(pending).not.toHaveBeenCalled();
   });
 
-  it('releases the auto-update guard even if a desktop handler throws', async () => {
-    const pending = vi.fn();
+  it('propagates a desktop handler failure to the caller', async () => {
     taskStartService.setRequestHandler(async () => { throw new Error('preflight'); });
     const target = { ...instance, selectedTasks: [task('b', '__NEKO_NOTIFY__')] };
     await expect(taskStartService.startDesktopStartup([target], {
       instanceId: instance.id, selected: [['b', '__NEKO_NOTIFY__']],
-    }, pending)).rejects.toThrow('preflight');
-    expect(pending.mock.calls).toEqual([[true], [false]]);
+    })).rejects.toThrow('preflight');
   });
 
   it('forwards the Bot request id to the Toolbar handler', async () => {

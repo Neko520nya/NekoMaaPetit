@@ -38,7 +38,6 @@ export interface ClientConfigSnapshotInput {
   activeInstance?: { controllerName?: string; resourceName?: string } | null;
   instances?: Array<{ controllerName?: string }>;
   updateChannel?: string;
-  autoUpdate?: boolean;
   proxyUrl?: string;
   tcpCompatMode?: boolean;
   hdrCaptureMode?: string;
@@ -52,8 +51,6 @@ export interface ClientConfigSnapshotInput {
   externalNotification?: ExternalNotificationSettings | null;
   logFileStatus?: FileLoggerStatus | null;
   currentLogFile?: string | null;
-  integrityStatus?: string;
-  integritySummary?: string;
 }
 
 export interface ClientConfigSnapshotEntry {
@@ -204,7 +201,6 @@ export function buildClientConfigSnapshot(
   }
 
   push('updateChannel', input.updateChannel);
-  push('autoUpdate', input.autoUpdate);
   push('proxyScheme', input.proxyUrl === undefined ? undefined : proxyScheme(input.proxyUrl));
   push('tcpCompatMode', input.tcpCompatMode);
   push('hdrCaptureMode', input.hdrCaptureMode);
@@ -221,8 +217,6 @@ export function buildClientConfigSnapshot(
 
   push('currentLogFile', input.currentLogFile ?? input.logFileStatus?.logFileName);
   push('fileLoggerStatus', fileLoggerSummary(input.logFileStatus));
-  push('integrityStatus', input.integrityStatus);
-  push('integritySummary', input.integritySummary);
 
   return { entries };
 }
@@ -256,8 +250,6 @@ const EXPORT_TOP_LEVEL_KEYS = new Set([
   'currentLogFile',
   'fileLoggerStatus',
   'maafwVersion',
-  'integrityStatus',
-  'integritySummary',
 ]);
 
 export function toExportClientContext(
@@ -371,20 +363,6 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
   // 尚未运行任务时 store 里的版本为空，回退查询已加载的框架版本。
   const maafwVersion = state?.maaVersion || (await safeInvoke<string>('maa_get_version'));
 
-  let integrityStatus: string | undefined;
-  let integritySummary: string | undefined;
-  try {
-    const { formatIntegritySummary, useIntegrityStore } = await import('@/stores/integrityStore');
-    const store = useIntegrityStore.getState();
-    const report = store.report ?? (await store.refresh());
-    if (report) {
-      integrityStatus = report.status;
-      integritySummary = formatIntegritySummary(report);
-    }
-  } catch {
-    /* ignore */
-  }
-
   return buildClientConfigSnapshot({
     projectInterface,
     projectName: projectInterface?.name,
@@ -410,7 +388,6 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
     activeInstance: { controllerName, resourceName: selectedResource },
     instances: instances.map((instance) => ({ controllerName: instance.controllerName })),
     updateChannel: state?.mirrorChyanSettings?.channel,
-    autoUpdate: state?.mirrorChyanSettings?.autoUpdate,
     proxyUrl: state?.proxySettings?.url,
     tcpCompatMode: state?.tcpCompatMode,
     hdrCaptureMode: state?.hdrCaptureMode,
@@ -424,8 +401,6 @@ export async function collectRuntimeDiagnosticContext(): Promise<ClientConfigDia
     externalNotification: state?.externalNotification,
     logFileStatus,
     currentLogFile: logFileStatus?.logFileName,
-    integrityStatus,
-    integritySummary,
   });
 }
 

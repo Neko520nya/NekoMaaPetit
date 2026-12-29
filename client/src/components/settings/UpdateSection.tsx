@@ -17,6 +17,7 @@ import {
   Info,
   BookOpen,
   ScrollText,
+  Download,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Segmented } from '../ui/Segmented';
@@ -39,6 +40,7 @@ import {
   retryUpdateDownload,
   applyUpdateAndRestart,
   checkForUpdateNow,
+  startUpdateDownload,
   updateStatusTranslationKey,
 } from '@/services/silentUpdater';
 import { SwitchButton } from '@/components/FormControls';
@@ -456,14 +458,14 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
         </div>
       )}
 
-      {/* #166 强制频道自动更新状态卡 */}
-      <div hidden={!show('silentUpdate.autoUpdate', 'mirrorChyan.checkUpdate', 'mirrorChyan.channel')} className="mp-card">
+      {/* 手动更新状态卡 */}
+      <div hidden={!show('mirrorChyan.title', 'mirrorChyan.checkUpdate', 'silentUpdate.manualUpdateHint', 'mirrorChyan.channel')} className="mp-card">
         {!isDesktop ? <HostUpdate version={projectInterface?.version ?? ''} channel={mirrorChyanSettings.channel} /> : <div className="mp-set-row">
           <div className="mp-set-row-left">
             <div className="flex flex-wrap items-center gap-2">
               <div className="mp-set-row-label">
-                <span>{t('silentUpdate.autoUpdate')}</span>
-                <HelpTip alwaysVisible content={t('silentUpdate.autoUpdateHint')} />
+                <span>{t('mirrorChyan.title')}</span>
+                <HelpTip alwaysVisible content={t('silentUpdate.manualUpdateHint')} />
               </div>
               {readyToInstall && updateInfo?.versionName && (
                 <span className="mp-pill mp-pill-accent font-mono">
@@ -674,10 +676,15 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
                 )}
 
                 {platformCanInstall && updateInfo.downloadUrl && downloadStatus === 'idle' && (
-                  <div className="flex items-center gap-2 text-xs text-text-muted">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>{t('mirrorChyan.preparingDownload')}</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void startUpdateDownload()}
+                    disabled={installStatus === 'installing'}
+                    className="mp-btn mp-btn-sm mp-btn-primary disabled:opacity-50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{t('mirrorChyan.downloadNow')}</span>
+                  </button>
                 )}
               </div>
             )}

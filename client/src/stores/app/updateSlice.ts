@@ -69,14 +69,11 @@ export function createUpdateSlice(set: AppStore['setState']) {
     setInstallError: (error) => set({ installError: error }),
     setInstallFallbackDir: (dir) => set({ installFallbackDir: dir }),
     setJustUpdatedInfo: (info) => set({ justUpdatedInfo: info }),
-    autoInstallPending: false,
-    setAutoInstallPending: (pending) => set({ autoInstallPending: pending }),
     resetInstallState: () =>
       set({
         installStatus: 'idle',
         installError: null,
         installFallbackDir: null,
-        autoInstallPending: false,
       }),
   } satisfies Partial<AppState>;
 }

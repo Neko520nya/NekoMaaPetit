@@ -3067,334 +3067,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "neko520nya-account"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "chrono",
- "log",
- "neko520nya-storage",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "neko520nya-aggregator"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "axum",
- "chrono",
- "flate2",
- "futures-util",
- "log",
- "neko520nya-game-time",
- "regex",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "neko520nya-app"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "axum",
- "chrono",
- "futures-util",
- "log",
- "neko520nya-account",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-maa",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-storage",
- "serde",
- "serde_json",
- "sys-locale",
- "tempfile",
- "tokio",
- "tokio-tungstenite",
- "uuid",
-]
-
-[[package]]
-name = "neko520nya-assets"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "image",
- "sha2",
-]
-
-[[package]]
-name = "neko520nya-config"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "iana-time-zone",
- "indexmap 2.13.0",
- "log",
- "neko520nya-credentials",
- "neko520nya-storage",
- "serde",
- "serde_json",
- "sha2",
- "sys-locale",
- "tempfile",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "neko520nya-core"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "clap",
- "flate2",
- "image",
- "libc",
- "log",
- "neko520nya-config",
- "neko520nya-maa",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "os_info",
- "regex",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tokio",
- "windows 0.61.3",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "neko520nya-credentials"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "security-framework 3.5.1",
- "windows 0.61.3",
- "zbus",
-]
-
-[[package]]
-name = "neko520nya-daemon"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "chrono",
- "clap",
- "log",
- "neko520nya-aggregator",
- "neko520nya-app",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-maa",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "neko520nya-web",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "neko520nya-game-time"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "chrono",
-]
-
-[[package]]
-name = "neko520nya-hdr"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "neko520nya-island"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "chrono",
- "neko520nya-game-time",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "neko520nya-maa"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "libc",
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "neko520nya-config",
- "neko520nya-hdr",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "notify-rust",
- "regex",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tempfile",
- "tokio",
- "tokio-util",
- "uuid",
- "windows 0.61.3",
- "winsafe",
-]
-
-[[package]]
-name = "neko520nya-notification"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "log",
- "neko520nya-config",
- "neko520nya-credentials",
- "neko520nya-storage",
- "qrcode",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "urlencoding",
-]
-
-[[package]]
-name = "neko520nya-platform"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "log",
- "winsafe",
-]
-
-[[package]]
-name = "neko520nya-routes"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "neko520nya-storage",
- "serde_json",
-]
-
-[[package]]
-name = "neko520nya-storage"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "neko520nya-telemetry"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "image",
- "log",
- "neko520nya-config",
- "neko520nya-storage",
- "machine-uid",
- "reqwest 0.12.28",
- "reqwest 0.13.4",
- "semver",
- "sentry",
- "serde",
- "serde_json",
- "sha2",
- "sysinfo",
- "tempfile",
- "tokio",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "neko520nya-update"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "bytes",
- "flate2",
- "futures-util",
- "log",
- "neko520nya-config",
- "neko520nya-platform",
- "neko520nya-storage",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "tokio",
- "urlencoding",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "neko520nya-web"
-version = "2.7.1-neko520nya.36"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "log",
- "neko520nya-account",
- "neko520nya-aggregator",
- "neko520nya-app",
- "neko520nya-assets",
- "neko520nya-config",
- "neko520nya-core",
- "neko520nya-maa",
- "neko520nya-notification",
- "neko520nya-platform",
- "neko520nya-storage",
- "neko520nya-telemetry",
- "neko520nya-update",
- "rand 0.8.5",
- "reqwest 0.12.28",
- "rust-embed",
- "serde",
- "serde_json",
- "sha2",
- "subtle",
- "sysinfo",
- "tempfile",
- "tokio",
- "tower",
- "tower-http 0.5.2",
- "windows 0.61.3",
-]
-
-[[package]]
 name = "mac"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3556,8 +3228,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "native-tls"
+version = "0.2.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "87de3442987e9dbec73158d5c715e7ad9072fda936bb03d19d7fa10e00520f0e"
+dependencies = [
+ "libc",
+ "log",
+ "openssl",
+ "openssl-probe 0.1.6",
+ "openssl-sys",
+ "schannel",
+ "security-framework 2.11.1",
+ "security-framework-sys",
+ "tempfile",
+]
+
+[[package]]
+name = "ndk"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
+dependencies = [
+ "bitflags 2.10.0",
+ "jni-sys 0.3.0",
+ "log",
+ "ndk-sys",
+ "num_enum",
+ "raw-window-handle",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "ndk-sys"
+version = "0.6.0+11769913"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
+dependencies = [
+ "jni-sys 0.3.0",
+]
+
+[[package]]
 name = "neko"
-version = "2.7.1-neko520nya.36"
+version = "2.7.1-neko520nya.39"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3610,44 +3323,331 @@ dependencies = [
 ]
 
 [[package]]
-name = "native-tls"
-version = "0.2.14"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87de3442987e9dbec73158d5c715e7ad9072fda936bb03d19d7fa10e00520f0e"
+name = "neko520nya-account"
+version = "2.7.1-neko520nya.39"
 dependencies = [
+ "chrono",
+ "log",
+ "neko520nya-storage",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "neko520nya-aggregator"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "axum",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "log",
+ "neko520nya-game-time",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "neko520nya-app"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "axum",
+ "chrono",
+ "futures-util",
+ "log",
+ "neko520nya-account",
+ "neko520nya-config",
+ "neko520nya-core",
+ "neko520nya-maa",
+ "neko520nya-notification",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite",
+ "uuid",
+]
+
+[[package]]
+name = "neko520nya-assets"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "image",
+ "sha2",
+]
+
+[[package]]
+name = "neko520nya-config"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "getrandom 0.2.17",
+ "iana-time-zone",
+ "indexmap 2.13.0",
+ "log",
+ "neko520nya-credentials",
+ "neko520nya-storage",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sys-locale",
+ "tempfile",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "neko520nya-core"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "flate2",
+ "image",
  "libc",
  "log",
- "openssl",
- "openssl-probe 0.1.6",
- "openssl-sys",
- "schannel",
- "security-framework 2.11.1",
- "security-framework-sys",
- "tempfile",
+ "neko520nya-config",
+ "neko520nya-maa",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "neko520nya-telemetry",
+ "os_info",
+ "regex",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tokio",
+ "windows 0.61.3",
+ "winsafe",
+ "zip",
 ]
 
 [[package]]
-name = "ndk"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
+name = "neko520nya-credentials"
+version = "2.7.1-neko520nya.39"
 dependencies = [
- "bitflags 2.10.0",
- "jni-sys 0.3.0",
+ "security-framework 3.5.1",
+ "windows 0.61.3",
+ "zbus",
+]
+
+[[package]]
+name = "neko520nya-daemon"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "chrono",
+ "clap",
  "log",
- "ndk-sys",
- "num_enum",
- "raw-window-handle",
- "thiserror 1.0.69",
+ "neko520nya-aggregator",
+ "neko520nya-app",
+ "neko520nya-config",
+ "neko520nya-core",
+ "neko520nya-maa",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "neko520nya-telemetry",
+ "neko520nya-web",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
-name = "ndk-sys"
-version = "0.6.0+11769913"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
+name = "neko520nya-game-time"
+version = "2.7.1-neko520nya.39"
 dependencies = [
- "jni-sys 0.3.0",
+ "chrono",
+]
+
+[[package]]
+name = "neko520nya-hdr"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "neko520nya-island"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "chrono",
+ "neko520nya-game-time",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "neko520nya-maa"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "libc",
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "neko520nya-config",
+ "neko520nya-hdr",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "neko520nya-telemetry",
+ "notify-rust",
+ "regex",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "windows 0.61.3",
+ "winsafe",
+]
+
+[[package]]
+name = "neko520nya-notification"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "getrandom 0.2.17",
+ "log",
+ "neko520nya-config",
+ "neko520nya-credentials",
+ "neko520nya-storage",
+ "qrcode",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "neko520nya-platform"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "log",
+ "winsafe",
+]
+
+[[package]]
+name = "neko520nya-routes"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "neko520nya-storage",
+ "serde_json",
+]
+
+[[package]]
+name = "neko520nya-storage"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "neko520nya-telemetry"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "image",
+ "log",
+ "machine-uid",
+ "neko520nya-config",
+ "neko520nya-storage",
+ "reqwest 0.12.28",
+ "reqwest 0.13.4",
+ "semver",
+ "sentry",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "neko520nya-update"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "bytes",
+ "flate2",
+ "futures-util",
+ "log",
+ "neko520nya-config",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "tokio",
+ "urlencoding",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "neko520nya-web"
+version = "2.7.1-neko520nya.39"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "log",
+ "neko520nya-account",
+ "neko520nya-aggregator",
+ "neko520nya-app",
+ "neko520nya-assets",
+ "neko520nya-config",
+ "neko520nya-core",
+ "neko520nya-maa",
+ "neko520nya-notification",
+ "neko520nya-platform",
+ "neko520nya-storage",
+ "neko520nya-telemetry",
+ "neko520nya-update",
+ "rand 0.8.5",
+ "reqwest 0.12.28",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tower-http 0.5.2",
+ "windows 0.61.3",
 ]
 
 [[package]]

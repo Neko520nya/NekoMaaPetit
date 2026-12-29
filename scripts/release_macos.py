@@ -151,17 +151,9 @@ def prepare(output):
     update_records(site)
     manifest = dict(lock, patches=[patch])
     (output/"runtime-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
-    integrity(output)
     verify_runtime(output)
     print(f"macOS runtime prepared: {output}", flush=True)
     return output
-
-
-def integrity(runtime):
-    files = {p.name: {"size": p.stat().st_size, "sha256": release.sha256(p)}
-             for p in sorted((runtime/"maafw").glob("*.dylib"))}
-    (runtime/"maafw/integrity.json").write_text(json.dumps({
-        "schema_version": 1, "maafw_version": read_lock()["maafw_version"], "files": files}, indent=2)+"\n")
 
 
 def verify_runtime(runtime):
@@ -227,8 +219,7 @@ def notarize(path, profile):
         raise RuntimeError(f"Apple notarization failed: {status}")
 
 
-def package(runtime, executable, output, *, identity="-", notary_profile=None, self_signed=False, signing_key_pem=None):
-    signing_key = signing_key_pem if signing_key_pem is not None else os.environ.get("INTEGRITY_SIGNING_KEY", "")
+def package(runtime, executable, output, *, identity="-", notary_profile=None, self_signed=False):
     native_host()
     if notary_profile and (identity == "-" or self_signed):
         raise ValueError("Notarization requires a Developer ID signing identity")
@@ -274,20 +265,8 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
     for patch in manifest.get("patches", []):
         patch["sha256"] = release.sha256(installed/patch["file"])
     manifest_path.write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
-    integrity(resources/"runtime")
     # Contents/MacOS/Neko520nya sits outside Contents/Resources/runtime and is sealed
-    # by Apple bundle codesign + notarization right after manifest signing.
-    _build_dir = str(ROOT / "build")
-    if _build_dir not in sys.path:
-        sys.path.insert(0, _build_dir)
-    import integrity_manifest as gim
-    gim.generate_and_sign(
-        resources/"runtime",
-        platform="macos-aarch64",
-        version=release.read_json(ROOT/"interface.json")["version"],
-        client_version=release.expected_client_version(ROOT),
-        signing_key_pem=signing_key,
-    )
+    # by Apple bundle codesign + notarization right after packaging.
     sign(app, identity, executable=True, self_signed=self_signed)
     verify_runtime(resources/"runtime")
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
@@ -350,7 +329,6 @@ def main():
     elif args.action == "verify":
         verify_runtime(args.runtime)
     else:
-        signing_key = os.environ.pop("INTEGRITY_SIGNING_KEY", "")
         package(
             args.runtime,
             args.executable,
@@ -358,7 +336,6 @@ def main():
             identity=args.identity,
             notary_profile=args.notary_profile,
             self_signed=args.self_signed,
-            signing_key_pem=signing_key,
         )
 
 

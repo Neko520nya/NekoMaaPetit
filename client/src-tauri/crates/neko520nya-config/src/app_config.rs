@@ -503,6 +503,24 @@ impl AppConfigState {
         let config_filename = make_config_filename(project_name.as_deref());
         let config_path = data_dir.join("config").join(&config_filename);
 
+        // 旧版（mxu 时期）配置文件名是 `mxu-<项目名>.json`，与当前 `neko-<项目名>.json`
+        // 不同。新配置还不存在时先把同目录下的旧配置复制过来，升级后不必重新配置。
+        if !config_path.exists() {
+            if let Some(legacy) = legacy_config_path(data_dir) {
+                match copy_legacy_config(&legacy, &config_path) {
+                    Ok(()) => log::info!(
+                        "AppConfigState: migrated legacy config {:?} -> {:?}",
+                        legacy,
+                        config_path
+                    ),
+                    Err(error) => log::warn!(
+                        "AppConfigState: failed to migrate legacy config {:?}: {error}",
+                        legacy
+                    ),
+                }
+            }
+        }
+
         if config_path.exists() {
             match read_to_string(&config_path) {
                 Ok(content) => {
@@ -1078,6 +1096,37 @@ fn make_config_filename(project_name: Option<&str>) -> String {
         }
         None => "neko.json".to_string(),
     }
+}
+
+/// 旧版配置文件名前缀，形如 `mxu-<项目名>.json`。
+const LEGACY_CONFIG_PREFIX: &str = "mxu-";
+
+/// 同目录下存在的旧版配置；不存在时返回 `None`。
+///
+/// 按文件名排序取第一个 `mxu-*.json`，避免把旧版项目名写死在可执行文件里。
+fn legacy_config_path(data_dir: &Path) -> Option<PathBuf> {
+    let dir = data_dir.join("config");
+    let mut candidates: Vec<PathBuf> = read_dir(&dir)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.is_file()
+                && path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .map(|name| name.starts_with(LEGACY_CONFIG_PREFIX) && name.ends_with(".json"))
+                    .unwrap_or(false)
+        })
+        .collect();
+    candidates.sort();
+    candidates.into_iter().next()
+}
+
+fn copy_legacy_config(legacy: &Path, target: &Path) -> std::io::Result<()> {
+    if let Some(parent) = target.parent() {
+        create_dir_all(parent)?;
+    }
+    std::fs::copy(legacy, target).map(|_| ())
 }
 
 /// 加载 interface.json 中声明的翻译文件
@@ -1678,5 +1727,43 @@ pub fn read_interface_project_name(dir: &Path) -> Option<String> {
 impl AppConfigState {
     pub fn loaded_project_name(&self) -> Option<&str> {
         self.project_name.as_deref()
+    }
+}
+
+#[cfg(test)]
+mod legacy_config_tests {
+    use super::*;
+
+    #[test]
+    fn legacy_mxu_config_is_migrated_to_neko_filename() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let config_dir = root.join("config");
+        create_dir_all(&config_dir).unwrap();
+        let mut legacy = default_config();
+        legacy["settings"]["language"] = serde_json::json!("en-US");
+        write(&config_dir.join("mxu-Legacy.json"), legacy.to_string().as_bytes()).unwrap();
+
+        let state = AppConfigState::acquire(root, root).unwrap();
+        assert_eq!(state.snapshot().value["settings"]["language"], "en-US");
+        assert!(config_dir.join("neko.json").is_file());
+        assert!(config_dir.join("mxu-Legacy.json").is_file());
+    }
+
+    #[test]
+    fn existing_neko_config_wins_over_legacy_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let config_dir = root.join("config");
+        create_dir_all(&config_dir).unwrap();
+        let mut legacy = default_config();
+        legacy["settings"]["language"] = serde_json::json!("en-US");
+        write(&config_dir.join("mxu-Legacy.json"), legacy.to_string().as_bytes()).unwrap();
+        let mut current = default_config();
+        current["settings"]["language"] = serde_json::json!("zh-CN");
+        write(&config_dir.join("neko.json"), current.to_string().as_bytes()).unwrap();
+
+        let state = AppConfigState::acquire(root, root).unwrap();
+        assert_eq!(state.snapshot().value["settings"]["language"], "zh-CN");
     }
 }

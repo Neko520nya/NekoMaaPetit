@@ -2,12 +2,12 @@
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::path::Path;
 #[cfg(windows)]
 use std::path::PathBuf;
 
+#[cfg(test)]
 use super::library_path::maa_library_filename;
 
 #[derive(Clone, Serialize)]
@@ -55,6 +55,7 @@ fn is_msvc_v14_outdated(installed: (u16, u16, u16, u16), required: (u16, u16)) -
 }
 
 /// 只有当前平台的框架动态库文件名（含版本化 `libX.so.N`）才算合法清单条目。
+#[cfg(test)]
 fn is_framework_library_name(name: &str) -> bool {
     if name.contains(['/', '\\', ':']) {
         return false;
@@ -74,72 +75,6 @@ fn is_framework_library_name(name: &str) -> bool {
                     .split('.')
                     .all(|part| !part.is_empty() && part.chars().all(|ch| ch.is_ascii_digit()))
         });
-}
-
-fn integrity(directory: &Path) -> Value {
-    let path = directory.join("integrity.json");
-    let manifest = match std::fs::read(&path) {
-        Ok(data) => match serde_json::from_slice::<Value>(&data) {
-            Ok(value) => value,
-            Err(error) => return json!({"status": "invalid", "error": error.to_string()}),
-        },
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            // Older full packages and third-party SDK directories have no inventory.
-            return json!({"status": "unavailable"});
-        }
-        Err(error) => return json!({"status": "unreadable", "error": error.to_string()}),
-    };
-    let Some(files) = manifest.get("files").and_then(Value::as_object) else {
-        return json!({"status": "invalid"});
-    };
-    if manifest["schema_version"] != 1 || !files.contains_key(maa_library_filename()) {
-        return json!({"status": "invalid"});
-    }
-    // Accept only sibling library names, never paths supplied by the inventory.
-    if files.iter().any(|(name, entry)| {
-        !is_framework_library_name(name)
-            || entry["size"].as_u64().is_none()
-            || !entry["sha256"].as_str().is_some_and(|hash| {
-                hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit())
-            })
-    }) {
-        return json!({"status": "invalid"});
-    }
-    let mut missing = Vec::new();
-    let mut mismatched = Vec::new();
-    let mut unreadable = Vec::new();
-    for (name, expected) in files {
-        let result = (|| -> std::io::Result<bool> {
-            let mut file = std::fs::File::open(directory.join(name))?;
-            if file.metadata()?.len() != expected["size"].as_u64().unwrap() {
-                return Ok(false);
-            }
-            let mut hash = Sha256::new();
-            let mut buffer = [0u8; 64 * 1024];
-            loop {
-                let read = file.read(&mut buffer)?;
-                if read == 0 {
-                    break;
-                }
-                hash.update(&buffer[..read]);
-            }
-            Ok(format!("{:x}", hash.finalize())
-                .eq_ignore_ascii_case(expected["sha256"].as_str().unwrap()))
-        })();
-        match result {
-            Ok(true) => {}
-            Ok(false) => mismatched.push(name),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => missing.push(name),
-            Err(error) => unreadable.push(json!({"file": name, "error": error.to_string()})),
-        }
-    }
-    json!({
-        "status": if missing.is_empty() && mismatched.is_empty() && unreadable.is_empty() {
-            "verified"
-        } else { "failed" },
-        "maafw_version": manifest["maafw_version"], "checked_files": files.len(),
-        "missing": missing, "mismatched": mismatched, "unreadable": unreadable,
-    })
 }
 
 #[cfg(windows)]
@@ -327,47 +262,29 @@ pub fn diagnose(path: Option<&Path>, error: &str) -> LoadFailure {
     details["process_arch"] = json!(std::env::consts::ARCH);
     if let Some(path) = path {
         let directory = path.parent().unwrap_or_else(|| Path::new("."));
-        let manifest = integrity(directory);
         let metadata = std::fs::metadata(path);
         details["file_exists"] = json!(metadata.as_ref().is_ok_and(|meta| meta.is_file()));
         if let Err(error) = &metadata {
             details["file_error"] = json!(error.to_string());
             details["file_error_code"] = json!(error.raw_os_error());
         }
-        let missing = manifest["missing"]
-            .as_array()
-            .is_some_and(|items| !items.is_empty());
-        let mismatched = manifest["mismatched"]
-            .as_array()
-            .is_some_and(|items| !items.is_empty());
-        let unreadable = manifest["unreadable"]
-            .as_array()
-            .is_some_and(|items| !items.is_empty());
         let main_missing = metadata
             .as_ref()
             .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound);
         let app_dir = directory.parent().unwrap_or(directory);
         let has_patch_manifest =
             app_dir.join("changes.json").is_file() || directory.join("changes.json").is_file();
-        details["integrity"] = manifest;
         if has_patch_manifest {
             details["changes_json_detected"] = json!(true);
         }
-        if has_patch_manifest && (missing || main_missing) {
+        if has_patch_manifest && main_missing {
             category = "incremental_patch_extracted";
             message = "检测到增量更新包文件（changes.json），增量包无法直接解压运行，请改下载完整包。";
             recovery = "download_full_package";
-        } else if missing || main_missing {
+        } else if main_missing {
             category = "files_missing";
             message = "框架文件不完整，请下载完整包并解压到同一目录后重试。";
             recovery = "download_full_package";
-        } else if mismatched {
-            category = "files_mismatched";
-            message = "框架文件与发行版本不一致，请用完整包修复安装后重试。";
-            recovery = "download_full_package";
-        } else if unreadable {
-            category = "files_unreadable";
-            message = "框架文件读取失败，请检查目录权限和安全软件隔离记录后重试。";
         } else {
             #[cfg(windows)]
             {

@@ -46,12 +46,12 @@ class TestPackageLinuxHelpers(unittest.TestCase):
                 patch.object(release, "collect_dependency_licenses"),
                 patch.object(package_linux, "verify_tarball_relocatable"),
             ):
-                archive, _ = package_linux.package_linux(executable, output_dir=root, signing_key_pem="")
+                archive, _ = package_linux.package_linux(executable, output_dir=root)
 
             unpacked = root / "unpacked"
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
-            manifest = json.loads((unpacked / "integrity-manifest.json").read_bytes())
+            self.assertFalse((unpacked / "integrity-manifest.json").exists())
             for source, name in ((executable, "Neko520nya"), (root / "neko520nyad", "neko520nyad")):
                 with self.subTest(name=name):
                     self.assertEqual(source.read_bytes(), original)
@@ -60,7 +60,6 @@ class TestPackageLinuxHelpers(unittest.TestCase):
                     self.assertNotIn(b".debug_info\0", data)
                     self.assertIn(b".symtab\0", data)
                     self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
-                    self.assertEqual(manifest["tier2"][name]["sha256"], release.sha256(binary))
 
     def test_stage_maafw_from_wheels_moves_libs_agent_binary_and_license(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -85,9 +84,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             self.assertEqual((out / "maafw/libonnxruntime.so.1").read_bytes(), b"fake-ort")
             self.assertEqual((out / "maafw/MaaAgentBinary/agent_bin").read_bytes(), b"bin-data")
             self.assertEqual((out / "licenses/MaaFramework-LGPL-3.0.md").read_bytes(), b"LGPL-3.0")
-            integrity = json.loads((out / "maafw/integrity.json").read_text(encoding="utf-8"))
-            self.assertEqual(integrity["maafw_version"], "5.14.2")
-            self.assertEqual(sorted(integrity["files"]), ["libMaaFramework.so", "libonnxruntime.so.1"])
+            self.assertFalse((out / "maafw/integrity.json").exists())
 
     def test_stage_maafw_from_wheels_requires_license_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

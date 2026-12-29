@@ -217,10 +217,6 @@ impl Runner {
         if maa::is_running(&self.maa, id)? {
             return Err("实例正在运行".into());
         }
-        neko520nya_core::integrity::trigger_fast_recheck_async(
-            self.events.clone(),
-            maa::is_update_installing(&self.maa),
-        );
         let group = maa::TaskGroup::submit(permit, self.events.clone(), plan.first).await?;
         Ok((group, plan.continuation))
     }
@@ -779,10 +775,6 @@ async fn begin_preparation<F: std::future::Future<Output = ()> + Send + 'static>
                     .extra
                     .and_then(|extra| extra.downcast::<ContinuationPlan>().ok())
                     .map(|boxed| *boxed);
-                neko520nya_core::integrity::trigger_fast_recheck_async(
-                    runner.events.clone(),
-                    maa::is_update_installing(&runner.maa),
-                );
                 let result =
                     maa::TaskGroup::submit(permit, runner.events.clone(), prepared.request).await;
                 let _ = prepared.reply.send(

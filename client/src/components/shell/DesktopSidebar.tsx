@@ -20,7 +20,6 @@ import { Tooltip } from '@/components/ui/Tooltip';
 import { MinimapToolbarButtons } from '../MinimapToolbarButtons';
 import { IslandToolbarButton } from '../IslandToolbarButton';
 import { TopBarUpdateIndicator } from '../TopBarUpdateIndicator';
-import { IntegrityBadge } from './IntegrityNotice';
 import { WindowPinControl } from './WindowPinControl';
 import { useShell } from './ShellContext';
 
@@ -326,7 +325,6 @@ export function DesktopSidebar({ dialogueHotkey }: { dialogueHotkey: string }) {
       <div className="shrink-0 px-3 pt-1 pb-3 flex flex-col gap-1">
         <div className="relative z-[1] flex flex-wrap items-center gap-1 empty:hidden">
           {tauriRuntime && <TopBarUpdateIndicator placement="sidebar" />}
-          <IntegrityBadge />
         </div>
         <div className={clsx(
           'relative z-[1] grid justify-items-center',

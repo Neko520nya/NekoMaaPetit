@@ -1,5 +1,4 @@
 import { useAccountStateStore } from '@/stores/accountStateStore';
-import { useIntegrityStore } from '@/stores/integrityStore';
 import { useWindowPinSync } from '@/hooks/useWindowPinSync';
 import { monitorExploration, useExplorationStore } from '@/services/explorationService';
 import { bindRuntimeStateResync } from '@/services/taskRuntimeSync';
@@ -39,12 +38,6 @@ export function useRuntimeMonitors(bindings: AppBindings) {
       ensureWsConnected: wsService.ensureConnected,
       subscribeWsStatus: wsService.onConnectionStatus,
     });
-  }, [loadingState]);
-  useEffect(() => {
-    if (loadingState !== 'success') return;
-    const stop = useIntegrityStore.getState().initListener();
-    void useIntegrityStore.getState().refresh();
-    return stop;
   }, [loadingState]);
   useWindowPinSync(loadingState === 'success');
   useEffect(() => {

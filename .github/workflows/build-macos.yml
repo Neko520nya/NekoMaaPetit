@@ -23,9 +23,6 @@ on:
         required: false
         type: string
         default: '1'
-    secrets:
-      INTEGRITY_SIGNING_KEY:
-        required: false
     outputs:
       primary_acquired:
         description: 'Whether the primary macOS runner (macos-15) was acquired.'
@@ -88,8 +85,6 @@ jobs:
       - uses: ./.github/actions/build-macos-arm64
         with:
           cache-prefix: macos-15-arm64-v1
-          integrity-signing-key: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          require-integrity-signature: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
       - name: Mark artifact ready
         id: done
         run: echo "built=true" >> "$GITHUB_OUTPUT"
@@ -117,8 +112,6 @@ jobs:
       - uses: ./.github/actions/build-macos-arm64
         with:
           cache-prefix: macos-26-arm64-v1
-          integrity-signing-key: ${{ secrets.INTEGRITY_SIGNING_KEY }}
-          require-integrity-signature: ${{ (inputs.release_tag != '' && !github.event.repository.fork) && '1' || '0' }}
       - name: Mark artifact ready
         id: done
         run: echo "built=true" >> "$GITHUB_OUTPUT"

@@ -164,12 +164,12 @@ class TestMacPackaging(unittest.TestCase):
         self.assertIn("needs.macos.outputs.primary_built != 'true'", retry_step_if.group(1))
         self.assertIn("needs.macos.outputs.fallback_built != 'true'", retry_step_if.group(1))
 
-        # Integrity signing wiring stays intact across composite action, primary/fallback pools, and caller
-        self.assertIn("INTEGRITY_SIGNING_KEY", build_action)
-        self.assertIn("NEKO520NYA_REQUIRE_INTEGRITY_SIGNATURE", build_action)
-        self.assertEqual(macos_wf.count("integrity-signing-key:"), 2)
-        self.assertEqual(macos_wf.count("require-integrity-signature:"), 2)
-        self.assertIn("INTEGRITY_SIGNING_KEY", macos_job.group(1))
+        # Integrity signing is gone: no manifest key wiring anywhere in the action or caller
+        self.assertNotIn("INTEGRITY_SIGNING_KEY", build_action)
+        self.assertNotIn("NEKO520NYA_REQUIRE_INTEGRITY_SIGNATURE", build_action)
+        self.assertNotIn("integrity-signing-key:", macos_wf)
+        self.assertNotIn("require-integrity-signature:", macos_wf)
+        self.assertNotIn("INTEGRITY_SIGNING_KEY", macos_job.group(1))
 
 
 if __name__ == "__main__":

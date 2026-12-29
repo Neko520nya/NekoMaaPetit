@@ -153,10 +153,6 @@ impl neko520nya_maa::EventSink for TauriEventSink {
                 "wishlist-changed",
                 self.0.emit("wishlist-changed", ()),
             ),
-            neko520nya_maa::CoreEvent::IntegrityChanged => (
-                "integrity-changed",
-                self.0.emit("integrity-changed", ()),
-            ),
             neko520nya_maa::CoreEvent::MouseHotkey { action } => (
                 "neko-mouse-hotkey",
                 self.0.emit("neko-mouse-hotkey", action.clone()),
@@ -507,13 +503,6 @@ pub fn run() {
             {
                 log::warn!("Could not open the task preview: {err}");
             }
-
-            // 启动时异步执行两段式完整性校验（先 Fast 秒出结果，再后台 Full 全量校验），不阻塞窗口创建
-            let integrity_events = events.clone();
-            tauri::async_runtime::spawn_blocking(move || {
-                let report = runtime::integrity::run_startup_check(&integrity_events);
-                log::info!("Startup integrity check: {}", report.summary());
-            });
 
             // 创建主窗口前清理可重建的 WebView2 磁盘缓存（此时 WebView2 尚未锁定文件）
             if let Ok(data_dir) = neko520nya_storage::get_app_data_dir() {

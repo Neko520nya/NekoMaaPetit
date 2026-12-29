@@ -7,7 +7,6 @@ import {
   toWebLogExport,
 } from '@/utils/diagnosticContext';
 import { useAppStore } from '@/stores/appStore';
-import { useIntegrityStore } from '@/stores/integrityStore';
 
 export type ExportStatus = 'idle' | 'exporting' | 'success' | 'error';
 
@@ -30,7 +29,6 @@ export async function exportDiagnosticLogs() {
     projectVersion: projectInterface?.version,
     clientContext,
   });
-  void useIntegrityStore.getState().refresh();
   return zipPath;
 }
 

@@ -14,7 +14,7 @@ import {
 } from '@/services/credentialService';
 import { applyTheme, resolveThemeMode } from '@/themes';
 import type { ExternalNotificationConfig, MirrorChyanSettings, NekoConfig, SavedTask } from '@/types/config';
-import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
+import { defaultMirrorChyanSettings } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { preparePasswordOptionValues } from '@/utils/passwordOptionValues';
@@ -81,13 +81,12 @@ export function createConfigPersistence(getState: AppStore['getState']) {
       }
       delete safe[key];
     }
+    // 强制自动更新已移除：旧配置里的这两个字段不再读取，也不再写回。
+    delete safe.autoUpdate;
+    delete safe.autoCheckIntervalMinutes;
     return {
       ...defaultMirrorChyanSettings,
       ...safe,
-      autoUpdate: safe.autoUpdate !== false,
-      autoCheckIntervalMinutes: normalizeAutoUpdateInterval(
-        safe.autoCheckIntervalMinutes as number | undefined,
-      ),
     } as typeof defaultMirrorChyanSettings;
   }
 
@@ -95,8 +94,6 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   function persistableMirrorChyanSettings(settings: MirrorChyanSettings): MirrorChyanSettings {
     const persisted: Record<string, unknown> = {
       channel: settings.channel,
-      autoUpdate: settings.autoUpdate !== false,
-      autoCheckIntervalMinutes: normalizeAutoUpdateInterval(settings.autoCheckIntervalMinutes),
       cdkConfigured: settings.cdkConfigured,
       cdkLast4: settings.cdkLast4,
       githubPatConfigured: settings.githubPatConfigured,
@@ -313,8 +310,6 @@ export function createConfigPersistence(getState: AppStore['getState']) {
           mirrorChyanSettings: { ...state.mirrorChyanSettings, ...mirrorChyanMetadata(status) },
         }));
       },
-      setMirrorChyanAutoUpdate: (autoUpdate) => set((state) => ({ mirrorChyanSettings: { ...state.mirrorChyanSettings, autoUpdate } })),
-      setMirrorChyanAutoCheckInterval: (minutes) => set((state) => ({ mirrorChyanSettings: { ...state.mirrorChyanSettings, autoCheckIntervalMinutes: normalizeAutoUpdateInterval(minutes) } })),
       setMirrorChyanChannel: (channel) =>
         set((state) => ({
           mirrorChyanSettings: { ...state.mirrorChyanSettings, channel },
@@ -750,8 +745,6 @@ export function createConfigPersistence(getState: AppStore['getState']) {
           helpImproveCoastalSamples: state.helpImproveCoastalSamples,
           // Credential metadata is already persisted by the host.
           channel: state.mirrorChyanSettings.channel,
-          autoUpdate: state.mirrorChyanSettings.autoUpdate,
-          autoCheckIntervalMinutes: state.mirrorChyanSettings.autoCheckIntervalMinutes,
           customMirrors: state.mirrorChyanSettings.customMirrors,
           customMirrorsOnly: state.mirrorChyanSettings.customMirrorsOnly,
           proxySettings: state.proxySettings,
