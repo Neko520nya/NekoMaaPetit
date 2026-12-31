@@ -4,7 +4,7 @@
 import type { DownloadProgress, UpdateInfo } from '@/stores/appStore';
 import type { FullUpdatePackage, GitHubFetchError } from '@/stores/types';
 import { useAppStore } from '@/stores/appStore';
-import type { ProxySettings, UpdateChannel } from '@/types/config';
+import type { ProxySettings } from '@/types/config';
 import { getApiBase } from '@/utils/hostClient';
 import { flushFileLogs, loggers } from '@/utils/logger';
 import { detectPlatform, getCacheDir, isTauri, joinPath } from '@/utils/paths';
@@ -255,7 +255,6 @@ async function buildUserAgent(): Promise<string> {
 export interface CheckUpdateOptions {
   resourceId: string; // mirrorchyan_rid
   currentVersion: string; // 当前版本
-  channel?: UpdateChannel; // 更新频道
   userAgent?: string; // 客户端标识
 }
 
@@ -270,14 +269,14 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     return null;
   }
 
-  const { resourceId, currentVersion, channel = 'stable', userAgent = 'NekoMaaPetit' } = options;
+  const { resourceId, currentVersion, userAgent = 'NekoMaaPetit' } = options;
 
   if (!resourceId) {
     log.warn('未配置 mirrorchyan_rid，跳过更新检查');
     return null;
   }
 
-  log.info(`检查更新: ${resourceId}, 当前版本: ${currentVersion}, 频道: ${channel}`);
+  log.info(`检查更新: ${resourceId}, 当前版本: ${currentVersion}`);
 
   let data: MirrorChyanApiResponse | null = null;
 
@@ -287,7 +286,7 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     data = await invoke<MirrorChyanApiResponse>('check_mirrorchyan_update', {
       resourceId,
       currentVersion,
-      channel,
+      channel: 'stable',
       userAgent,
     });
     if (data.code !== 0) {
@@ -827,7 +826,7 @@ export interface CheckAndDownloadOptions extends CheckUpdateOptions {
 
 /**
  * 未接入 Mirror酱时，直接选择 GitHub 中最新的可安装版本。
- * 与 Mirror酱 相同，按版本名区分频道：v1.0.1-beta.1 只发给尝鲜频道。
+ * 本分支只有一个更新通道：取仓库里最新的语义化版本发布，nightly 这类非版本 tag 会被忽略。
  */
 async function checkGitHubUpdate(
   options: CheckAndDownloadOptions,
@@ -835,7 +834,7 @@ async function checkGitHubUpdate(
   fallbackVersion?: string,
   fallbackReleaseNote?: string,
 ): Promise<UpdateInfo | null> {
-  const { githubUrl, currentVersion, proxyUrl, channel = 'stable' } = options;
+  const { githubUrl, currentVersion, proxyUrl } = options;
   const repository = githubUrl ? parseGitHubUrl(githubUrl) : null;
   if (!repository) return null;
 
@@ -868,9 +867,7 @@ async function checkGitHubUpdate(
     .filter(
       (release) => !release.draft && semver.valid(release.tag_name.replace(/^v/i, ''))
         && !isDebugVersion(release.tag_name)
-        && (targetVersion
-          ? compareVersions(release.tag_name, targetVersion) === 0
-          : channel !== 'stable' || !semver.prerelease(release.tag_name.replace(/^v/i, ''))),
+        && (!targetVersion || compareVersions(release.tag_name, targetVersion) === 0),
     )
     .sort((a, b) => compareVersions(b.tag_name, a.tag_name));
 
@@ -895,7 +892,7 @@ async function checkGitHubUpdate(
       downloadUrl: hasUpdate ? selected.browser_download_url : undefined,
       filename: selected.name,
       fileSize: selected.size || undefined,
-      channel: release.prerelease ? 'beta' : 'stable',
+      channel: 'stable',
       updateType: patch ? 'incremental' : 'full',
       downloadSource: 'github',
       fullPackage: patch ? { url: asset.browser_download_url, filename: asset.name, size: asset.size } : undefined,
@@ -1522,7 +1519,6 @@ export function savePendingUpdateInfo(info: PendingUpdateInfo): void {
  */
 export async function getPendingUpdateInfo(
   currentVersion?: string,
-  channel?: UpdateChannel,
 ): Promise<PendingUpdateInfo | null> {
   try {
     const data = localStorage.getItem(PENDING_UPDATE_STORAGE_KEY);
@@ -1540,13 +1536,6 @@ export async function getPendingUpdateInfo(
       clearPendingUpdateInfo();
       return null;
     }
-    // 旧记录可能缺少频道，正式版也要按版本标签排除预发布包。
-    const prerelease = info.channel === 'beta' || semver.prerelease(info.versionName.replace(/^v/i, ''));
-    if (channel === 'stable' && prerelease) {
-      clearPendingUpdateInfo();
-      return null;
-    }
-
     const present = await exists(info.downloadSavePath).catch(error => {
       log.warn('检查待安装更新包失败:', error);
       return false;

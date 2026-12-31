@@ -14,7 +14,7 @@ import {
 } from '@/stores/credentials';
 import { applyTheme, resolveThemeMode } from '@/themes';
 import type { ExternalNotificationConfig, MirrorChyanSettings, NekoConfig, SavedTask } from '@/types/config';
-import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
+import { defaultMirrorChyanSettings } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { preparePasswordOptionValues, cacheTaskEnabledForController } from '@/tasks';
@@ -76,9 +76,10 @@ export function createConfigPersistence(getState: AppStore['getState']) {
       }
       delete safe[key];
     }
-    // 强制自动更新已移除：旧配置里的这两个字段不再读取，也不再写回。
+    // 强制自动更新与更新频道已移除：旧配置里的这些字段不再读取，也不再写回。
     delete safe.autoUpdate;
     delete safe.autoCheckIntervalMinutes;
+    delete safe.channel;
     return {
       ...defaultMirrorChyanSettings,
       ...safe,
@@ -88,7 +89,6 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   /** 生成配置时只允许这些字段落盘，彻底杜绝旧明/密文字段被重新写回。 */
   function withOldCredentials(settings: MirrorChyanSettings): MirrorChyanSettings {
     const persisted: Record<string, unknown> = {
-      channel: settings.channel,
       cdkConfigured: settings.cdkConfigured,
       cdkLast4: settings.cdkLast4,
       githubPatConfigured: settings.githubPatConfigured,
@@ -299,10 +299,6 @@ export function createConfigPersistence(getState: AppStore['getState']) {
           mirrorChyanSettings: { ...state.mirrorChyanSettings, ...mirrorChyanMetadata(status) },
         }));
       },
-      setMirrorChyanChannel: (channel) =>
-        set((state) => ({
-          mirrorChyanSettings: { ...state.mirrorChyanSettings, channel },
-        })),
       setMirrorChyanCustomMirrors: (customMirrors) =>
         set((state) => ({
           mirrorChyanSettings: {

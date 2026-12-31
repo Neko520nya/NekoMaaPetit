@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
+  FolderInput,
   Info,
   Loader2,
   RefreshCw,
@@ -27,6 +28,7 @@ import { maaService } from '@/services/maaService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { buildDesktopWindowControllerConfig } from '@/services/controller';
 import { isLinuxOS, isTauri } from '@/utils/paths';
+import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
 import {
   autoReconnectAttempted,
   startGlobalCallbackListener,
@@ -128,6 +130,32 @@ export function FirstRunSetup() {
   const [connecting, setConnecting] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [logoError, setLogoError] = useState(false);
+  const [legacyBusy, setLegacyBusy] = useState(false);
+  const [legacyResult, setLegacyResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const importLegacyData = useCallback(async () => {
+    if (legacyBusy) return;
+    setLegacyBusy(true);
+    setLegacyResult(null);
+    try {
+      const dir = await pickLegacyInstallDir(t('legacyImport.title'));
+      if (!dir) return;
+      const report = await importLegacyInstall(dir);
+      setLegacyResult({
+        ok: true,
+        text: t('legacyImport.done', { count: report.copied.length }),
+      });
+    } catch (error) {
+      setLegacyResult({
+        ok: false,
+        text: t('legacyImport.failed', {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      });
+    } finally {
+      setLegacyBusy(false);
+    }
+  }, [legacyBusy, t]);
 
   // Track instances created by this wizard (persisted across failed-connect restarts until setup finishes)
   const wizardCreatedIdsRef = useRef<string[]>(readPersistedWizardIds());
@@ -522,6 +550,37 @@ export function FirstRunSetup() {
                         )}
                       </span>
                     </div>
+                  </div>
+                )}
+
+                {isTauri() && (
+                  <div className="rounded-lg border border-border bg-bg-secondary px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-reading font-semibold text-text-primary flex items-center gap-1.5">
+                        <FolderInput className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                        <span>{t('legacyImport.title')}</span>
+                      </div>
+                      <p className="text-xs text-text-muted mt-0.5">{t('legacyImport.description')}</p>
+                      {legacyResult && (
+                        <p
+                          className={clsx(
+                            'text-xs mt-1',
+                            legacyResult.ok ? 'text-success' : 'text-error',
+                          )}
+                        >
+                          {legacyResult.text}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={legacyBusy}
+                      onClick={() => void importLegacyData()}
+                      className="mp-btn mp-btn-ghost shrink-0"
+                    >
+                      {legacyBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                      <span>{legacyBusy ? t('legacyImport.busy') : t('legacyImport.button')}</span>
+                    </button>
                   </div>
                 )}
               </>

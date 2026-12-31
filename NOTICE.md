@@ -1,7 +1,7 @@
 # NOTICE
 
 NekoMaaPetit is a renamed and modified fork of [MaaPetit](https://github.com/architect9331/MaaPetit) (AGPL-3.0-only),
-which in turn builds on the [NEKO](https://github.com/MistEO/NEKO) desktop client (AGPL-3.0).
+which in turn builds on the [MXU](https://github.com/MistEO/MXU) desktop client (AGPL-3.0).
 
 Modifications made by NekoMaaPetit, 2026-12-26 to 2026-12-30:
 

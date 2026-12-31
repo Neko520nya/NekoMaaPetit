@@ -7,7 +7,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  type LucideIcon,
 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { GAME_ICONS } from '@/assets/gameIcons';
@@ -381,7 +380,7 @@ export function DesktopSidebar() {
         <div className="mp-sidebar-caption" data-tauri-drag-region />
         <SelectionIndicator
           containerRef={asideRef}
-          activeKey={currentPage === 'music' ? 'minigames' : currentPage}
+          activeKey={currentPage}
           variant="nav"
           traverseOrdered
         />

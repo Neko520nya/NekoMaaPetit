@@ -123,9 +123,6 @@ pub enum WsEvent {
     /// The agent wrote records itself, or a task of it has ended: it may also have been the game of another account.
     #[serde(rename = "records-written")]
     RecordsWritten,
-    /// Local runtime integrity status changed.
-    #[serde(rename = "integrity-changed")]
-    IntegrityChanged,
 
     /// 配置被某个客户端修改，其它客户端需重新拉取。
     #[serde(rename = "config-changed")]
@@ -176,8 +173,6 @@ pub enum CoreEvent {
     AccountRecordChanged,
     /// 智能体自己写了记录，或者它的一个任务结束了：游戏里也可能换了账号。
     RecordsWritten,
-    /// 客户端完整性校验状态更新。
-    IntegrityChanged,
     /// 全局鼠标快捷键触发。
     MouseHotkey { action: String },
 }
@@ -214,7 +209,6 @@ impl CoreEvent {
             Self::FertilizerTimerChanged => Some(WsEvent::FertilizerTimerChanged),
             Self::AccountRecordChanged => Some(WsEvent::AccountRecordChanged),
             Self::RecordsWritten => Some(WsEvent::RecordsWritten),
-            Self::IntegrityChanged => Some(WsEvent::IntegrityChanged),
             Self::ExitAfterRun { .. } | Self::MouseHotkey { .. } => None,
         }
     }
@@ -371,7 +365,6 @@ mod tests {
                 CoreEvent::FertilizerTimerChanged => "fertilizer".to_string(),
                 CoreEvent::RecordsWritten => "records".to_string(),
                 CoreEvent::AccountRecordChanged => "account-record".to_string(),
-                CoreEvent::IntegrityChanged => "integrity".to_string(),
                 CoreEvent::MouseHotkey { action } => format!("hotkey:{action}"),
             };
             self.0.lock().unwrap().push(tag);

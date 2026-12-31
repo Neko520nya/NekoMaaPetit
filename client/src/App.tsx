@@ -202,14 +202,6 @@ function App() {
     </>
   );
 
-  const canShowIntegrityBanner =
-    !showBadPathModal &&
-    !showVCRedistModal &&
-    setupVersion >= SETUP_VERSION &&
-    onboardingCompleted &&
-    !showInstallConfirmModal &&
-    installStatus !== 'installing';
-
   const desktopTopBanner = versionWarning ? (
     <Suspense fallback={null}>
       <LazyVersionWarningModal
@@ -224,7 +216,6 @@ function App() {
     <ShellProvider
       showAddTaskPanel={showAddTaskPanel}
       setShowAddTaskPanel={setShowAddTaskPanel}
-      canShowIntegrityBanner={canShowIntegrityBanner}
     >
       <DesktopAppShell
         backgroundImageDataUrl={backgroundImageDataUrl}

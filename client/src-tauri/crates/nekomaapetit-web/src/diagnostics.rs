@@ -1,6 +1,6 @@
 //! Host-owned storage operations. Client paths and file exclusions are never trusted.
 use super::{
-    inside::{withheld, Withheld},
+    inside::withheld,
     *,
 };
 use serde_json::{json, Value};
@@ -89,25 +89,6 @@ pub(super) async fn inference_benchmark(
     }
 }
 
-pub(super) async fn inference_benchmark(
-    Json(request): Json<nekomaapetit_core::benchmark::InferenceBenchmarkRequest>,
-) -> impl IntoResponse {
-    match nekomaapetit_core::benchmark::run_inference_benchmark(request).await {
-        Ok(report) => Json(report).into_response(),
-        Err(error) => {
-            let status = StatusCode::from_u16(error.status_code())
-                .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-            let body = json!({
-                "error": {
-                    "code": error.code(),
-                    "message": error.message(),
-                }
-            });
-            (status, Json(body)).into_response()
-        }
-    }
-}
-
 /// Win32 input requires an unlocked interactive session.
 pub(super) async fn locked() -> Json<bool> {
     Json(nekomaapetit_core::is_workstation_locked())
@@ -126,30 +107,4 @@ pub(super) async fn draw(
     state.maa_state.library.set_save_draw(request.enabled)
         .map(Json)
         .map_err(withheld(StatusCode::CONFLICT))
-}
-
-fn check_failed(error: tokio::task::JoinError) -> Withheld {
-    withheld(StatusCode::INTERNAL_SERVER_ERROR)(format!("完整性校验执行失败: {error}"))
-}
-
-/// Return the latest cached integrity report, running an initial Fast check if not yet populated.
-pub(super) async fn integrity() -> Result<Json<nekomaapetit_core::integrity::IntegrityReport>, Withheld> {
-    if let Some(report) = nekomaapetit_core::integrity::IntegrityState::shared().cached() {
-        return Ok(Json(report));
-    }
-    tokio::task::spawn_blocking(nekomaapetit_core::integrity::get_or_check_fast_runtime)
-        .await
-        .map(Json)
-        .map_err(check_failed)
-}
-
-/// Run an explicit Full integrity check and notify connected clients if the outcome changed.
-pub(super) async fn recheck_integrity(
-    State(state): State<Host>,
-) -> Result<Json<nekomaapetit_core::integrity::IntegrityReport>, Withheld> {
-    let events = state.events.clone();
-    tokio::task::spawn_blocking(move || nekomaapetit_core::integrity::run_explicit_recheck(&events))
-        .await
-        .map(Json)
-        .map_err(check_failed)
 }

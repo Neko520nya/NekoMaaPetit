@@ -735,8 +735,6 @@ protected_routes! {
     post "/stats-accounts/delete" => account::delete_stats_account,
     post "/notifications/qq/botkey/poll" => notifications::botkey_poll,
     post "/notifications/qq/botkey/cancel" => notifications::botkey_cancel,
-    get "/diagnostics/integrity" => diagnostics::integrity,
-    post "/diagnostics/integrity/recheck" => diagnostics::recheck_integrity,
     get "/credentials" => credentials::status,
     get "/config/backups" => project::backups,
     post "/config/backups" => project::backup,

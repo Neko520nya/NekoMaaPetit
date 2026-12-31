@@ -249,7 +249,6 @@ export function TasksPage() {
     logsOpen,
     setLogsOpen,
     toggleLogs,
-    canShowIntegrityBanner,
   } = useShell();
 
   const {
@@ -1203,7 +1202,6 @@ export function TasksPage() {
         drawerOpen={logsOpen}
         onToggleDrawer={toggleLogs}
         drawerHeight={effectiveLogsHeight}
-        canShowIntegrityBanner={canShowIntegrityBanner}
         resizeHandle={
           <ResizeHandle
             orientation="horizontal"

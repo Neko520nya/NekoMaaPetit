@@ -4,6 +4,7 @@
 //! 在此注册 IPC 命令。运行计划、配置提交和原生资源的生命周期由共享库管理。
 
 mod core_bridge;
+mod legacy_import;
 mod notification_ipc_guard;
 mod mac_update;
 mod photo_album;
@@ -229,5 +230,7 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         // 匿名遥测命令
         core_bridge::telemetry_init,
         core_bridge::telemetry_set_enabled,
+        // 旧版 MaaPetit 数据导入
+        legacy_import::import_legacy_maapetit_data,
     ]
 }

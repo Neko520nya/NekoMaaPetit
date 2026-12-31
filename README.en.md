@@ -17,15 +17,53 @@
 
 Built on MaaFramework and local vision models for *Petit Planet*: daily reward claims, 3D beacon navigation, multi-scenario auto-fishing, safe auto-cooking, 12 resident exploration helpers, Windows HDR tone-mapped capture, and a six-in-one offline handbook & planning suite covering crops & compost, flower hybridizing, cooking recipes, neighbors, creatures, and Starsea islands.
 
-Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
+Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https://github.com/MistEO/MXU)
 
-[Website](https://nekomaapetit.com) · [Download Latest](https://github.com/neko520nya/NekoMaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
+[Download Latest](https://github.com/neko520nya/NekoMaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
 
 </div>
 
+> [!IMPORTANT]
+> **This is an unofficial fork, not an official MaaPetit build.** Maintained by Neko520nya from the upstream source; every change is public in this repository.
+>
+> Changes compared with upstream:
+>
+> - Removed the client and installer integrity verification (integrity manifest / signature check) code, UI and build steps;
+> - Removed the default-on, non-disableable forced auto-update; updates are now checked, downloaded and installed manually under **Settings -> Updates**;
+> - The update source is this repository's GitHub Releases. Only real version releases are offered as updates; nightly builds are not updates;
+> - Removed telemetry endpoint configuration (Sentry DSN and upload endpoints); this build reports no diagnostics;
+> - Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files;
+> - Added a once-a-day randomized build: each build writes a random seed into the binary and appends random data to the executables so hashes and sizes differ every time.
+>
+> **No ban-proof guarantee.** These changes only reduce the chance of static signature matching; they do not guarantee the game will not detect or ban the tool. Use at your own risk.
+
+## Migrating from the original MaaPetit
+
+The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; this build (NekoMaaPetit) uses `config\neko-<project name>.json` (currently `config\neko-NekoMaaPetit.json`). The file names differ, so they are not shared automatically. The old install is usually at `%ProgramFiles%\MaaPetit` or `D:\Program Files\MaaPetit`; the new folder is the one containing `NekoMaaPetit.exe`.
+
+**Option 1: in-app import (recommended)** — the first-run wizard and **Settings -> About** both offer **Import data from the original MaaPetit**: pick the old install folder and the app copies the old `config\mxu-*.json` to `neko-<project name>.json` and migrates `runs.json`, `maa_option.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `wishlist`, `fishing_screenshots` and more. The old folder is only read; existing files in the new folder are skipped by default.
+
+**Option 2: manual** — close both apps, copy the old `config\mxu-MaaPetit.json` into the new `config\` as `neko-NekoMaaPetit.json`, then copy `runs.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `fishing_screenshots` and so on (back up same-named files first).
+
+> You can also drop the old `mxu-*.json` into the new `config\` folder: on first launch, if no `neko-*.json` exists, the app copies the `mxu-*.json` there to `neko-*.json`.
+
+## Changelog of this fork
+
+### 0.3.0-beta.6 · 2026-12-31
+
+- Merged the 164 upstream commits after MaaPetit 0.3.0-beta.5 while keeping every change of this fork.
+- Removed the integrity verification (integrity manifest / signature check) code, UI and build steps; removed telemetry endpoint configuration, so this build reports no diagnostics.
+- Removed the default-on, non-disableable forced auto-update: nothing is checked, downloaded, installed or restarted automatically; updates are manual under **Settings -> Updates**.
+- A single update channel (stable) remains; updates come from this repository's GitHub Releases, only real version releases are pushed as updates, nightly builds are excluded, and the release notes are read from the GitHub Release body (generated from CHANGELOG.md).
+- Added **Import data from the original MaaPetit** to the first-run wizard and **Settings -> About**.
+- Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files.
+- The daily randomized build (nightly) stays available; its artifacts carry a random seed and appended random data and never take part in updates.
+
+
+
 > [!CAUTION]
 >
-> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from official channels such as [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) or the [official website](https://nekomaapetit.com).
+> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases).
 
 ## ⚠️ Disclaimer & Risk Notice
 
@@ -37,7 +75,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 1. **Intended Use**: This project (NekoMaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
 2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
-3. **Completely Free**: This project is completely free and open-source on GitHub ([MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme) is strictly an optional high-speed download and update mirror). If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
+3. **Completely Free**: This project is completely free and open-source on GitHub. If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
 4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
 
 > [!CAUTION]
@@ -54,17 +92,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | Installer recommended (supports silent background updates); portable `.zip` runs `NekoMaaPetit.exe` after full extraction into a normal folder |
+| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | Installer recommended; portable `.zip` runs `NekoMaaPetit.exe` after full extraction into a normal folder |
 | macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Apple Silicon only (macOS 14+), drag the DMG app into Applications ([macOS Guide](docs/en-us/manual/macos.md)) |
 | Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Portable archive; extract and run `./NekoMaaPetit.sh` |
 
-> `*.patch.zip` and `*-update.json` files in Release assets are strictly for in-app auto-updates—do **not** download or extract them manually.
+> `*.patch.zip` and `*-update.json` files in Release assets are strictly for in-app updates—do **not** download or extract them manually.
 
 For browser-only control, run `nekomaapetitd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
 
 [Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme)
 
-See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are supported via MirrorChyan and GitHub (including custom mirrors).
+See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are manual via GitHub (including custom mirrors); nothing is downloaded, installed or restarted automatically.
 
 ## Features at a Glance
 
@@ -127,7 +165,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 
 ## Documentation
 
-Browse the online docs at [nekomaapetit.com/en/docs/](https://nekomaapetit.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
+Read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
 
 [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
 
@@ -218,8 +256,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
 **Special thanks to [Bugu Tunes / Tingpu (xingbugudi-music-tool)](https://github.com/Yun-19999/xingbugudi-music-tool).** The Auto Music (tiles/instruments) workbench draws on the lead-melody tracking, key inference, and rhythm transcription ideas in Tingpu v2.1.0, and integrates the [Bugu Tunes public song catalog](https://bugu-tunes.yixiaojiu.top/): players can search public scores in-app by title, instrument, and difficulty and import them with one click. Thank you to the Bugu Tunes and Tingpu authors, and to every community member who has contributed a score!
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
-- [NEKO](https://github.com/MistEO/NEKO): Desktop client foundation.
-- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme): High-speed download and update distribution.
+- [MXU](https://github.com/MistEO/MXU): Desktop client foundation.
 - [XXB](https://github.com/mywen35-beep/XXB): Reference inspiration for fishing bite-icon and red-line tension detection.
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
 

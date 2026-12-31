@@ -20,7 +20,6 @@ import {
   Download,
 } from 'lucide-react';
 import clsx from 'clsx';
-import { Segmented } from '@/components/ui/Segmented';
 
 import { useAppStore } from '@/stores/appStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -36,7 +35,7 @@ import { getInterfaceLangKey } from '@/i18n';
 import { detectPlatform, isTauri } from '@/utils/paths';
 import { InstallErrorAlert, ReleaseNotes, DownloadProgressBar } from '@/components/UpdateInfoCard';
 import {
-  installMacUpdate, cancelMacUpdate, retryUpdateWithCdk, switchUpdateChannel,
+  installMacUpdate, cancelMacUpdate, retryUpdateWithCdk,
   retryUpdateDownload,
   applyUpdateAndRestart,
   checkForUpdateNow,
@@ -329,10 +328,6 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
 
   const handleInstallNow = () => { void applyUpdateAndRestart(); };
 
-  const handleChannelChange = (channel: 'stable' | 'beta') => {
-    setCheckFailed(false);
-    void switchUpdateChannel(channel);
-  };
 
   // 慢速下载引导：本身已在更新分区内，把 CDK 输入框滚进视野即可，不抢焦点
   const handleScrollToCdkInput = useCallback(() => {
@@ -459,8 +454,8 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
       )}
 
       {/* 手动更新状态卡 */}
-      <div hidden={!show('mirrorChyan.title', 'mirrorChyan.checkUpdate', 'silentUpdate.manualUpdateHint', 'mirrorChyan.channel')} className="mp-card">
-        {!isDesktop ? <HostUpdate version={projectInterface?.version ?? ''} channel={mirrorChyanSettings.channel} /> : <div className="mp-set-row">
+      <div hidden={!show('mirrorChyan.title', 'mirrorChyan.checkUpdate', 'silentUpdate.manualUpdateHint')} className="mp-card">
+        {!isDesktop ? <HostUpdate version={projectInterface?.version ?? ''} /> : <div className="mp-set-row">
           <div className="mp-set-row-left">
             <div className="flex flex-wrap items-center gap-2">
               <div className="mp-set-row-label">
@@ -526,37 +521,11 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
         </div>}
 
         {/* 调试模式提示 */}
-        {isDebugMode ? (
+        {isDebugMode && (
           <div className="px-4 py-3 border-t border-border flex items-center gap-2 text-xs text-text-muted">
             <Bug className="w-4 h-4 text-warning shrink-0" />
             <span>{t('mirrorChyan.debugModeNotice')}</span>
           </div>
-        ) : (
-          hasMirrorChyan && (
-            <div className="mp-set-row">
-              <div className="mp-set-row-left">
-                <div className="mp-set-row-label">
-                  <span>{t('mirrorChyan.channel')}</span>
-                  <HelpTip
-                    alwaysVisible
-                    content={t('chrome.settings.channelHint')}
-                  />
-                </div>
-              </div>
-              <div className="mp-set-row-right">
-                <Segmented
-                  semantic="toggle"
-                  ariaLabel={t('mirrorChyan.channel')}
-                  value={mirrorChyanSettings.channel}
-                  onChange={handleChannelChange}
-                  options={[
-                    { value: 'stable', label: t('mirrorChyan.channelStable'), disabled: installStatus === 'installing' },
-                    { value: 'beta', label: t('mirrorChyan.channelBeta'), disabled: installStatus === 'installing' },
-                  ]}
-                />
-              </div>
-            </div>
-          )
         )}
 
         {/* 安装失败 / 凭据异常 / 检查失败 / 下载进度与更新说明 */}
@@ -619,9 +588,6 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
                   <span className="font-mono text-xs text-accent font-semibold">
                     {updateInfo.versionName}
                   </span>
-                  {updateInfo.channel && updateInfo.channel !== 'stable' && (
-                    <span className="mp-pill mp-pill-warn">{updateInfo.channel}</span>
-                  )}
                 </div>
 
                 {updateInfo.releaseNote && (
@@ -1024,11 +990,10 @@ interface ReleaseOffer {
 }
 
 /** The host downloads the verified package and chooses its own install location. */
-function HostUpdate({ version, channel }: { version: string; channel: string }) {
+function HostUpdate({ version }: { version: string }) {
   const { t } = useTranslation();
   const [offer, setOffer] = useState<ReleaseOffer | null>();
   const [status, setStatus] = useState<'idle' | 'checking' | 'installing' | 'failed'>('idle');
-  useEffect(() => { setOffer(undefined); }, [channel]);
   const check = async () => {
     setStatus('checking');
     try {

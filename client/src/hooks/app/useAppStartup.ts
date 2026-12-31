@@ -170,14 +170,13 @@ export function useAppStartup(
         const nekoVersion = typeof __NEKO_VERSION__ !== 'undefined' ? __NEKO_VERSION__ : '0.0.0';
         const appName = result.interface.name;
         const appVersion = result.interface.version ?? '0.0.0';
-        const channel = config.settings.mirrorChyan?.channel ?? 'production';
         void initTelemetry({
           dsn: sentryCfg.dsn,
           // 问文件，不问 store：没有自动流的文件不读进 store，玩家关掉了的在那里还是一开始的开着
           enabled: config.settings.helpImproveSoftware ?? true,
           routeTelemetryEnabled: false,
           release: `NEKO@${nekoVersion}+${appName}@${appVersion}`,
-          environment: sentryCfg.environment ?? channel,
+          environment: sentryCfg.environment ?? 'production',
           tracing: sentryCfg.tracing ?? true,
           tracesSampleRate: sentryCfg.traces_sample_rate ?? 1.0,
           nodeTraceSampleRate: sentryCfg.node_trace_sample_rate ?? 1.0,
@@ -534,11 +533,9 @@ export function useAppStartup(
       // 检查是否有待安装的更新（上次下载完成但未安装）
       // 调试版本跳过待安装更新检测
       if (!isDebugVersion(result.interface.version)) {
-        const { channel } = useAppStore.getState().mirrorChyanSettings;
-        const pendingUpdate = await getPendingUpdateInfo(result.interface.version, channel);
+        const pendingUpdate = await getPendingUpdateInfo(result.interface.version);
         const current = useAppStore.getState();
-        if (pendingUpdate && current.mirrorChyanSettings.channel === channel
-          && current.downloadStatus === 'idle' && current.installStatus === 'idle') {
+        if (pendingUpdate && current.downloadStatus === 'idle' && current.installStatus === 'idle') {
           log.info('检测到待安装更新:', pendingUpdate.versionName);
           // 恢复更新状态
           setUpdateInfo({

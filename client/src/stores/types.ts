@@ -11,7 +11,6 @@ import type {
   NekoConfig,
   WindowSize,
   WindowPosition,
-  UpdateChannel,
   GameServer,
   ProxySettings,
   RecentlyClosedInstance,
@@ -446,7 +445,6 @@ export interface AppState extends Settings {
   clearMirrorChyanCdk: () => Promise<void>;
   saveMirrorChyanGithubPat: (githubPat: string) => Promise<void>;
   clearMirrorChyanGithubPat: () => Promise<void>;
-  setMirrorChyanChannel: (channel: UpdateChannel) => void;
   setMirrorChyanCustomMirrors: (mirrors: string[]) => void;
   setMirrorChyanCustomMirrorsOnly: (only: boolean) => void;
 

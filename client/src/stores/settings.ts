@@ -228,7 +228,7 @@ export const SAVED_OTHERWISE = {
     read: ({ saved, withoutCredentials }) => withoutCredentials(saved.mirrorChyan),
     write: (kept, { withOldCredentials }) => ({ mirrorChyan: withOldCredentials(kept) }),
     // How it stands with the credentials the host saves itself
-    parts: ({ channel, autoUpdate, autoCheckIntervalMinutes, customMirrors, customMirrorsOnly }) => [channel, autoUpdate, autoCheckIntervalMinutes, customMirrors, customMirrorsOnly],
+    parts: ({ customMirrors, customMirrorsOnly }) => [customMirrors, customMirrorsOnly],
   }),
   externalNotification: otherwise<ExternalNotificationSettings, 'externalNotification'>({
     keys: ['externalNotification'],

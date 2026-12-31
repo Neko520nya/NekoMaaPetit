@@ -25,9 +25,6 @@ export interface ShellContextValue {
   setLogsOpen: (open: boolean) => void;
   toggleLogs: () => void;
 
-  /** Whether the inline integrity warning banner may show inside the logs drawer header. */
-  canShowIntegrityBanner: boolean;
-
   /** Desktop connection popover visibility (lifecycle stays mounted persistently). */
   connectPopoverOpen: boolean;
   setConnectPopoverOpen: (open: boolean) => void;
@@ -75,14 +72,12 @@ export const NAV_AUTO_COLLAPSE_QUERY = '(max-width: 1079px)';
 export interface ShellProviderProps {
   showAddTaskPanel: boolean;
   setShowAddTaskPanel: (open: boolean) => void;
-  canShowIntegrityBanner?: boolean;
   children: ReactNode;
 }
 
 export function ShellProvider({
   showAddTaskPanel,
   setShowAddTaskPanel,
-  canShowIntegrityBanner = false,
   children,
 }: ShellProviderProps) {
   const setCurrentPage = useAppStore((s) => s.setCurrentPage);
@@ -178,7 +173,6 @@ export function ShellProvider({
       logsOpen,
       setLogsOpen,
       toggleLogs,
-      canShowIntegrityBanner,
       connectPopoverOpen,
       setConnectPopoverOpen,
       toggleConnectPopover,
@@ -206,7 +200,6 @@ export function ShellProvider({
       setSelectedTaskId,
       logsOpen,
       toggleLogs,
-      canShowIntegrityBanner,
       connectPopoverOpen,
       toggleConnectPopover,
       activeConnectAnchorEl,

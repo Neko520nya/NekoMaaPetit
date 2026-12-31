@@ -5,6 +5,7 @@ import {
   buildDocsUrl,
   getTaskDocsPath,
   openDocsPage,
+  type DocsPagePath,
 } from '@/utils/docsLinks';
 
 describe('docsLinks URL builder and contextual mapping', () => {
@@ -13,21 +14,49 @@ describe('docsLinks URL builder and contextual mapping', () => {
   });
 
   it('builds Chinese and English documentation URLs by locale', () => {
-    expect(buildDocsUrl()).toBe(`${DOCS_SITE_ORIGIN}/docs/`);
-    expect(buildDocsUrl('', 'zh-CN')).toBe(`${DOCS_SITE_ORIGIN}/docs/`);
-    expect(buildDocsUrl('', 'zh-TW')).toBe(`${DOCS_SITE_ORIGIN}/docs/`);
+    expect(buildDocsUrl()).toBe(`${DOCS_SITE_ORIGIN}/zh-cn/README.md`);
+    expect(buildDocsUrl('', 'zh-CN')).toBe(`${DOCS_SITE_ORIGIN}/zh-cn/README.md`);
+    expect(buildDocsUrl('', 'zh-TW')).toBe(`${DOCS_SITE_ORIGIN}/zh-cn/README.md`);
     expect(buildDocsUrl('manual/features/cooking/', 'zh-CN')).toBe(
-      `${DOCS_SITE_ORIGIN}/docs/manual/features/cooking/`,
+      `${DOCS_SITE_ORIGIN}/zh-cn/manual/features/cooking.md`,
     );
 
-    expect(buildDocsUrl('', 'en-US')).toBe(`${DOCS_SITE_ORIGIN}/en/docs/`);
-    expect(buildDocsUrl('manual/faq/', 'ja-JP')).toBe(`${DOCS_SITE_ORIGIN}/en/docs/manual/faq/`);
+    expect(buildDocsUrl('', 'en-US')).toBe(`${DOCS_SITE_ORIGIN}/en-us/README.md`);
+    expect(buildDocsUrl('manual/faq/', 'ja-JP')).toBe(`${DOCS_SITE_ORIGIN}/en-us/manual/faq.md`);
     expect(buildDocsUrl('manual/ai-assistant/', 'ko-KR')).toBe(
-      `${DOCS_SITE_ORIGIN}/en/docs/manual/ai-assistant/`,
+      `${DOCS_SITE_ORIGIN}/en-us/manual/ai-assistant.md`,
     );
     expect(buildDocsUrl('manual/features/fishing/', 'vi-VN')).toBe(
-      `${DOCS_SITE_ORIGIN}/en/docs/manual/features/fishing/`,
+      `${DOCS_SITE_ORIGIN}/en-us/manual/features/fishing.md`,
     );
+  });
+
+  it('points every page at a Markdown file that exists in both locales', () => {
+    const pages: DocsPagePath[] = [
+      '',
+      'manual/',
+      'manual/quick-start/',
+      'manual/connection/',
+      'manual/features/',
+      'manual/features/daily/',
+      'manual/features/fishing/',
+      'manual/features/cooking/',
+      'manual/features/tree-chopping/',
+      'manual/features/resident-assist/',
+      'manual/features/minigames/',
+      'manual/features/workbenches/',
+      'manual/settings/',
+      'manual/ai-assistant/',
+      'manual/faq/',
+    ];
+    for (const page of pages) {
+      for (const language of ['zh-CN', 'en-US']) {
+        const url = buildDocsUrl(page, language);
+        const relative = url.slice(`${DOCS_SITE_ORIGIN}/`.length);
+        const file = new URL(`../../docs/${relative}`, import.meta.url);
+        expect(() => readFileSync(file), `${page} -> ${relative}`).not.toThrow();
+      }
+    }
   });
 
   it('maps tasks to their matching tutorial sections', () => {
@@ -69,9 +98,9 @@ describe('docsLinks URL builder and contextual mapping', () => {
     vi.stubGlobal('window', { open: openSpy });
 
     const url = await openDocsPage('manual/features/resident-assist/', 'en-US');
-    expect(url).toBe('https://nekomaapetit.com/en/docs/manual/features/resident-assist/');
+    expect(url).toBe(`${DOCS_SITE_ORIGIN}/en-us/manual/features/resident-assist.md`);
     expect(openSpy).toHaveBeenCalledWith(
-      'https://nekomaapetit.com/en/docs/manual/features/resident-assist/',
+      `${DOCS_SITE_ORIGIN}/en-us/manual/features/resident-assist.md`,
       '_blank',
       'noopener,noreferrer',
     );

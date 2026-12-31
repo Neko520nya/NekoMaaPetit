@@ -1,7 +1,7 @@
 import { useSettingMatch } from './settingFilter';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ExternalLink, Loader2, ScrollText } from 'lucide-react';
+import { BookOpen, ExternalLink, FolderInput, Loader2, ScrollText } from 'lucide-react';
 import clsx from 'clsx';
 import { openUrl } from '@tauri-apps/plugin-opener';
 
@@ -13,6 +13,7 @@ import { getInterfaceLangKey } from '@/i18n';
 import { loggers } from '@/utils/logger';
 import { isTauri } from '@/utils/paths';
 import { buildDocsUrl } from '@/utils/docsLinks';
+import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
 import {
   resolveContent,
   loadIconAsDataUrl,
@@ -50,6 +51,32 @@ export function AboutSection() {
   const closeChangelogModal = useCallback(() => setShowChangelogModal(false), []);
   const [showWelcomeDialog, setShowWelcomeDialog] = useState(false);
   const closeWelcomeDialog = useCallback(() => setShowWelcomeDialog(false), []);
+  const [legacyBusy, setLegacyBusy] = useState(false);
+  const [legacyResult, setLegacyResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const importLegacyData = useCallback(async () => {
+    if (legacyBusy) return;
+    setLegacyBusy(true);
+    setLegacyResult(null);
+    try {
+      const dir = await pickLegacyInstallDir(t('legacyImport.title'));
+      if (!dir) return;
+      const report = await importLegacyInstall(dir);
+      setLegacyResult({
+        ok: true,
+        text: t('legacyImport.done', { count: report.copied.length }),
+      });
+    } catch (error) {
+      setLegacyResult({
+        ok: false,
+        text: t('legacyImport.failed', {
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      });
+    } finally {
+      setLegacyBusy(false);
+    }
+  }, [legacyBusy, t]);
 
   const langKey = getInterfaceLangKey(language);
   const translations = interfaceTranslations[langKey];
@@ -271,6 +298,39 @@ export function AboutSection() {
         )
       )}
 
+      {isTauri() && (
+        <div hidden={!show()} className="mp-card">
+          <div className="px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-reading font-semibold text-text-primary flex items-center gap-1.5">
+                <FolderInput className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                <span>{t('legacyImport.title')}</span>
+              </div>
+              <p className="text-xs text-text-muted mt-0.5">{t('legacyImport.description')}</p>
+              {legacyResult && (
+                <p
+                  className={clsx(
+                    'text-xs mt-1',
+                    legacyResult.ok ? 'text-success' : 'text-error',
+                  )}
+                >
+                  {legacyResult.text}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={legacyBusy}
+              onClick={() => void importLegacyData()}
+              className="mp-btn mp-btn-ghost shrink-0"
+            >
+              {legacyBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+              <span>{legacyBusy ? t('legacyImport.busy') : t('legacyImport.button')}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* 底部居中声明（固定贴底） */}
       <footer hidden={!show()} className="mt-auto pt-4 border-t border-border text-center text-xs text-text-muted">
         Powered by{' '}
@@ -285,13 +345,13 @@ export function AboutSection() {
         </a>
         {' & '}
         <a
-          href="https://github.com/MistEO/NEKO"
+          href="https://github.com/MistEO/MXU"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/NEKO')}
+          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/MXU')}
           className="text-accent font-medium hover:underline"
         >
-          NEKO
+          MXU
         </a>
       </footer>
 

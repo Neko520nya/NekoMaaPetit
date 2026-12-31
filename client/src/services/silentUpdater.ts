@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { flushSaveConfigAsync, useAppStore } from '@/stores/appStore';
 import type { DownloadStatus, InstallStatus, UpdateInfo } from '@/stores/types';
-import type { UpdateChannel } from '@/types/config';
 import { detectPlatform, isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 import {
@@ -221,7 +220,6 @@ export async function checkForSilentUpdate(force = false, onFailure?: () => void
   if (!force && Date.now() - lastBackgroundCheck < 60_000) {
     return;
   }
-  const channel = state.mirrorChyanSettings.channel;
   const id = ++checkId;
   lastBackgroundCheck = Date.now();
   clearMacInstallFailure();
@@ -230,7 +228,6 @@ export async function checkForSilentUpdate(force = false, onFailure?: () => void
     const result = await checkAndPrepareDownload({
       resourceId: project.mirrorchyan_rid || '',
       currentVersion: project.version,
-      channel,
       userAgent: 'NekoMaaPetit',
       githubUrl: project.github,
       proxyUrl: state.proxySettings?.url,
@@ -239,7 +236,6 @@ export async function checkForSilentUpdate(force = false, onFailure?: () => void
     const current = useAppStore.getState();
     if (
       id !== checkId
-      || current.mirrorChyanSettings.channel !== channel
       || ['downloading', 'completed'].includes(current.downloadStatus)
       || applying
     ) {
@@ -295,7 +291,6 @@ export async function retryUpdateDownload(): Promise<void> {
   }
 }
 
-// Switching back to the same channel must not revive its first, possibly still pending, check.
 async function restartUpdateCheck(): Promise<void> {
   const state = useAppStore.getState();
   const id = ++checkId;
@@ -316,17 +311,6 @@ async function restartUpdateCheck(): Promise<void> {
   }
   state.setUpdateCheckLoading(false);
   await checkForUpdateNow();
-}
-
-export async function switchUpdateChannel(channel: UpdateChannel): Promise<void> {
-  const state = useAppStore.getState();
-  if (channel === state.mirrorChyanSettings.channel || applying
-    || ['installing', 'completed'].includes(state.installStatus)) {
-    return;
-  }
-  clearPendingUpdateInfo();
-  state.setMirrorChyanChannel(channel);
-  await restartUpdateCheck();
 }
 
 /** Re-read the channel and transfer state after saving the first CDK. */

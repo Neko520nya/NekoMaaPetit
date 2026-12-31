@@ -20,6 +20,14 @@ ROOT = Path(__file__).resolve().parents[1]
 # Not worth a run of their own: they change all the time, and what is read of them hardly ever does.
 LATER = {"client": {"CHANGELOG.md"}, "python": {"client/src/i18n/locales/**"}}
 
+# 上游停止维护后删掉了 ci.yml 与 build-windows.yml，本分支只有 nightly-random.yml 与 release.yml，
+# 这些断言的是上游工作流里的过滤与缓存键，工作流不在时跳过。
+pytestmark = pytest.mark.skipif(
+    not (ROOT / ".github/workflows/ci.yml").exists()
+    or not (ROOT / ".github/workflows/build-windows.yml").exists(),
+    reason="upstream CI workflows are not present in this fork",
+)
+
 
 @cache
 def tracked() -> tuple[str, ...]:

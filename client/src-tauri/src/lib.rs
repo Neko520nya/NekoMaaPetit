@@ -153,10 +153,6 @@ impl nekomaapetit_maa::EventSink for TauriEventSink {
                 "account-record-changed",
                 self.0.emit("account-record-changed", ()),
             ),
-            nekomaapetit_maa::CoreEvent::IntegrityChanged => (
-                "integrity-changed",
-                self.0.emit("integrity-changed", ()),
-            ),
             nekomaapetit_maa::CoreEvent::MouseHotkey { action } => (
                 "neko-mouse-hotkey",
                 self.0.emit("neko-mouse-hotkey", action.clone()),

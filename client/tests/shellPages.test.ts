@@ -79,7 +79,6 @@ vi.mock('@/components/TitleBar', () => ({ TitleBar: nothing }));
 vi.mock('@/features/tasks/toolbar/Toolbar', () => ({ Toolbar: nothing }));
 vi.mock('@/components/connection/ConnectionPanel', () => ({ ConnectionPanel: nothing }));
 vi.mock('@/components/shell/ConnectPopover', () => ({ ConnectPopover: nothing }));
-vi.mock('@/components/shell/IntegrityNotice', () => ({ IntegrityBadge: nothing }));
 vi.mock('@/components/shell/WindowPinControl', () => ({ WindowPinControl: nothing }));
 vi.mock('@/components/MinimapToolbarButtons', () => ({ MinimapToolbarButtons: nothing }));
 vi.mock('@/components/IslandToolbarButton', () => ({ IslandToolbarButton: nothing }));

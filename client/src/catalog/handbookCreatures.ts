@@ -1,5 +1,4 @@
 import { uiLanguage } from '@/i18n';
-import { toServerDate, type GameServer } from '@/types/config';
 import data from '@/data/handbook/creatures.json';
 import { handbookName, type HandbookNames } from './gameNames';
 import { normalizeFishLookupName } from '@/utils/fishRarity';
@@ -7,7 +6,6 @@ import { normalizeFishLookupName } from '@/utils/fishRarity';
 export type CreatureKind = 'fish' | 'shore' | 'insect';
 export type CreatureArea = 'hexia' | 'tafa' | 'starsea';
 export type CreatureAreaFilter = 'all' | CreatureArea;
-export type CreatureSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type CreatureMatchMode = 'pool' | 'exclusive';
 export type CreatureStarseaScope = 'any' | 'starsea-hexia' | 'starsea-tafa' | 'starsea-snow' | 'starsea';
 export type CreatureConditionDimension = 'season' | 'time' | 'weather';
@@ -181,21 +179,6 @@ export function matchesCreatureSeason(
   if (allowed.length === creatureSeasons.length) return true;
   if (!creature.seasons.length) return true;
   return creature.seasons.some((item) => allowed.includes(item));
-}
-
-/** Use the same server clock and valid daylight range as the in-game weather clock. */
-export function creatureTimeOfDay(ms: number, server: GameServer, hours?: Record<string, string>) {
-  function minutes(value?: string) {
-    const match = /^([01]?\d|2[0-3])(?::([0-5]\d))?$/.exec(value?.trim() ?? '');
-    return match ? Number(match[1]) * 60 + Number(match[2] ?? 0) : NaN;
-  }
-  const sunrise = minutes(hours?.sunrise);
-  const sunset = minutes(hours?.sunset);
-  const daylight = sunset - sunrise;
-  const valid = daylight >= 6 * 60 && daylight <= 18 * 60;
-  const date = toServerDate(ms, server);
-  const now = date.getUTCHours() * 60 + date.getUTCMinutes();
-  return now >= (valid ? sunrise : 7 * 60) && now < (valid ? sunset : 16 * 60) ? 'day' : 'night';
 }
 
 export function matchesCreatureTime(

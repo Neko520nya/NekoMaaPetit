@@ -129,7 +129,7 @@ def parse_changelog_section(
     *,
     app_name: str = "NekoMaaPetit",
     subtitle: str = "星布谷地自动化助手 · 更新公告",
-    site_url: str = "nekomaapetit.com",
+    site_url: str = "github.com/neko520nya/NekoMaaPetit",
     max_items: int = 14,
     max_chars_per_item: int = 92,
 ) -> ReleaseCardData:
@@ -600,7 +600,7 @@ def render_release_card(
     foot_y0 = card_y1 - footer_h
     draw.line([(content_x0, foot_y0), (content_x1, foot_y0)], fill=(228, 236, 246, 255), width=2)
     draw.text((content_x0, foot_y0 + 18), f"打开 {data.app_name} 检查更新即可自动升级", font=f_foot_b, fill=(30, 41, 59, 255))
-    site_text = f"官网与手册：{data.site_url}"
+    site_text = f"项目仓库：{data.site_url}"
     sw = int(draw.textlength(site_text, font=f_foot))
     draw.text((content_x1 - sw, foot_y0 + 20), site_text, font=f_foot, fill=(47, 140, 230, 255))
 
@@ -623,7 +623,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--icon", type=Path, default=DEFAULT_ICON)
     parser.add_argument("--app-name", default="NekoMaaPetit")
     parser.add_argument("--subtitle", default="星布谷地自动化助手 · 更新公告")
-    parser.add_argument("--site-url", default="nekomaapetit.com")
+    parser.add_argument("--site-url", default="github.com/neko520nya/NekoMaaPetit")
     parser.add_argument("--max-items", type=int, default=14)
     parser.add_argument("--max-chars", type=int, default=92)
     args = parser.parse_args(argv)

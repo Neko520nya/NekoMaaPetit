@@ -35,7 +35,7 @@ export async function importHostConfig(body: Record<string, unknown>): Promise<n
 /** What the host sends when something that it keeps was changed, whoever changed it (`CoreEvent`) */
 const JOURNAL = [
   'fishing-stats-changed', 'harvest-stats-changed', 'redeem-codes-changed', 'fertilizer-timer-changed',
-  'account-record-changed', 'records-written', 'integrity-changed',
+  'account-record-changed', 'records-written',
 ] as const;
 export type JournalEvent = (typeof JOURNAL)[number];
 

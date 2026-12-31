@@ -39,12 +39,6 @@ const ROUNDS_TEXT = {
   about: 'cookingWorkbench.autoCookPortionsAbout',
 } as const;
 
-const ROUNDS_TEXT = {
-  exact: 'cookingWorkbench.autoCookPortionsUnit',
-  most: 'cookingWorkbench.autoCookPortionsMost',
-  about: 'cookingWorkbench.autoCookPortionsAbout',
-} as const;
-
 /** 解锁和熟练度。菜谱列表外的菜（什锦类）没有这两项，写「不适用」会被看成做不了，所以不写 */
 const hasStatus = (info: RecipeStatusInfo | undefined) => info !== undefined && info.status !== 'na';
 

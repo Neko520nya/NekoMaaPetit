@@ -154,32 +154,6 @@ export function CreatureWorkbenchModal({
   const { t, i18n } = useTranslation();
   const language = uiLanguage(i18n.resolvedLanguage ?? i18n.language);
   const isPage = variant === 'page';
-  const gameServer = useAppStore((state) => state.gameServer);
-  const sunHours = useAppStore((state) => {
-    const tasks = state.instances.find((instance) => instance.id === state.activeInstanceId)?.selectedTasks;
-    for (const task of tasks ?? []) {
-      const option = task.optionValues.InlandLakeFishing_SunHours ?? task.optionValues.TreeChopping_SunHours;
-      if (option?.type === 'input') return option.values;
-    }
-  });
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!open) return;
-    // Align updates with local midnight even when the handbook opened mid-minute.
-    let timer: number;
-    function refresh() {
-      window.clearTimeout(timer);
-      const ms = Date.now();
-      setNow(ms);
-      timer = window.setTimeout(refresh, 60_000 - ms % 60_000);
-    }
-    refresh();
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [open]);
   const [mode, setMode] = useState<WorkbenchMode>('browse');
   const [id, setId] = useState(initialCreatureId);
   const [layout, setLayout] = useState<HandbookLayout | 'album'>('grid');
@@ -244,29 +218,6 @@ export function CreatureWorkbenchModal({
   useEffect(() => {
     if (open) void loadBackpack();
   }, [open]);
-
-  function addTargets(ids: readonly string[]) {
-    if (ids.length === 0) return;
-    setTargetIds((previous) => {
-      const existing = new Set(previous);
-      const next = [...previous];
-      for (const id of ids) {
-        if (existing.has(id) || !creatureById.has(id)) continue;
-        existing.add(id);
-        next.push(id);
-      }
-      return next.length === previous.length ? previous : next;
-    });
-  }
-
-  function removeTargets(ids: readonly string[]) {
-    if (ids.length === 0) return;
-    setTargetIds((previous) => {
-      const removing = new Set(ids);
-      const next = previous.filter((entry) => !removing.has(entry));
-      return next.length === previous.length ? previous : next;
-    });
-  }
 
   function openPlannerForCreature(creatureId: string) {
     addTargets([creatureId]);

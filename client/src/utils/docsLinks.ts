@@ -1,9 +1,10 @@
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 
-export const DOCS_SITE_ORIGIN = 'https://nekomaapetit.com';
+/** GitHub folder that hosts the Markdown documentation (this fork publishes no docs website). */
+export const DOCS_SITE_ORIGIN = 'https://github.com/neko520nya/NekoMaaPetit/blob/main/docs';
 
-/** Verified live routes under https://nekomaapetit.com/docs/ (and /en/docs/). */
+/** Documentation pages that exist in both docs/zh-cn and docs/en-us. */
 export type DocsPagePath =
   | ''
   | 'manual/'
@@ -21,19 +22,37 @@ export type DocsPagePath =
   | 'manual/ai-assistant/'
   | 'manual/faq/';
 
+/** Markdown file (relative to the locale folder) for every docs page. */
+const DOCS_FILES: Record<DocsPagePath, string> = {
+  '': 'README.md',
+  'manual/': 'manual/README.md',
+  'manual/quick-start/': 'manual/quick-start.md',
+  'manual/connection/': 'manual/connection.md',
+  'manual/features/': 'manual/features/README.md',
+  'manual/features/daily/': 'manual/features/daily.md',
+  'manual/features/fishing/': 'manual/features/fishing.md',
+  'manual/features/cooking/': 'manual/features/cooking.md',
+  'manual/features/tree-chopping/': 'manual/features/tree-chopping.md',
+  'manual/features/resident-assist/': 'manual/features/resident-assist.md',
+  'manual/features/minigames/': 'manual/features/minigames.md',
+  'manual/features/workbenches/': 'manual/features/workbenches.md',
+  'manual/settings/': 'manual/settings.md',
+  'manual/ai-assistant/': 'manual/ai-assistant.md',
+  'manual/faq/': 'manual/faq.md',
+};
+
 function isChineseLanguage(language?: string): boolean {
   if (!language) return true;
   return language.trim().toLowerCase().startsWith('zh');
 }
 
 /**
- * Build a localized documentation URL for the official NekoMaaPetit docs site.
- * Chinese locales route to `/docs/...`; all other locales route to `/en/docs/...`.
+ * Build a GitHub URL for the localized Markdown documentation.
+ * Chinese locales read docs/zh-cn; all other locales read docs/en-us.
  */
 export function buildDocsUrl(path: DocsPagePath = '', language?: string): string {
-  const prefix = isChineseLanguage(language) ? '/docs/' : '/en/docs/';
-  const normalized = path.replace(/^\/+/, '');
-  return `${DOCS_SITE_ORIGIN}${prefix}${normalized}`;
+  const localeDir = isChineseLanguage(language) ? 'zh-cn' : 'en-us';
+  return `${DOCS_SITE_ORIGIN}/${localeDir}/${DOCS_FILES[path]}`;
 }
 
 /** Map a task identifier to its most specific tutorial page in the docs center. */
