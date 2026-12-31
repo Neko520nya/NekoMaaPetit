@@ -61,17 +61,9 @@ describe('pending update recovery', () => {
   const stable = { ...beta, versionName: 'v0.3.0', channel: 'stable', downloadSavePath: 'stable.zip', timestamp: 2 };
   beforeEach(() => { vi.mocked(exists).mockReset().mockResolvedValue(true); });
 
-  it.each([beta, { ...beta, channel: undefined }, { ...beta, versionName: 'v0.3.0-rc.1', channel: 'stable' }])(
-    'discards a cached prerelease on the stable channel: %j', async info => {
-      savePendingUpdateInfo(info);
-      await expect(getPendingUpdateInfo('v0.2.6', 'stable')).resolves.toBeNull();
-      await expect(getPendingUpdateInfo('v0.2.6', 'beta')).resolves.toBeNull();
-    },
-  );
-
-  it.each([beta, stable])('continues to accept %j on the beta channel', async info => {
-    savePendingUpdateInfo(info);
-    await expect(getPendingUpdateInfo('v0.2.6', 'beta')).resolves.toEqual(info);
+  it('restores a cached package on the single channel', async () => {
+    savePendingUpdateInfo(beta);
+    await expect(getPendingUpdateInfo('v0.2.6')).resolves.toEqual(beta);
   });
 
   it('does not restore a package cleared while checking its file', async () => {
@@ -83,12 +75,12 @@ describe('pending update recovery', () => {
 
   it('does not move a replacement package at the same path into the old folder', async () => {
     savePendingUpdateInfo(beta);
-    const reading = getPendingUpdateInfo(beta.versionName, 'beta');
+    const reading = getPendingUpdateInfo(beta.versionName);
     const replacement = { ...stable, downloadSavePath: beta.downloadSavePath };
     savePendingUpdateInfo(replacement);
     await expect(reading).resolves.toBeNull();
     expect(invokeMock).not.toHaveBeenCalledWith('move_file_to_old', { filePath: beta.downloadSavePath });
-    await expect(getPendingUpdateInfo(beta.versionName, 'stable')).resolves.toEqual(replacement);
+    await expect(getPendingUpdateInfo(beta.versionName)).resolves.toEqual(replacement);
   });
 
   it.each(['present', 'missing', 'error'])('keeps a newer record when the previous file is %s', async result => {
