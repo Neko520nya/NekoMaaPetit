@@ -62,9 +62,9 @@ def ensure_clean():
 def cmd_delta(args):
     base = args.base
     deleted = git("diff", "--name-only", "--diff-filter=D", base, "HEAD").stdout.splitlines()
-    deleted = sorted(p for p in deleted if p.strip() and not p.startswith("tools/fork-delta"))
+    deleted = sorted(p for p in deleted if p.strip() and not p.startswith("tools/"))
     patch = git("diff", "--binary", "--no-renames", "--diff-filter=AMTCR", base, "HEAD", "--",
-                ".", ":!tools/fork-delta").stdout
+                ".", ":!tools").stdout
     DELTA_DIR.mkdir(parents=True, exist_ok=True)
     (DELTA_DIR / "deleted.txt").write_text("\n".join(deleted) + "\n", encoding="utf-8", newline="")
     (DELTA_DIR / "fork.patch").write_text(patch, encoding="utf-8", newline="")
