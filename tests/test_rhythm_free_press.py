@@ -10,13 +10,13 @@ import numpy as np
 from types import SimpleNamespace
 from unittest import mock
 
-from maapetit.agent import rhythm_charts, rhythm_vision as rv
-from maapetit.agent.action.assist import hands as hands_mod
-from maapetit.agent.action.assist.help import Look
-from maapetit.agent.action.assist.kinds.rhythm import Rhythm
-from maapetit.agent.action.assist.picture import Picture
-from maapetit.agent.daily.runtime import RESOURCE
-from maapetit.agent.rhythm_free_press import RhythmFreePress
+from nekomaapetit.agent import rhythm_charts, rhythm_vision as rv
+from nekomaapetit.agent.action.assist import hands as hands_mod
+from nekomaapetit.agent.action.assist.help import Look
+from nekomaapetit.agent.action.assist.kinds.rhythm import Rhythm
+from nekomaapetit.agent.action.assist.picture import Picture
+from nekomaapetit.agent.daily.runtime import RESOURCE
+from nekomaapetit.agent.rhythm_free_press import RhythmFreePress
 
 TEMPLATE = RESOURCE / "image" / "rhythm" / "free_press_w.png"
 
@@ -293,7 +293,7 @@ class TestTryingKeysBeforeASong(unittest.TestCase):
     def rhythm(self, vision: _Vision, seed: int = 3, *, wanted: bool = True, **stand_ins: object) -> Rhythm:
         self.logs: list[str] = []
         self.hands = SimpleNamespace(**{
-            "switched_on": lambda node, default=True: wanted if node == "MaaPetit_Assist_Rhythm_FreePress" else default,
+            "switched_on": lambda node, default=True: wanted if node == "NekoMaaPetit_Assist_Rhythm_FreePress" else default,
             "log": lambda message, detail=False: self.logs.append(message),
             "controller": object(), "window": SimpleNamespace(foreground=lambda: True), "pause": lambda seconds: True,
             "stopped": False, "stopped_by_now": False, **stand_ins,

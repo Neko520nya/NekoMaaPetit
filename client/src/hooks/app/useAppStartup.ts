@@ -43,7 +43,7 @@ import { loadLastPage } from '@/components/shell/pageMemory';
 import {
   defaultConfig,
   defaultWindowSize,
-  isValidMxuConfig,
+  isValidNekoConfig,
   parseGameServer,
 } from '@/types/config';
 import { serverForSource } from '@/catalog/aggregatorSource';
@@ -112,13 +112,13 @@ export function useAppStartup(
         setInterfaceTranslations(lang, trans);
       }
 
-      // 加载用户配置（mxu-{项目名}.json）- 从数据目录加载
+      // 加载用户配置（neko-{项目名}.json）- 从数据目录加载
       const projectName = result.interface.name;
       const loaded = await loadConfig(result.dataPath, projectName);
       let config = loaded.config;
 
       // loadConfig 已保证返回结构有效，这里再兜一层，避免任何路径把非法值传到下游
-      if (!isValidMxuConfig(config)) {
+      if (!isValidNekoConfig(config)) {
         log.error('配置结构异常，回退到默认配置');
         config = defaultConfig;
       }
@@ -170,7 +170,7 @@ export function useAppStartup(
       // 即便用户当前关闭，也传入配置以便后端缓存，用户在设置中开启时无需重启
       const sentryCfg = result.interface.telemetry?.sentry;
       if (sentryCfg?.dsn && !isTelemetryBlockedByBuild(result.interface)) {
-        const mxuVersion = typeof __MXU_VERSION__ !== 'undefined' ? __MXU_VERSION__ : '0.0.0';
+        const nekoVersion = typeof __NEKO_VERSION__ !== 'undefined' ? __NEKO_VERSION__ : '0.0.0';
         const appName = result.interface.name;
         const appVersion = result.interface.version ?? '0.0.0';
         const channel = config.settings.mirrorChyan?.channel ?? 'production';
@@ -179,7 +179,7 @@ export function useAppStartup(
           // 问文件，不问 store：没有自动流的文件不读进 store，玩家关掉了的在那里还是一开始的开着
           enabled: config.settings.helpImproveSoftware ?? true,
           routeTelemetryEnabled: false,
-          release: `MXU@${mxuVersion}+${appName}@${appVersion}`,
+          release: `NEKO@${nekoVersion}+${appName}@${appVersion}`,
           environment: sentryCfg.environment ?? channel,
           tracing: sentryCfg.tracing ?? true,
           tracesSampleRate: sentryCfg.traces_sample_rate ?? 1.0,
@@ -188,7 +188,7 @@ export function useAppStartup(
           failureUploadEndpoint: sentryCfg.failure_upload_endpoint ?? '',
           appName,
           appVersion,
-          mxuVersion,
+          nekoVersion,
         });
       }
 
@@ -419,7 +419,7 @@ export function useAppStartup(
                     label: t('framework.downloadFullPackage', '下载完整包'),
                     onClick: () => {
                       void import('@tauri-apps/plugin-opener')
-                        .then(({ openUrl }) => openUrl('https://github.com/architect9331/MaaPetit/releases'))
+                        .then(({ openUrl }) => openUrl('https://github.com/neko520nya/NekoMaaPetit/releases'))
                         .catch((error) => log.warn('打开下载页面失败:', error));
                     },
                   }

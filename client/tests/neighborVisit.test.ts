@@ -7,7 +7,7 @@ import { generateTaskPipelineOverride } from '@/tasks/pipelineOverride';
 it('passes the visible neighbor rows directly, ignoring old table controls', () => {
   const project: ProjectInterface = {
     interface_version: 2,
-    name: 'MaaPetit',
+    name: 'NekoMaaPetit',
     controller: [{ name: 'petit_windows', type: 'Win32' }],
     resource: [{ name: 'default', path: ['./resource'], controller: ['petit_windows'] }],
     ...JSON.parse(readFileSync(new URL('../../tasks/Routine.json', import.meta.url), 'utf8')),
@@ -31,7 +31,7 @@ it('passes the visible neighbor rows directly, ignoring old table controls', () 
     { id: 'visit', taskName: task.name, enabled: true, expanded: true, optionValues },
     project, 'petit_windows', 'default',
   ));
-  const params = overrides.at(-1).MaaPetit_NpcVisit.custom_action_param;
+  const params = overrides.at(-1).NekoMaaPetit_NpcVisit.custom_action_param;
   expect(params.target_mode).toBe('inline');
   expect(params.visit_accept_requests).toBe(true);
   expect(params.visit_call_names).toEqual({ yunguo: '闷果儿', rebeier: '热贝尔' });
@@ -42,7 +42,7 @@ it('passes the visible neighbor rows directly, ignoring old table controls', () 
       NpcVisit_Target: { type: 'select', caseName: 'rebeier' },
     } },
     project, 'petit_windows', 'default',
-  )).at(-1).MaaPetit_NpcVisit.custom_action_param;
+  )).at(-1).NekoMaaPetit_NpcVisit.custom_action_param;
   expect(single.target_mode).toBe('热贝尔');
   expect(single.visit_call_names).toEqual(params.visit_call_names);
   expect(single.visit_nicknames).toEqual(params.visit_nicknames);

@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from maapetit.agent.cooking.plans.l4.auto_cook import asked_for
-from maapetit.agent.cooking.plans.l4.options import PARAMS, Findings, RequestRefused
-from maapetit.agent.cooking.plans.l4.plan import read_plan
-from maapetit.agent.cooking.plans.l4.reserve import read_settings
-from maapetit.agent.cooking.recipe_facts import Recipes
+from nekomaapetit.agent.cooking.plans.l4.auto_cook import asked_for
+from nekomaapetit.agent.cooking.plans.l4.options import PARAMS, Findings, RequestRefused
+from nekomaapetit.agent.cooking.plans.l4.plan import read_plan
+from nekomaapetit.agent.cooking.plans.l4.reserve import read_settings
+from nekomaapetit.agent.cooking.recipe_facts import Recipes
 from tests.test_task_cases import Sent
 
 ROOT = Path(__file__).resolve().parents[1]
-NODE = "MaaPetit_AutoCook"
+NODE = "NekoMaaPetit_AutoCook"
 CASES = json.loads((Path(__file__).parent / "fixtures" / "plan_cases.json").read_text(encoding="utf-8"))
 SENT = pytest.mark.parametrize("sent", [case["sent"] for case in CASES], ids=[case["says"] for case in CASES])
 

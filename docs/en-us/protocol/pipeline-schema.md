@@ -1,6 +1,6 @@
 # Pipeline & Model Spec
 
-MaaFramework loads everything under `resource/` as a single resource bundle (`default`). Unlike purely declarative MAA projects where every click is chained in JSON, MaaPetit uses compact JSON entry nodes to receive `pipeline_override` parameters and delegates 3D movement, vision loops, and cooperative pause guards to Python custom actions.
+MaaFramework loads everything under `resource/` as a single resource bundle (`default`). Unlike purely declarative MAA projects where every click is chained in JSON, NekoMaaPetit uses compact JSON entry nodes to receive `pipeline_override` parameters and delegates 3D movement, vision loops, and cooperative pause guards to Python custom actions.
 
 ## `resource/` Directory Layout
 
@@ -34,11 +34,11 @@ resource/
 
 `petit_windows` sets `"display_short_side": 720` in `interface.json`. All `roi` rectangles (`[x, y, width, height]`) and template crops inside `resource/pipeline/*.json` and `resource/image/` use `1280x720` coordinates assuming a `16:9` viewport.
 
-When `GameDisplayProfile` is switched to `Fullscreen16x10` (`MaaPetit_DisplayProfile`), `agent/game_view.py` validates the `16:10` aspect ratio and maps UI anchor coordinates inside Python vision modules before clicking. Incompatible aspect ratios trigger `GameFrameSizeError` in `ForegroundSession.validate_frame()` before any recovery click can fire.
+When `GameDisplayProfile` is switched to `Fullscreen16x10` (`NekoMaaPetit_DisplayProfile`), `agent/game_view.py` validates the `16:10` aspect ratio and maps UI anchor coordinates inside Python vision modules before clicking. Incompatible aspect ratios trigger `GameFrameSizeError` in `ForegroundSession.validate_frame()` before any recovery click can fire.
 
 ## Pipeline JSON Files & Node Patterns
 
-MaaFramework merges all five `resource/pipeline/*.json` files (62 nodes total) into one flat namespace prefixed with `MaaPetit_`:
+MaaFramework merges all five `resource/pipeline/*.json` files (62 nodes total) into one flat namespace prefixed with `NekoMaaPetit_`:
 
 ### 1. Custom Action Entry Nodes (`common.json`, `exploration.json`, `start_game.json`)
 
@@ -46,10 +46,10 @@ Each user-facing task points its `entry` at a `DirectHit` node that invokes a Py
 
 ```json
 {
-  "MaaPetit_CoastalFishing": {
+  "NekoMaaPetit_CoastalFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.coastal_fishing",
+    "custom_action": "nekomaapetit.coastal_fishing",
     "custom_action_param": {
       "max_catches": 0,
       "bite_timeout": 18.0,
@@ -68,65 +68,65 @@ When a user changes an option in the UI, the option's `pipeline_override` overwr
 
 ### 2. Settings Carrier Nodes (`runtime_options.json`, `exploration.json`)
 
-Global options that affect every task (such as `FocusLostBehavior`, `GameDisplayProfile`, `MouseMotionSpeed`, and the 11 Resident Assist toggles) target carrier nodes bound to `"custom_action": "maapetit.feature_settings"`:
+Global options that affect every task (such as `FocusLostBehavior`, `GameDisplayProfile`, `MouseMotionSpeed`, and the 11 Resident Assist toggles) target carrier nodes bound to `"custom_action": "nekomaapetit.feature_settings"`:
 
-- `runtime_options.json`: `MaaPetit_FocusLost` (`mode: "pause"`), `MaaPetit_DisplayProfile` (`profile: "Windowed16x9"`), `MaaPetit_MouseMotion` (`speed: "instant"`).
-- `exploration.json`: `MaaPetit_Assist_Dialogue`, `MaaPetit_Assist_DialogueChoice`, `MaaPetit_Assist_Pickup`, `MaaPetit_Assist_PickupFilter`, `MaaPetit_Assist_Fishing`, `MaaPetit_Assist_AutoEat`, `MaaPetit_Assist_AutoJump`, `MaaPetit_Assist_AutoSprint`, `MaaPetit_Assist_AutoCatch`, `MaaPetit_Assist_AutoBug`, `MaaPetit_Assist_Rhythm`, `MaaPetit_Assist_Rhythm_Audio`, `MaaPetit_Assist_Rhythm_FreePress`, `MaaPetit_Assist_Cooking`, `MaaPetit_Assist_Crafting`, `MaaPetit_Assist_Footprints`, `MaaPetit_Assist_Encyclopedia`.
+- `runtime_options.json`: `NekoMaaPetit_FocusLost` (`mode: "pause"`), `NekoMaaPetit_DisplayProfile` (`profile: "Windowed16x9"`), `NekoMaaPetit_MouseMotion` (`speed: "instant"`).
+- `exploration.json`: `NekoMaaPetit_Assist_Dialogue`, `NekoMaaPetit_Assist_DialogueChoice`, `NekoMaaPetit_Assist_Pickup`, `NekoMaaPetit_Assist_PickupFilter`, `NekoMaaPetit_Assist_Fishing`, `NekoMaaPetit_Assist_AutoEat`, `NekoMaaPetit_Assist_AutoJump`, `NekoMaaPetit_Assist_AutoSprint`, `NekoMaaPetit_Assist_AutoCatch`, `NekoMaaPetit_Assist_AutoBug`, `NekoMaaPetit_Assist_Rhythm`, `NekoMaaPetit_Assist_Rhythm_Audio`, `NekoMaaPetit_Assist_Rhythm_FreePress`, `NekoMaaPetit_Assist_Cooking`, `NekoMaaPetit_Assist_Crafting`, `NekoMaaPetit_Assist_Footprints`, `NekoMaaPetit_Assist_Encyclopedia`.
 
-These carrier nodes return `RunResult(success=True)` if executed directly; their primary role is holding overridden `custom_action_param` JSON so any active Python session can query `client_config.node_action_params(context, "MaaPetit_FocusLost")` via `context.get_node_data()`.
+These carrier nodes return `RunResult(success=True)` if executed directly; their primary role is holding overridden `custom_action_param` JSON so any active Python session can query `client_config.node_action_params(context, "NekoMaaPetit_FocusLost")` via `context.get_node_data()`.
 
 ### 3. Configurable Keybind Nodes (`game_keys.json`)
 
-`game_keys.json` defines seven key nodes (`MaaPetit_Key_Phone`, `MaaPetit_Key_Map`, `MaaPetit_Key_Backpack`, `MaaPetit_Key_Menu`, `MaaPetit_Key_Interact`, `MaaPetit_Key_Jump`, `MaaPetit_Key_Skip`), all wired to `PressConfiguredKeyAction` with `{ "action": "<slot>", "key": "<default>" }`. Python helpers read or invoke these nodes so user keybind overrides apply consistently across menus and exploration.
+`game_keys.json` defines seven key nodes (`NekoMaaPetit_Key_Phone`, `NekoMaaPetit_Key_Map`, `NekoMaaPetit_Key_Backpack`, `NekoMaaPetit_Key_Menu`, `NekoMaaPetit_Key_Interact`, `NekoMaaPetit_Key_Jump`, `NekoMaaPetit_Key_Skip`), all wired to `PressConfiguredKeyAction` with `{ "action": "<slot>", "key": "<default>" }`. Python helpers read or invoke these nodes so user keybind overrides apply consistently across menus and exploration.
 
 ### 4. Declarative OCR & Combinator Nodes (`common.json`, `start_game.json`)
 
-- `common.json` provides reusable OCR probes (`MaaPetit_Daily_OCR`, `MaaPetit_RewardLayer`), an Escape helper (`MaaPetit_ReturnMain`, virtual key `27`), a template recognition prototype (`MaaPetit_UITemplate`), and `MaaPetit_Daily_Message` (`LogMessageAction`), which Python tasks call via `context.run_task("MaaPetit_Daily_Message", ...)` to push live `Node.Action.Starting` status lines to the client UI.
-- `start_game.json` uses MaaFramework v5 `And` (`all_of`, `box_index`) and `Or` (`any_of`) recognition combinators (`MaaPetit_StartGame_UpdateDialog`, `MaaPetit_StartGame_UpdateConfirm`, `MaaPetit_StartGame_UpdateNext`, `MaaPetit_StartGame_RestartConfirm`) to detect in-game resource update prompts, click confirm buttons, and wait for login or main-screen arrival.
+- `common.json` provides reusable OCR probes (`NekoMaaPetit_Daily_OCR`, `NekoMaaPetit_RewardLayer`), an Escape helper (`NekoMaaPetit_ReturnMain`, virtual key `27`), a template recognition prototype (`NekoMaaPetit_UITemplate`), and `NekoMaaPetit_Daily_Message` (`LogMessageAction`), which Python tasks call via `context.run_task("NekoMaaPetit_Daily_Message", ...)` to push live `Node.Action.Starting` status lines to the client UI.
+- `start_game.json` uses MaaFramework v5 `And` (`all_of`, `box_index`) and `Or` (`any_of`) recognition combinators (`NekoMaaPetit_StartGame_UpdateDialog`, `NekoMaaPetit_StartGame_UpdateConfirm`, `NekoMaaPetit_StartGame_UpdateNext`, `NekoMaaPetit_StartGame_RestartConfirm`) to detect in-game resource update prompts, click confirm buttons, and wait for login or main-screen arrival.
 
 ## Registered Custom Actions & Recognitions
 
 All Python extensions register through decorators in `agent/registration.py` (`@agent_action` and `@agent_recognition`) when `agent/main.py` imports the 12 modules under `agent/action/` and 1 module under `agent/recognition/`.
 
-Custom actions live in the `maapetit.*` namespace, beside a few PascalCase utility and placeholder actions; the table below lists them. There is one custom recognition, `maapetit.ui_template`.
+Custom actions live in the `nekomaapetit.*` namespace, beside a few PascalCase utility and placeholder actions; the table below lists them. There is one custom recognition, `nekomaapetit.ui_template`.
 
 ### Custom Actions (`@agent_action`)
 
 | Registration Name | Python Class | Source File | Flags / Telemetry | Responsibility |
 | --- | --- | --- | --- | --- |
-| `maapetit.start_game` | `StartGameAction` | `agent/action/start_game.py` | `stop_on_failure=True` | Launches official launcher/game, handles patches and login, aborts queue on failure |
-| `maapetit.close_game` | `CloseGameAction` | `agent/action/close_game.py` | Standard | Closes game window gracefully, with optional timeout force-kill |
-| `maapetit.claim_mail` | `ClaimMailAction` | `agent/action/claim_tasks.py` | Standard | Opens Mailbox, claims attachments, optionally deletes read mail |
-| `maapetit.claim_events` | `ClaimEventsAction` | `agent/action/claim_tasks.py` | Standard | Claims Event Center check-ins and available event tabs |
-| `maapetit.claim_footprints` | `ClaimFootprintsAction` | `agent/action/claim_tasks.py` | Standard | Claims Loomix Footprints daily tasks and milestone rewards |
-| `maapetit.claim_encyclopedia` | `ClaimEncyclopediaAction` | `agent/action/claim_tasks.py` | Standard | Claims new discovery rewards across Omnidex categories |
-| `maapetit.claim_bazaar_daily` | `ClaimBazaarDailyAction` | `agent/action/claim_tasks.py` | Standard | Travels to Galactic Bazaar and completes daily social claims |
-| `maapetit.auto_navigate` | `AutoNavigateAction` | `agent/action/claim_tasks.py` | Standard | 3D navigation to Galactic Bazaar (via Elsasani), Elsasani, or custom Neighbor |
-| `maapetit.redeem_codes` | `RedeemCodesAction` | `agent/action/claim_tasks.py` | Standard | Redeems built-in launch codes and user-supplied gift codes |
-| `maapetit.coastal_fishing` | `CoastalFishingAction` | `agent/action/coastal_fishing.py` | Standard | Coastal patrol sprint, coastline segmentation, smooth 180-deg turn, `M`-map return to sea, and fishing (supports `patrol_only: true` via `MaaPetit_CoastalPatrolTest`) |
-| `maapetit.bazaar_bridge_fishing` | `BazaarBridgeFishingAction` | `agent/action/bazaar_bridge_fishing.py` | Standard | Galactic Bazaar H-bridge patrol fishing with player-competition avoidance |
-| `maapetit.next.cooking_inventory_scan` | `CookingInventoryScanAction` | `agent/cooking/wiring/inventory_scan.py` | Standard | Refactored experimental task: opens All in Free Cook, reads each ingredient's type, stars and count page by page, and writes them to `cache/inventory-scan.json`, from where the client saves them to the account's cooking record when the task has ended; selects a stack it does not recognize to read its name and takes it out of the tray again, without using ingredients or cooking |
-| `maapetit.next.cooking_recipe_scan` | `CookingRecipeScanAction` | `agent/cooking/wiring/recipe_scan.py` | Standard | Refactored experimental task: opens the four recipe tabs, names dishes from their card pictures (checking one card first), reads proficiency, and writes them to `cache/recipe-scan.json`, from where the client saves them to the account's cooking record when the task has ended; it does not cook |
-| `maapetit.next.auto_cook` | `AutoCookNextAction` | `agent/cooking/wiring/auto_cook.py` | Standard | Auto-Cooking (`MaaPetit_AutoCook`): cooks the selected dish or a recipe list in turn, splits the portions into rounds or stops after a number of rounds, can put chosen ingredients into slots, and checks the quality range before cooking |
-| `maapetit.next.value_cook` | `ValueCookNextAction` | `agent/cooking/wiring/value_cook.py` | Standard | Best-Value Cooking (`MaaPetit_ValueCook`): reads the ingredients the selected Perfect dish can use, cooks the combinations whose sale price gains the most from rounding first, and moves on when an ingredient runs out; can also only write the plan |
-| `maapetit.next.album_scan` | `AlbumScanAction` | `agent/album/wiring/album_scan.py` | Standard | Used by **Sync Album** in the client: from the Omnidex home page, pages through the creature, plant, dish, furniture and outfit tabs, reads the names of collected items, and writes them to `cache/album-sync.json`; it only looks and scrolls |
-| `maapetit.next.bag_scan` | `BackpackScanAction` | `agent/backpack/wiring/backpack_scan.py` | Standard | Used by **Scan Backpack** in the client: opens the backpack, pages through the chosen tabs (`tabs`: `consumables`, `planting`, `creatures`, `clothing`, `furniture`, `others`), names items by the icons of the optional icon pack or those the client downloaded and by the pictures earlier scans kept, furniture and clothing also by their order, selects the ones left to read their names in the details, reads the number in the corner and a creature's stars, and writes them to `cache/bag-scan.json`; it only looks, scrolls, and selects items |
-| `maapetit.neighbor_scan` | `NeighborScanAction` | `agent/neighbors/wiring/neighbor_scan.py` | Standard | Scans gift preferences: opens the neighbor profiles in Starbay, goes from the first neighbor to the last, reads which loved, liked and disliked gifts are unlocked, and writes them to `cache/neighbor-scan.json`; leaves out what it cannot tell for certain, and only looks |
-| `maapetit.craft_queue` | `CraftQueueAction` | `agent/crafting/wiring/craft_queue.py` | Standard | Used by **Auto-Craft** on the furniture page of the client: with the furniture list of the DIY Bench opened by the player, works `queue` (`id`, `name`, `count` for each entry) from the top, finds each piece by its name, sets the count with minus and plus, confirms, checks the result page, and writes the progress to `cache/craft-queue.json`, along with the names of the pieces the list marked as crafted before (`crafted`) and as in the backpack (`carried`); makes as many as the materials allow, and stops when no result shows |
-| `maapetit.exploration` | `ExplorationAction` | `agent/action/exploration.py` | Standard | Resident Assist background loop driving all 11 exploration helpers |
-| `maapetit.feature_settings` | `FeatureSettingsAction` | `agent/action/daily_config.py` | Telemetry-silent | No-op carrier action storing `pipeline_override` settings on `MaaPetit_FocusLost`, `MaaPetit_DisplayProfile`, `MaaPetit_MouseMotion`, and `MaaPetit_Assist_*` |
-| `maapetit.daily_module` | `DailyModuleAction` | `agent/action/daily_tasks.py` | Standard | Dispatches single `[daily]` placeholder modules (`crop_market`, `galactic_bazaar`) |
-| `maapetit.shop_item_scan` | `ShopItemScanAction` | `agent/action/shop_item_scan.py` | Standard | Runs the Glenn's Goods item-scan key pipeline, including title/item OCR and aggregator publishing |
-| `maapetit.game_key` | `GameKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Resolves and sends configured logical game key actions |
-| `PressConfiguredKeyAction` | `PressConfiguredKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Sends the key configured on `MaaPetit_Key_*` nodes in `game_keys.json` |
-| `LogMessageAction` | `LogMessageAction` | `agent/action/daily_config.py` | Telemetry-silent | Writes `message` to `message_log` via `MaaPetit_Daily_Message` |
-| `DailyRoutineAction` | `DailyRoutineAction` | `agent/action/daily_tasks.py` | `stop_on_failure=True` | Orchestrator for the `[daily]` development placeholder (`MaaPetit_DailyRoutine`) |
+| `nekomaapetit.start_game` | `StartGameAction` | `agent/action/start_game.py` | `stop_on_failure=True` | Launches official launcher/game, handles patches and login, aborts queue on failure |
+| `nekomaapetit.close_game` | `CloseGameAction` | `agent/action/close_game.py` | Standard | Closes game window gracefully, with optional timeout force-kill |
+| `nekomaapetit.claim_mail` | `ClaimMailAction` | `agent/action/claim_tasks.py` | Standard | Opens Mailbox, claims attachments, optionally deletes read mail |
+| `nekomaapetit.claim_events` | `ClaimEventsAction` | `agent/action/claim_tasks.py` | Standard | Claims Event Center check-ins and available event tabs |
+| `nekomaapetit.claim_footprints` | `ClaimFootprintsAction` | `agent/action/claim_tasks.py` | Standard | Claims Loomix Footprints daily tasks and milestone rewards |
+| `nekomaapetit.claim_encyclopedia` | `ClaimEncyclopediaAction` | `agent/action/claim_tasks.py` | Standard | Claims new discovery rewards across Omnidex categories |
+| `nekomaapetit.claim_bazaar_daily` | `ClaimBazaarDailyAction` | `agent/action/claim_tasks.py` | Standard | Travels to Galactic Bazaar and completes daily social claims |
+| `nekomaapetit.auto_navigate` | `AutoNavigateAction` | `agent/action/claim_tasks.py` | Standard | 3D navigation to Galactic Bazaar (via Elsasani), Elsasani, or custom Neighbor |
+| `nekomaapetit.redeem_codes` | `RedeemCodesAction` | `agent/action/claim_tasks.py` | Standard | Redeems built-in launch codes and user-supplied gift codes |
+| `nekomaapetit.coastal_fishing` | `CoastalFishingAction` | `agent/action/coastal_fishing.py` | Standard | Coastal patrol sprint, coastline segmentation, smooth 180-deg turn, `M`-map return to sea, and fishing (supports `patrol_only: true` via `NekoMaaPetit_CoastalPatrolTest`) |
+| `nekomaapetit.bazaar_bridge_fishing` | `BazaarBridgeFishingAction` | `agent/action/bazaar_bridge_fishing.py` | Standard | Galactic Bazaar H-bridge patrol fishing with player-competition avoidance |
+| `nekomaapetit.next.cooking_inventory_scan` | `CookingInventoryScanAction` | `agent/cooking/wiring/inventory_scan.py` | Standard | Refactored experimental task: opens All in Free Cook, reads each ingredient's type, stars and count page by page, and writes them to `cache/inventory-scan.json`, from where the client saves them to the account's cooking record when the task has ended; selects a stack it does not recognize to read its name and takes it out of the tray again, without using ingredients or cooking |
+| `nekomaapetit.next.cooking_recipe_scan` | `CookingRecipeScanAction` | `agent/cooking/wiring/recipe_scan.py` | Standard | Refactored experimental task: opens the four recipe tabs, names dishes from their card pictures (checking one card first), reads proficiency, and writes them to `cache/recipe-scan.json`, from where the client saves them to the account's cooking record when the task has ended; it does not cook |
+| `nekomaapetit.next.auto_cook` | `AutoCookNextAction` | `agent/cooking/wiring/auto_cook.py` | Standard | Auto-Cooking (`NekoMaaPetit_AutoCook`): cooks the selected dish or a recipe list in turn, splits the portions into rounds or stops after a number of rounds, can put chosen ingredients into slots, and checks the quality range before cooking |
+| `nekomaapetit.next.value_cook` | `ValueCookNextAction` | `agent/cooking/wiring/value_cook.py` | Standard | Best-Value Cooking (`NekoMaaPetit_ValueCook`): reads the ingredients the selected Perfect dish can use, cooks the combinations whose sale price gains the most from rounding first, and moves on when an ingredient runs out; can also only write the plan |
+| `nekomaapetit.next.album_scan` | `AlbumScanAction` | `agent/album/wiring/album_scan.py` | Standard | Used by **Sync Album** in the client: from the Omnidex home page, pages through the creature, plant, dish, furniture and outfit tabs, reads the names of collected items, and writes them to `cache/album-sync.json`; it only looks and scrolls |
+| `nekomaapetit.next.bag_scan` | `BackpackScanAction` | `agent/backpack/wiring/backpack_scan.py` | Standard | Used by **Scan Backpack** in the client: opens the backpack, pages through the chosen tabs (`tabs`: `consumables`, `planting`, `creatures`, `clothing`, `furniture`, `others`), names items by the icons of the optional icon pack or those the client downloaded and by the pictures earlier scans kept, furniture and clothing also by their order, selects the ones left to read their names in the details, reads the number in the corner and a creature's stars, and writes them to `cache/bag-scan.json`; it only looks, scrolls, and selects items |
+| `nekomaapetit.neighbor_scan` | `NeighborScanAction` | `agent/neighbors/wiring/neighbor_scan.py` | Standard | Scans gift preferences: opens the neighbor profiles in Starbay, goes from the first neighbor to the last, reads which loved, liked and disliked gifts are unlocked, and writes them to `cache/neighbor-scan.json`; leaves out what it cannot tell for certain, and only looks |
+| `nekomaapetit.craft_queue` | `CraftQueueAction` | `agent/crafting/wiring/craft_queue.py` | Standard | Used by **Auto-Craft** on the furniture page of the client: with the furniture list of the DIY Bench opened by the player, works `queue` (`id`, `name`, `count` for each entry) from the top, finds each piece by its name, sets the count with minus and plus, confirms, checks the result page, and writes the progress to `cache/craft-queue.json`, along with the names of the pieces the list marked as crafted before (`crafted`) and as in the backpack (`carried`); makes as many as the materials allow, and stops when no result shows |
+| `nekomaapetit.exploration` | `ExplorationAction` | `agent/action/exploration.py` | Standard | Resident Assist background loop driving all 11 exploration helpers |
+| `nekomaapetit.feature_settings` | `FeatureSettingsAction` | `agent/action/daily_config.py` | Telemetry-silent | No-op carrier action storing `pipeline_override` settings on `NekoMaaPetit_FocusLost`, `NekoMaaPetit_DisplayProfile`, `NekoMaaPetit_MouseMotion`, and `NekoMaaPetit_Assist_*` |
+| `nekomaapetit.daily_module` | `DailyModuleAction` | `agent/action/daily_tasks.py` | Standard | Dispatches single `[daily]` placeholder modules (`crop_market`, `galactic_bazaar`) |
+| `nekomaapetit.shop_item_scan` | `ShopItemScanAction` | `agent/action/shop_item_scan.py` | Standard | Runs the Glenn's Goods item-scan key pipeline, including title/item OCR and aggregator publishing |
+| `nekomaapetit.game_key` | `GameKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Resolves and sends configured logical game key actions |
+| `PressConfiguredKeyAction` | `PressConfiguredKeyAction` | `agent/action/game_key.py` | Telemetry-silent | Sends the key configured on `NekoMaaPetit_Key_*` nodes in `game_keys.json` |
+| `LogMessageAction` | `LogMessageAction` | `agent/action/daily_config.py` | Telemetry-silent | Writes `message` to `message_log` via `NekoMaaPetit_Daily_Message` |
+| `DailyRoutineAction` | `DailyRoutineAction` | `agent/action/daily_tasks.py` | `stop_on_failure=True` | Orchestrator for the `[daily]` development placeholder (`NekoMaaPetit_DailyRoutine`) |
 | `InspectUIAction` | `InspectUIAction` | `agent/action/daily_tasks.py` | Telemetry-silent | Captures tagged UI frames and OCR dumps for `inspect_daily_ui` (`developer` group) |
 
 > [!NOTE]
-> `agent/registration.py` also lists `"maapetit.daily_config"` in `_TELEMETRY_SILENT_ACTIONS` alongside `LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `maapetit.feature_settings`, and `maapetit.game_key` as reserved silent names. `maapetit.shop_item_scan` is a user-facing task and is not telemetry-silent.
+> `agent/registration.py` also lists `"nekomaapetit.daily_config"` in `_TELEMETRY_SILENT_ACTIONS` alongside `LogMessageAction`, `InspectUIAction`, `PressConfiguredKeyAction`, `nekomaapetit.feature_settings`, and `nekomaapetit.game_key` as reserved silent names. `nekomaapetit.shop_item_scan` is a user-facing task and is not telemetry-silent.
 
-### Custom Recognition (`maapetit.ui_template`)
+### Custom Recognition (`nekomaapetit.ui_template`)
 
 `UITemplateRecognition` (`agent/recognition/ui_template.py`) performs brightness-thresholded or HSV color-filtered template matching via `cv2.matchTemplate(..., cv2.TM_CCORR_NORMED)` against assets inside `resource/image/`.
 

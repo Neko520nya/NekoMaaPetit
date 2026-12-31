@@ -1,39 +1,39 @@
 # Developer Overview
 
-MaaPetit is a desktop assistant for Petit Planet with Windows x64 and experimental Linux x86_64 support. It uses Tauri 2 (Rust + React 19), MaaFramework 5.14.2, and an embedded Python 3.12.10 Agent. Every external dependency, native DLL, Python wheel, and OCR model is pinned by version and SHA-256 so local and CI builds produce identical runtime layouts.
+NekoMaaPetit is a desktop assistant for Petit Planet with Windows x64 and experimental Linux x86_64 support. It uses Tauri 2 (Rust + React 19), MaaFramework 5.14.2, and an embedded Python 3.12.10 Agent. Every external dependency, native DLL, Python wheel, and OCR model is pinned by version and SHA-256 so local and CI builds produce identical runtime layouts.
 
 ## Repository Layout
 
 ```text
-MaaPetit/
-├── src/maapetit/           # Python 3.12 package: agent/, mcp/, paths.py
+NekoMaaPetit/
+├── src/nekomaapetit/           # Python 3.12 package: agent/, mcp/, paths.py
 │   └── agent/              # The agent
 │       ├── cooking/ backpack/ album/ crafting/ neighbors/    # one package for each place in the game
 │       ├── action/         # tasks that move the character or hold keys down, Resident Assist
 │       ├── shared/         # items, accounts, screens that show up in more than one place
 │       └── layers/         # how to look at the screen, how to click, how to page through a list
-├── ai/                     # Setup skill (skills/maapetit-setup/) & deprecated mcp_server.py shim
+├── ai/                     # Setup skill (skills/nekomaapetit-setup/) & deprecated mcp_server.py shim
 ├── build/                  # runtime.lock.json, resource-models.lock.json, update-mirrors.json
 ├── client/
 │   ├── src/                # React 19 + TypeScript + Zustand UI and offline workbenches
 │   └── src-tauri/          # Rust host
-│       ├── src/            # The desktop program mxu: windows, tray, overlays
+│       ├── src/            # The desktop program neko: windows, tray, overlays
 │       └── crates/
-│           ├── maapetit-account/       # player records, statistics, redeem codes
-│           ├── maapetit-aggregator/    # community market
-│           ├── maapetit-app/           # task planning, schedules, results
-│           ├── maapetit-assets/        # images a browser may see
-│           ├── maapetit-config/        # configuration, backups, secrets
-│           ├── maapetit-core/          # start and exit, log export, cleanup
-│           ├── maapetit-daemon/        # maapetitd, the service without a window
-│           ├── maapetit-game-time/     # the time of each game server
-│           ├── maapetit-island/        # Dynamic Island
-│           ├── maapetit-maa/           # game window, running tasks, events
-│           ├── maapetit-notification/  # notifications
-│           ├── maapetit-routes/        # routes drawn by the player
-│           ├── maapetit-telemetry/     # reports and diagnostics
-│           ├── maapetit-update/        # updates and installation
-│           ├── maapetit-web/           # the interface for pages and browsers, pairing
+│           ├── nekomaapetit-account/       # player records, statistics, redeem codes
+│           ├── nekomaapetit-aggregator/    # community market
+│           ├── nekomaapetit-app/           # task planning, schedules, results
+│           ├── nekomaapetit-assets/        # images a browser may see
+│           ├── nekomaapetit-config/        # configuration, backups, secrets
+│           ├── nekomaapetit-core/          # start and exit, log export, cleanup
+│           ├── nekomaapetit-daemon/        # nekomaapetitd, the service without a window
+│           ├── nekomaapetit-game-time/     # the time of each game server
+│           ├── nekomaapetit-island/        # Dynamic Island
+│           ├── nekomaapetit-maa/           # game window, running tasks, events
+│           ├── nekomaapetit-notification/  # notifications
+│           ├── nekomaapetit-routes/        # routes drawn by the player
+│           ├── nekomaapetit-telemetry/     # reports and diagnostics
+│           ├── nekomaapetit-update/        # updates and installation
+│           ├── nekomaapetit-web/           # the interface for pages and browsers, pairing
 │           └── system/                 # HDR capture, mouse guard, credential store, file access
 ├── docs/                   # Bilingual documentation tree (zh-cn/, en-us/, images/, nav.json)
 ├── licenses/               # Upstream license texts (including MaaFramework LGPL-3.0)
@@ -66,11 +66,11 @@ MaaPetit/
 ## Reading Path
 
 1. [Architecture](architecture.md): Understand how the React frontend, Tauri Rust host, HDR WGC FP16 capture proxy, MaaFramework Tasker, Python Agent, local web server, and telemetry boundaries fit together.
-2. [Build & Packaging](build.md): Set up a Windows x64 build machine, run `scripts/build.ps1` actions, and hot-sync a compiled `MaaPetit.exe` locally.
+2. [Build & Packaging](build.md): Set up a Windows x64 build machine, run `scripts/build.ps1` actions, and hot-sync a compiled `NekoMaaPetit.exe` locally.
 3. [Custom Agent Guide](custom-agent.md): Add a new task, register `@agent_action` or `@agent_recognition` classes, handle `720p` coordinates and cooperative focus pauses, reuse `agent/navigation/`, and run CPU ONNX inference via `ort_ctypes`.
 4. [Game Audio Capture](game-audio.md): Let a task listen to the game with the shared `GameAudioCapture` (process or system loopback), read 20 ms blocks, and understand what their timestamps mean.
 5. [Where Code Goes](layered-framework.md): Look here before you change a page of the client or a layered task of the agent: where a new file goes, who decides what you want to change, and what there is ready-made. Search for the word and read that row. Then, for cooking code, the [Cooking Framework](cooking-framework.md): the shared structure of the cooking features (account record, workbench, scanning and cooking on the Agent layered framework), what is implemented, and what is planned. For Scan Backpack and furniture Auto-Craft, the [Handbook Tasks](handbook-tasks.md).
-6. [Protocol Overview](../protocol/README.md): Look up exact keys in `interface.json`, `resource/pipeline/*.json`, and `src/maapetit/mcp/`.
+6. [Protocol Overview](../protocol/README.md): Look up exact keys in `interface.json`, `resource/pipeline/*.json`, and `src/nekomaapetit/mcp/`.
 7. [Testing, CI & Release](testing-and-ci.md): Run `pytest` and `scripts/release.py check`, inspect GitHub Actions workflows, and review incremental patch generation and mirror speed-testing.
 8. [Contributing & PR Guide](contributing.md), [Permanent Non-Goals Statement](non-goals.md), and [Documentation Guidelines](documentation-guidelines.md): Check permanent project boundaries first, then follow branch scope rules, three-file client version sync, in-game verification requirements, and bilingual doc parity rules.
 9. Read [Notification Architecture](notification-architecture.md) before adding an event or channel. See [External Notification Delivery IPC v2](notification-delivery-ipc.md) for commands, segment results, and delivery history.

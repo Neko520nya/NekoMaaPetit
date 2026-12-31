@@ -4,8 +4,8 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent.action import npc_visit as visit
-from maapetit.agent.action import visit_matrix as matrix
+from nekomaapetit.agent.action import npc_visit as visit
+from nekomaapetit.agent.action import visit_matrix as matrix
 
 
 def test_matrix_day_and_account(tmp_path, monkeypatch):
@@ -174,7 +174,7 @@ def test_batch_skips_completed_tasks_and_recovers_only_between_interactions(tmp_
 def test_unknown_quiz_image_masks_uid_before_crop(tmp_path, monkeypatch):
     import cv2
 
-    from maapetit.agent.action import visit_quiz
+    from nekomaapetit.agent.action import visit_quiz
 
     monkeypatch.setattr(visit_quiz, "RESOURCE", tmp_path / "resource")
     frame = np.full((720, 1280, 3), 255, np.uint8)
@@ -252,7 +252,7 @@ def test_mixed_gifts_do_not_widen_furniture_filter():
 def test_budget_moves_to_second_item_after_two_scrolls(monkeypatch):
     import numpy as np
     from unittest.mock import Mock
-    from maapetit.agent.action import visit_inventory as inv
+    from nekomaapetit.agent.action import visit_inventory as inv
 
     items = ("裁荷长凳", "暖黄新草盆栽")
     runtime = Mock(stopped=False, capture_vertical_scale=1.0, capture_horizontal_scale=1.0)
@@ -294,7 +294,7 @@ def test_daily_stones_survive_reservation_and_resume(tmp_path, monkeypatch):
 @pytest.mark.parametrize("name", visit.gifts.catalog()["priority"])
 def test_budget_icons_on_dark_slots(name):
     import cv2
-    from maapetit.agent.action import visit_inventory as inv
+    from nekomaapetit.agent.action import visit_inventory as inv
 
     # Use the built-in icon, resized and blurred on a different slot background.
     frame = np.full((720, 1280, 3), (202, 220, 230), np.uint8)
@@ -310,12 +310,12 @@ def test_budget_icons_on_dark_slots(name):
 @pytest.mark.parametrize("full,expected_pages", [(True, 5), (False, 3)])
 def test_budget_last_item_search_limit_and_name_check(monkeypatch, tmp_path, full, expected_pages):
     import cv2
-    from maapetit.agent.action import visit_inventory as inv
+    from nekomaapetit.agent.action import visit_inventory as inv
 
     item = "暖黄新草盆栽"
     runtime = Mock(stopped=False, capture_vertical_scale=1.0, capture_horizontal_scale=1.0)
     runtime.capture.return_value = np.zeros((720, 1280, 3), dtype=np.uint8)
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("NEKOMAAPETIT_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(inv, "_filter_furniture", lambda *args: True)
     monkeypatch.setattr(inv, "_match", lambda *args, **kwargs: True)
     monkeypatch.setattr(inv, "_recipient_matches", lambda *args: True)
@@ -387,7 +387,7 @@ def test_late_result_cannot_overwrite_reset_or_new_reservation(tmp_path, monkeyp
 
 
 def test_map_sync_preserves_completed_results(tmp_path, monkeypatch):
-    from maapetit.agent.action.visit_map_status import sync_card
+    from nekomaapetit.agent.action.visit_map_status import sync_card
 
     monkeypatch.setattr(matrix, "account_state_path", lambda: tmp_path / "account.json")
     monkeypatch.setattr(matrix, "account", lambda: "test")
@@ -402,7 +402,7 @@ def test_map_sync_preserves_completed_results(tmp_path, monkeypatch):
 
 
 def test_map_tracking_stops_when_no_work_left(tmp_path, monkeypatch):
-    from maapetit.agent.action import visit_navigation as nav
+    from nekomaapetit.agent.action import visit_navigation as nav
 
     monkeypatch.setattr(matrix, "account_state_path", lambda: tmp_path / "account.json")
     monkeypatch.setattr(matrix, "account", lambda: "test")
@@ -446,7 +446,7 @@ def test_visit_panel_released_on_return_or_stop(monkeypatch, stopped):
 
 
 def test_report_reset_releases_map_sync_but_invalidates_old_submission(tmp_path, monkeypatch):
-    from maapetit.agent.action.visit_map_status import sync_card
+    from nekomaapetit.agent.action.visit_map_status import sync_card
 
     monkeypatch.setattr(matrix, "account_state_path", lambda: tmp_path / "account.json")
     monkeypatch.setattr(matrix, "account", lambda: "test")
@@ -494,7 +494,7 @@ def test_neighbor_scan_propagates_cancellation(monkeypatch, mode, error):
 
 
 def test_cannot_open_map_skips_other_portrait_strategies(monkeypatch):
-    from maapetit.agent.action import visit_navigation as nav
+    from nekomaapetit.agent.action import visit_navigation as nav
 
     rt = Mock(stopped=False, capture_vertical_scale=1.0, capture_horizontal_scale=1.0)
     ledger = NS(roster=("云果",), data={}, valid=lambda: True)
@@ -509,7 +509,7 @@ def test_cannot_open_map_skips_other_portrait_strategies(monkeypatch):
 
 @pytest.mark.parametrize("reason, attempts", [("map_unavailable", 1), ("portrait_miss", 2)])
 def test_only_retry_map_search_when_map_available(monkeypatch, reason, attempts):
-    from maapetit.agent.action import visit_navigation as nav
+    from nekomaapetit.agent.action import visit_navigation as nav
 
     rt = Mock(stopped=False, capture_vertical_scale=1.0, capture_horizontal_scale=1.0)
     ledger = NS(roster=("云果",), data={}, valid=lambda: True)

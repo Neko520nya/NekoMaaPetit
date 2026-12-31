@@ -13,7 +13,7 @@ import { consumeLabelLines } from '@/services/itemLabels';
 import { EXPLORATION_INSTANCE_ID } from '@/types/exploration';
 import { loggers } from '@/utils/logger';
 import i18n, { getInterfaceLangKey } from '@/i18n';
-import { getMxuSpecialTask } from '@/tasks';
+import { getNekoSpecialTask } from '@/tasks';
 import { isDesktopWindowControllerType, getLinuxDeviceName } from '@/services/controller';
 import * as wsService from '@/services/wsService';
 import {
@@ -42,12 +42,12 @@ async function dispatchFocusNotification(message: string) {
   try {
     if (!('Notification' in window)) return;
     if (Notification.permission === 'granted') {
-      new Notification('MXU', { body: message });
+      new Notification('NEKO', { body: message });
     } else if (Notification.permission !== 'denied' && !focusNotificationPermissionRequested) {
       focusNotificationPermissionRequested = true;
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        new Notification('MXU', { body: message });
+        new Notification('NEKO', { body: message });
       }
     }
   } catch (error) {
@@ -242,7 +242,7 @@ export function useMaaCallbackLogger() {
 
           // 回调所属实例可能与用户当前查看的页签不同。
           const state = useAppStore.getState();
-          const explorationEvent = details.entry === 'MaaPetit_Exploration' ||
+          const explorationEvent = details.entry === 'NekoMaaPetit_Exploration' ||
             (details.task_id !== undefined && state.maaTaskIdMapping[EXPLORATION_INSTANCE_ID]?.[details.task_id]);
           const owner = message.startsWith('Tasker.Task.')
             ? taskCallbackOwner(state.maaTaskIdMapping, details.task_id, sourceInstanceId)
@@ -329,8 +329,8 @@ function getTaskDisplayName(
       if (selectedTask) {
         if (selectedTask.customName) return selectedTask.customName;
 
-        // 检查是否为 MXU 特殊任务（使用 i18n.t 翻译 label）
-        const specialTask = getMxuSpecialTask(selectedTask.taskName);
+        // 检查是否为 NEKO 特殊任务（使用 i18n.t 翻译 label）
+        const specialTask = getNekoSpecialTask(selectedTask.taskName);
         if (specialTask?.taskDef.label) {
           return i18n.t(specialTask.taskDef.label);
         }

@@ -29,7 +29,7 @@ interface ImportableInterface {
   preset?: PresetItem[];
   /** v2.4.0: 支持导入 group */
   group?: GroupItem[];
-  /** MXU 扩展：支持导入 setting */
+  /** NEKO 扩展：支持导入 setting */
   setting?: InterfaceSettingSection[];
   /** v2.7.0: 支持导入 pretask */
   pretask?: PretaskItem | PretaskItem[];
@@ -39,7 +39,7 @@ export interface LoadResult {
   interface: ProjectInterface;
   translations: Record<string, Record<string, string>>;
   basePath: string;
-  dataPath: string; // 数据目录（macOS: ~/Library/Application Support/MXU/，其他平台同 basePath）
+  dataPath: string; // 数据目录（macOS: ~/Library/Application Support/NEKO/，其他平台同 basePath）
   webServerPort?: number; // 后端 Web 服务器实际监听端口（浏览器模式下用于 WS 直连）
   backendOS?: string; // 后端真实 OS（用于控制器过滤、更新匹配等；Tauri/HTTP 路径填充，dev 预览为空）
   backendArch?: string; // 后端真实架构
@@ -56,7 +56,7 @@ async function getExeDir(): Promise<string> {
 
 /**
  * 获取应用数据目录的绝对路径（Tauri 环境）
- * - macOS: ~/Library/Application Support/MXU/
+ * - macOS: ~/Library/Application Support/NEKO/
  * - Windows/Linux: exe 所在目录
  */
 async function getDataDir(): Promise<string> {
@@ -258,7 +258,7 @@ function mergeImported(pi: ProjectInterface, imported: ImportableInterface): voi
     log.info(`合并了 ${Object.keys(imported.option).length} 个导入的 option`);
   }
 
-  // MXU 扩展：合并 setting 数组（追加到末尾，保持导入顺序）
+  // NEKO 扩展：合并 setting 数组（追加到末尾，保持导入顺序）
   if (imported.setting && imported.setting.length > 0) {
     pi.setting = [...(pi.setting || []), ...imported.setting];
     log.info(`合并了 ${imported.setting.length} 个导入的 setting`);

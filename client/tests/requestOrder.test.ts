@@ -64,9 +64,9 @@ it('lists a backup made while the page was still looking which there are', async
   await asked[0].answer([]);
   await settled();
   expect(whatWasAsked().slice(1)).toEqual(['POST /config/backups']);
-  await asked[1].answer('mxu-MaaPetit.20261227-120000.json');
+  await asked[1].answer('neko-NekoMaaPetit.20261227-120000.json');
   await settled();
-  await asked[2].answer(['mxu-MaaPetit.20261227-120000.json']);
+  await asked[2].answer(['neko-NekoMaaPetit.20261227-120000.json']);
   await settled();
   expect(button('transfer.restore')).toBeDefined();
   await act(async () => root.unmount());

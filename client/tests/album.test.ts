@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
     selectedController: {},
     projectInterface: {
       interface_version: 2,
-      name: 'MaaPetit',
+      name: 'NekoMaaPetit',
       controller: [{ name: 'Win32', type: 'Win32' }],
       resource: [{ name: 'Base', path: ['resource'] }],
       task: [],
@@ -204,7 +204,7 @@ describe('album sync lifecycle', () => {
   function sentParams() {
     const [, tasks] = mocks.maaService.startTasks.mock.calls[0] as unknown as [string, { pipeline_override: string }[]];
     const overrides = JSON.parse(tasks[0].pipeline_override);
-    return overrides[overrides.length - 1].MaaPetit_AlbumScanNext.custom_action_param;
+    return overrides[overrides.length - 1].NekoMaaPetit_AlbumScanNext.custom_action_param;
   }
 
   it('counts what is marked by tab and handles a fully skipped scan without writing', async () => {
@@ -254,7 +254,7 @@ describe('album sync lifecycle', () => {
   });
 
   it('is the last one to be shown again only once it has started', async () => {
-    const LAST = 'maapetit-album-session-v1';
+    const LAST = 'nekomaapetit-album-session-v1';
     storage.setItem(LAST, 'e'.repeat(32));
     mocks.maaService.startTasks.mockRejectedValueOnce(new Error('no agent'));
     await startAlbum();
@@ -319,7 +319,7 @@ describe('album sync lifecycle', () => {
     expect(useAlbum.getState().pendingStale).toBeNull();
 
     // As if it had not been answered: a replay asks as well, but not about what was collected since that scan
-    storage.removeItem('maapetit-album-kept-v1');
+    storage.removeItem('nekomaapetit-album-kept-v1');
     marksHost.also('furniture', ids('向日葵茶几'), { since: '2026-12-02T00:00:00Z' });
     await retryAlbum();
     await applyAlbumChoices(useAlbum.getState().review!, new Map([[0, '新生活深色矮柜']]));
@@ -401,20 +401,20 @@ describe('album sync lifecycle', () => {
 
     await startAlbum();
 
-    expect(mocks.maaService.beginManual).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.beginManual).toHaveBeenCalledWith('nekomaapetit-album-sync');
     expect(mocks.maaService.connectController).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       { type: 'Win32' },
       'run-album-42',
     );
-    expect(mocks.syncDisplayProfile).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.syncDisplayProfile).toHaveBeenCalledWith('nekomaapetit-album-sync');
     expect(mocks.maaService.loadResource).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       ['resource'],
       'run-album-42',
     );
     expect(mocks.maaService.startTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       expect.any(Array),
       expect.any(Array),
       '',
@@ -426,11 +426,11 @@ describe('album sync lifecycle', () => {
     );
     expect(mocks.appState.registerTaskIdName).toHaveBeenCalledWith(301, expect.any(String));
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       'run-album-42',
       'collect',
     );
-    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('nekomaapetit-album-sync');
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(dishes.marked(ME)).toEqual([sampleDishes[0].id]);
   });
@@ -482,7 +482,7 @@ describe('album sync lifecycle', () => {
 
   it('only adds selected names, rejecting duplicate or stale choices and unrelated guesses', async () => {
     marksHost.mark('flower', []);
-    storage.setItem('maapetit-album-session-v1', 'b'.repeat(32));
+    storage.setItem('nekomaapetit-album-session-v1', 'b'.repeat(32));
     const results = { flower: { count: 4, names: ['白雏菊', '錯雏菊', '某雏菊', '无相关候选XYZ'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], ...MINE, results });
     await retryAlbum();
@@ -548,7 +548,7 @@ describe('album sync lifecycle', () => {
 
   it('remembers only opted-in successful choices', async () => {
     marksHost.mark('flower', []);
-    storage.setItem('maapetit-album-session-v1', 'a'.repeat(32));
+    storage.setItem('nekomaapetit-album-session-v1', 'a'.repeat(32));
     const results = { flower: { count: 1, names: ['錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], ...MINE, results });
     await retryAlbum();
@@ -571,7 +571,7 @@ describe('album sync lifecycle', () => {
 
   it('does not learn a selection when saving progress fails', async () => {
     marksHost.mark('flower', []);
-    storage.setItem('maapetit-album-session-v1', 'a'.repeat(32));
+    storage.setItem('nekomaapetit-album-session-v1', 'a'.repeat(32));
     const results = { flower: { count: 1, names: ['錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], ...MINE, results });
     await retryAlbum();
@@ -584,7 +584,7 @@ describe('album sync lifecycle', () => {
   });
 
   it('ignores malformed, stale, wrong-tab, ambiguous and colliding memories', () => {
-    const key = 'maapetit-album-corrections-v1';
+    const key = 'nekomaapetit-album-corrections-v1';
     const row = { tab: 'flower' as const, raw: '錯雏菊', index: 0, candidates: ['黄雏菊'] };
     const item = { tab: row.tab, raw: row.raw, label: '黄雏菊' };
     const results = { flower: { count: 2, names: [row.raw, '某雏菊'] } };
@@ -672,11 +672,11 @@ describe('album sync lifecycle', () => {
     await pending;
 
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       'run-album-42',
       'stop',
     );
-    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('nekomaapetit-album-sync');
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(useAlbum.getState().busy).toBe(false);
     expect(useAlbum.getState().stopping).toBe(false);
@@ -709,7 +709,7 @@ describe('album sync lifecycle', () => {
     await startAlbum();
 
     expect(mocks.maaService.keepPreparationAlive).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       'run-album-42',
     );
     expect(stopKeepAlive).toHaveBeenCalled();
@@ -751,7 +751,7 @@ describe('album sync lifecycle', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('IPC stop failed');
   });
 
-  it('aborts active album sync on global mxu-stop-tasks event', async () => {
+  it('aborts active album sync on global neko-stop-tasks event', async () => {
     const doc = new EventTarget();
     vi.stubGlobal('document', doc);
     mocks.waitForTaskResult.mockImplementationOnce(
@@ -765,11 +765,11 @@ describe('album sync lifecycle', () => {
     await vi.waitFor(() => {
       expect(mocks.maaService.startTasks).toHaveBeenCalledTimes(1);
     });
-    doc.dispatchEvent(new Event('mxu-stop-tasks'));
+    doc.dispatchEvent(new Event('neko-stop-tasks'));
     await pending;
 
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'nekomaapetit-album-sync',
       'run-album-42',
       'stop',
     );
@@ -809,7 +809,7 @@ describe('album sync lifecycle', () => {
 
   it('prevents staged apply from remembering originally duplicate raw strings and blocks alias duplicates', async () => {
     marksHost.mark('flower', []);
-    storage.setItem('maapetit-album-session-v1', 'd'.repeat(32));
+    storage.setItem('nekomaapetit-album-session-v1', 'd'.repeat(32));
     // Same raw OCR string appears twice -> ambiguous, must never be remembered even across stages.
     const dupResults = { flower: { count: 2, names: ['錯雏菊', '錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], ...MINE, results: dupResults });

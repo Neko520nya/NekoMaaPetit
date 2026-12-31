@@ -1,6 +1,6 @@
 # 宿主的接口
 
-按地址能向宿主要什么、让它做什么，写给接别的客户端或者写脚本的人。清单和 [`lib.rs`](crates/maapetit-web/src/lib.rs)、[`maa/mod.rs`](crates/maapetit-web/src/maa/mod.rs) 里的路由表一致，路径省略 `/api` 前缀。
+按地址能向宿主要什么、让它做什么，写给接别的客户端或者写脚本的人。清单和 [`lib.rs`](crates/nekomaapetit-web/src/lib.rs)、[`maa/mod.rs`](crates/nekomaapetit-web/src/maa/mod.rs) 里的路由表一致，路径省略 `/api` 前缀。
 
 除了 `POST /session/pair`，都要先配对。`/credentials/set`、`/credentials/remove`、`/updates/proxy`、`/sessions/revoke`、`/notifications/test`、`/notifications/qq/start`、`/notifications/qq/poll` 和 `/notifications/qq/botkey/` 下的三个还只能在宿主这台电脑上问，再有这样的，要加进 `session.rs` 的 `require`。
 
@@ -54,7 +54,7 @@
 
 配肥计时查询返回当前记录或 `null`。`hostNow`、`startedAt` 和 `dueAt` 均为 Unix 毫秒时间戳。客户端按宿主时间显示倒计时，收到 `fertilizer-timer-changed` 后重新查询，只有 `handled` 为真时才直接清除完成记录。取消计时或清除记录均需传入对应的 `id`。
 
-`GET /account-record` 返回一份按账号存的记录，`record` 是它的名字；有哪些记录见 `maapetit-account/src/account_records.rs`，每种存什么、能改什么写在同名的模块开头，一问一答的样子见 `tests/fixtures/records/`。`accountKey` 省略时是当前账号的，点名的账号这里还没有时也可能是；不是账号时 HTTP 返回 400。要给一个账号存东西、先看它现在有什么时，带上 `toChange=true`：返回的是存的时候从哪一份改起，这个账号这里还没有也答得出。只是问，什么也不改，存下东西以后它才进 `accounts`。返回里 `account_key` 是实际读的账号，`accounts` 是能选的账号，`left_out` 是读不出来、没有给出的条数，其余是记录里的内容。几个账号共用一份的记录，`account_key` 是 `default`，`accounts` 是空的。`POST /account-record` 照 `changes` 逐项修改，返回同样的内容，并发出 `account-record-changed`：收到的客户端照原来的账号重读。智能体自己写了记录，或者它的一个任务结束了，发出 `records-written`：游戏里可能换了账号，没有挑过账号的客户端要重新问当前账号的。
+`GET /account-record` 返回一份按账号存的记录，`record` 是它的名字；有哪些记录见 `nekomaapetit-account/src/account_records.rs`，每种存什么、能改什么写在同名的模块开头，一问一答的样子见 `tests/fixtures/records/`。`accountKey` 省略时是当前账号的，点名的账号这里还没有时也可能是；不是账号时 HTTP 返回 400。要给一个账号存东西、先看它现在有什么时，带上 `toChange=true`：返回的是存的时候从哪一份改起，这个账号这里还没有也答得出。只是问，什么也不改，存下东西以后它才进 `accounts`。返回里 `account_key` 是实际读的账号，`accounts` 是能选的账号，`left_out` 是读不出来、没有给出的条数，其余是记录里的内容。几个账号共用一份的记录，`account_key` 是 `default`，`accounts` 是空的。`POST /account-record` 照 `changes` 逐项修改，返回同样的内容，并发出 `account-record-changed`：收到的客户端照原来的账号重读。智能体自己写了记录，或者它的一个任务结束了，发出 `records-written`：游戏里可能换了账号，没有挑过账号的客户端要重新问当前账号的。
 
 `record` 是 `backpack` 时，返回的是这个账号手头有什么。`inventory` 是主机端按记录算好的结论，客户端照着显示，不再自己判断：
 
@@ -68,7 +68,7 @@
 
 它的 `changes` 是手动改的件数，食材和别的东西都在这里改：物品编号 → 各星级的件数，有星级的写三项，没有星级的只有一项。某一星级是 `null` 表示没改；整个是 `null` 表示不再记着它，有没有就不知道了，肯定没有要写 0。这些修改一次写入，有一处不对就都不改。
 
-扫描背包、扫描喜好、扫描料理库存和扫描料理菜谱读到的没有接口可存：任务一结束，主机端就从报告里存进扫描时登录的账号，再通知各个页面（`maapetit-account` 的 `scan_reports.rs`）。主机端上次没来得及存的，启动时看一次：记录在那以后没有改过才补存。同一次扫描只存一遍，记录里的 `last_scan` 是最近存进去的那一次的编号；扫描开始以后手动改的不会被盖掉。每份记录一次写入，写不了时保持原样。
+扫描背包、扫描喜好、扫描料理库存和扫描料理菜谱读到的没有接口可存：任务一结束，主机端就从报告里存进扫描时登录的账号，再通知各个页面（`nekomaapetit-account` 的 `scan_reports.rs`）。主机端上次没来得及存的，启动时看一次：记录在那以后没有改过才补存。同一次扫描只存一遍，记录里的 `last_scan` 是最近存进去的那一次的编号；扫描开始以后手动改的不会被盖掉。每份记录一次写入，写不了时保持原样。
 
 `GET /scan-report` 返回一次扫描的进度和结果。`report` 是 `album-sync`、`bag-scan`、`craft-queue`、`inventory-scan`、`neighbor-scan` 或 `recipe-scan`，`session` 是发起扫描时给的编号，还没有这一次的报告时返回 `null`；不写时是最近一次的，可能是更早的那一次。没有发起扫描的页面要接着显示，就用 `GET /maa/state` 里这个实例的 `session`：它是正在跑的这一次的编号，还在找游戏窗口、还在连接时是 `null`。由主机端存的报告里有 `kept`：存好以前是 `null`，之后的 `outcome` 是 `saved`（另有存给谁的 `account`，和页面现在显示的是不是它 `in_use`；`unsaved` 是没存下的部分，例如 `ingredients`）、`mismatch`（是别人的游戏）、`unsure`（没读到 UID，说不准是谁的）、`outdated`（主机端没赶上，记录在那以后改过）、`nothing`（什么都没读到，或者没有成功，而这种扫描只有成功才存）、`stopped`，或 `failed`（另有原因 `reason`）。`GET /album-sync` 和 `GET /bag-scan` 是早先发布的名字，读的是同一份报告；新的报告不再另起。
 

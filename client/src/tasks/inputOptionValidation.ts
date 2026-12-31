@@ -9,7 +9,7 @@ import type {
   SelectedTask,
 } from '@/types/interface';
 import { getPretaskItem, isPretaskName } from './pretasks';
-import { getMxuSpecialTask, isMxuSpecialTask } from './specialTasks';
+import { getNekoSpecialTask, isNekoSpecialTask } from './specialTasks';
 import type { TFunction } from 'i18next';
 import { findSwitchCase } from './optionHelpers';
 import { parseSteps, validStep } from './movementSteps';
@@ -79,7 +79,7 @@ export function formatInputOptionViolation(
   const selectedTask = violation.taskId
     ? tasks.find((task) => task.id === violation.taskId)
     : undefined;
-  const specialTask = selectedTask ? getMxuSpecialTask(selectedTask.taskName) : undefined;
+  const specialTask = selectedTask ? getNekoSpecialTask(selectedTask.taskName) : undefined;
   const pretask =
     selectedTask && isPretaskName(selectedTask.taskName)
       ? getPretaskItem(projectInterface, selectedTask.taskName)
@@ -237,7 +237,7 @@ export function validateInstanceInputOptions(
 
   const violations: InputOptionViolation[] = [];
   const ordinaryTasks = tasks.filter(
-    (task) => !isMxuSpecialTask(task.taskName) && !isPretaskName(task.taskName),
+    (task) => !isNekoSpecialTask(task.taskName) && !isPretaskName(task.taskName),
   );
 
   if (
@@ -258,7 +258,7 @@ export function validateInstanceInputOptions(
   }
 
   for (const task of tasks) {
-    const specialTask = getMxuSpecialTask(task.taskName);
+    const specialTask = getNekoSpecialTask(task.taskName);
     if (specialTask) {
       violations.push(
         ...validateInputKeys(

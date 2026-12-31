@@ -10,7 +10,7 @@ import { report } from './report';
 
 const host = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 /** What stands in `protected_routes!`. `both`: on a list `for Host`, so the desktop is answered as well */
-const ADDRESSES = ['../src-tauri/crates/maapetit-web/src/lib.rs', '../src-tauri/crates/maapetit-web/src/maa/mod.rs']
+const ADDRESSES = ['../src-tauri/crates/nekomaapetit-web/src/lib.rs', '../src-tauri/crates/nekomaapetit-web/src/maa/mod.rs']
   .flatMap((file) => [...host(file).matchAll(/^protected_routes! \{\n[^\n]* for (\w+);\n([\s\S]*?)^\}/gm)])
   .flatMap(([, state, rows]) => [...rows.matchAll(/^ {4}(\w+) "([^"]+)" =>/gm)].map(([, method, path]) => ({ method, path, both: state === 'Host' })));
 const COMMANDS = new Set([...host('../src-tauri/src/commands/mod.rs').matchAll(/^ {8}(?:\w+::)+(\w+),$/gm)].map(([, name]) => name));
@@ -192,7 +192,7 @@ it('says so when a word is wrong', () => {
 it('waits for no event that the host does not send', () => {
   const names = (file: string, sent: RegExp) => [...host(file).matchAll(sent)].map(([, name]) => name);
   // Those that say only that something was changed: to a browser over the socket, to the desktop by Tauri
-  const sent = [names('../src-tauri/crates/maapetit-maa/src/events.rs', /#\[serde\(rename = "([\w-]+)"\)\]\n +\w+,/g), names('../src-tauri/src/lib.rs', /\.emit\("([\w-]+)", \(\)\)/g)];
+  const sent = [names('../src-tauri/crates/nekomaapetit-maa/src/events.rs', /#\[serde\(rename = "([\w-]+)"\)\]\n +\w+,/g), names('../src-tauri/src/lib.rs', /\.emit\("([\w-]+)", \(\)\)/g)];
   const inVain = (waited: Iterable<string>) => [...waited].filter((name) => !sent.every((side) => side.includes(name)));
   expect(inVain(journal.keys())).toEqual([]);
   // Nobody would hear of a change, on both sides or on one, and nothing would say so

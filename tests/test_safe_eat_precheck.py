@@ -8,21 +8,21 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent import ui_overlays as overlays
-from maapetit.agent import fishing_shared as fs_mod
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.action import bazaar_bridge_fishing as bf_mod
-from maapetit.agent.action import coastal_fishing as cf_mod
-from maapetit.agent.action.assist.hands import Hands
-from maapetit.agent.action.assist.kinds.eating import Eating
-from maapetit.agent.coastal_ai import PierAbsent
-from maapetit.agent.game_keys import Binding
-from maapetit.agent.game_view import DisplayProfile
-from maapetit.agent.navigation import controller as nav_ctrl
-from maapetit.agent.stamina import engine as food_mod
-from maapetit.agent.stamina.engine import perform_safe_eat
-from maapetit.agent.stamina.recovery import RecoveryGuard
-from maapetit.agent.stamina.vision import FoodStatus, VK_Z
+from nekomaapetit.agent import ui_overlays as overlays
+from nekomaapetit.agent import fishing_shared as fs_mod
+from nekomaapetit.agent import fishing_vision as fv_mod
+from nekomaapetit.agent.action import bazaar_bridge_fishing as bf_mod
+from nekomaapetit.agent.action import coastal_fishing as cf_mod
+from nekomaapetit.agent.action.assist.hands import Hands
+from nekomaapetit.agent.action.assist.kinds.eating import Eating
+from nekomaapetit.agent.coastal_ai import PierAbsent
+from nekomaapetit.agent.game_keys import Binding
+from nekomaapetit.agent.game_view import DisplayProfile
+from nekomaapetit.agent.navigation import controller as nav_ctrl
+from nekomaapetit.agent.stamina import engine as food_mod
+from nekomaapetit.agent.stamina.engine import perform_safe_eat
+from nekomaapetit.agent.stamina.recovery import RecoveryGuard
+from nekomaapetit.agent.stamina.vision import FoodStatus, VK_Z
 from tests._fishing_fakes import FakeFishingVision, FakeFoodVision, FakeForegroundInput, FakeRuntime
 
 
@@ -84,8 +84,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         self.dismiss = self.enterContext(patch.object(overlays, "dismiss_blocking_popup", return_value=(True, "full")))
 
     def test_optional_precheck_is_bounded_without_pressing_food(self):
-        from maapetit.agent.stamina.models import ToolIdlePolicy
-        from maapetit.agent.stamina.recovery import recover_stamina
+        from nekomaapetit.agent.stamina.models import ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import recover_stamina
 
         self.rt._frames = ["hidden"]
         ok, eaten, _, _ = recover_stamina(
@@ -100,8 +100,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         self.assertEqual(self.records, [])
 
     def test_straight_crossing_holds_through_animation_and_arrival(self):
-        from maapetit.agent.stamina.models import ToolIdlePolicy
-        from maapetit.agent.stamina.recovery import recover_stamina
+        from nekomaapetit.agent.stamina.models import ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import recover_stamina
 
         self.food.mapping["low"] = (True, False, True)
         # The normal eating animation hides the HUD beyond the earliest
@@ -131,8 +131,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         self.assertEqual(self.rt.keys, [VK_Z])
 
     def test_crossing_uses_only_the_first_food_press_in_motion(self):
-        from maapetit.agent.stamina.models import ToolIdlePolicy
-        from maapetit.agent.stamina.recovery import recover_stamina
+        from nekomaapetit.agent.stamina.models import ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import recover_stamina
 
         self.food.mapping["blocked"] = (True, False, True)
         self.food.mapping["low"] = (True, False, True)
@@ -162,7 +162,7 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         self.assertEqual(self.metrics.counts["press_rejections"], 1)
 
     def test_crossing_releases_before_popup_or_lost_heading(self):
-        from maapetit.agent.stamina.models import ToolIdlePolicy
+        from nekomaapetit.agent.stamina.models import ToolIdlePolicy
 
         for frame in ("hidden", "popup", "map", "drift"):
             with self.subTest(frame=frame):
@@ -179,8 +179,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
                 self.assertEqual(releases, [True])
 
     def test_optional_meal_rejection_uses_normal_retry_window(self):
-        from maapetit.agent.stamina.models import ToolIdlePolicy
-        from maapetit.agent.stamina.recovery import recover_stamina
+        from nekomaapetit.agent.stamina.models import ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import recover_stamina
 
         self.food.mapping["blocked"] = (True, False, True)
         self.food.mapping["low"] = (True, False, True)
@@ -208,7 +208,7 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         )
 
     def _zero_frames(self):
-        from maapetit.agent.stamina.vision import FoodVision
+        from nekomaapetit.agent.stamina.vision import FoodVision
         vision = FoodVision()
         frame = np.full((720, 1280, 3), (74, 90, 80), dtype=np.uint8)
         key = vision._z_tpl
@@ -221,7 +221,7 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         return vision, initial, shaded, frame
 
     def test_empty_slot_distinguishes_dim_zero_from_recovery(self) -> None:
-        from maapetit.agent.stamina.recovery import RecoveryGuard, ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import RecoveryGuard, ToolIdlePolicy
 
         vision, initial, shaded, restored = self._zero_frames()
         icon = vision._empty_gray
@@ -245,7 +245,7 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         vision, initial, shaded, frame = self._zero_frames()
         self.rt.capture = lambda: frame if self.rt.keys else shaded
         self.rt.ocr = lambda **kwargs: []
-        from maapetit.agent.stamina.recovery import RecoveryGuard, ToolIdlePolicy
+        from nekomaapetit.agent.stamina.recovery import RecoveryGuard, ToolIdlePolicy
         guard = RecoveryGuard(self.rt, vision, ToolIdlePolicy())
         ok, eaten, _ = perform_safe_eat(
             self.rt, vision, initial, pre_eat_ready_fn=lambda _: True,
@@ -397,8 +397,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
         self.assertEqual(self.metrics.summary(), {})
 
     def test_pond_summary_preserves_counts_and_never_sends_free_text(self) -> None:
-        from maapetit.agent import telemetry
-        from maapetit.agent.action import inland_lake_fishing as pond
+        from nekomaapetit.agent import telemetry
+        from nekomaapetit.agent.action import inland_lake_fishing as pond
 
         self.rt.capture = lambda: "hidden"
         self.assertFalse(self.eat(toast=True)[0])
@@ -491,8 +491,8 @@ class TestFishingPreEatRecovery(unittest.TestCase):
 
 class TestFoodTap(unittest.TestCase):
     def test_food_short_press_uses_one_controller_click_and_honors_stop(self) -> None:
-        from maapetit.agent.daily import runtime as runtime_mod
-        from maapetit.agent.game_keys import GameKeys
+        from nekomaapetit.agent.daily import runtime as runtime_mod
+        from nekomaapetit.agent.game_keys import GameKeys
 
         events = []
         def click(key):
@@ -1049,7 +1049,7 @@ class TestFishingFallbackEatAndWalkingReset(unittest.TestCase):
             patch.object(cf_mod, "analyze_coastline", return_value=coast_ok),
             patch.object(cf_mod, "analyze_pier_obstacle", return_value=PierAbsent()),
             patch.object(food_mod, "perform_safe_eat", return_value=(True, 0, blank)),
-            patch("maapetit.agent.telemetry.record_task_metrics"),
+            patch("nekomaapetit.agent.telemetry.record_task_metrics"),
         ):
             action.run(object(), SimpleNamespace(node_name="coastal_fishing", custom_action_param=json.dumps({})))
         self.assertGreaterEqual(key_ops.count("down:W"), 2)
@@ -1098,7 +1098,7 @@ class TestFishingFallbackEatAndWalkingReset(unittest.TestCase):
             patch.object(cf_mod, "segment_open_ocean", return_value=ocean_left),
             patch.object(cf_mod, "segment_coastal_scene", return_value=(ocean_left, empty_pr)),
             patch.object(cf_mod, "detect_ocean_side", return_value="left"),
-            patch("maapetit.agent.telemetry.record_task_metrics") as mock_metrics,
+            patch("nekomaapetit.agent.telemetry.record_task_metrics") as mock_metrics,
         ):
             action.run(object(), SimpleNamespace(node_name="coastal_fishing", custom_action_param=json.dumps({})))
         self.assertEqual(finish_calls[-1]["stop_reason"], "快捷栏未配置食物")
@@ -1127,7 +1127,7 @@ class TestAssistTabBadge(unittest.TestCase):
                 hands = object.__new__(Hands)
                 hands.fishing_vision = vision
                 self.assertTrue(hands.tab_hud_visible(frame))
-                with patch("maapetit.agent.action.assist.kinds.eating.is_map_overlay_frame", return_value=True):
+                with patch("nekomaapetit.agent.action.assist.kinds.eating.is_map_overlay_frame", return_value=True):
                     self.assertFalse(Eating.in_the_world(SimpleNamespace(hands=hands), frame, tab_visible=True))
                 frame[y:y + h, 1217:1217 + w] = 0
                 self.assertFalse(vision.is_tool_visible(frame))
@@ -1136,8 +1136,8 @@ class TestAssistTabBadge(unittest.TestCase):
         cv2 = fv_mod.cv2
         if not hasattr(cv2, "resize"):
             self.skipTest("requires real OpenCV runtime")
-        from maapetit.agent.game_view import GameViewport, hud_roi
-        from maapetit.agent.vision import anisotropic_scale
+        from nekomaapetit.agent.game_view import GameViewport, hud_roi
+        from nekomaapetit.agent.vision import anisotropic_scale
 
         vision = fv_mod.FishingVision()
         self.assertIsNotNone(vision._tool_tab)

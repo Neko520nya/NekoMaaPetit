@@ -1,0 +1,1 @@
+"""NekoMaaPetit custom recognition modules."""

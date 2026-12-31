@@ -1,4 +1,4 @@
-"""家具制作 (``maapetit.craft_queue``), from the parameters to the report.
+"""家具制作 (``nekomaapetit.craft_queue``), from the parameters to the report.
 
 A small stand-in for the crafting table sits below L1: it draws what is looked at by colour, answers
 clicks, drags and Esc, and "reads" the text it knows is there. How well real pages are read was
@@ -16,18 +16,18 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.crafting.l2.crafting import CraftDetail, CraftList, CraftResult, CraftTableVision
-from maapetit.agent.crafting.l3.crafting import CraftMacros
-from maapetit.agent.crafting.l4 import craft_queue
-from maapetit.agent.crafting.l4.craft_queue import CraftPlan, craft_queue_task
-from maapetit.agent.game_keys import Binding, GameKeys
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.shared import current_account
-from maapetit.agent.stats_accounts import compute_uid_ocr_roi
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.crafting.l2.crafting import CraftDetail, CraftList, CraftResult, CraftTableVision
+from nekomaapetit.agent.crafting.l3.crafting import CraftMacros
+from nekomaapetit.agent.crafting.l4 import craft_queue
+from nekomaapetit.agent.crafting.l4.craft_queue import CraftPlan, craft_queue_task
+from nekomaapetit.agent.game_keys import Binding, GameKeys
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.shared import current_account
+from nekomaapetit.agent.stats_accounts import compute_uid_ocr_roi
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.blank import blank
 
 SESSION = "0123456789abcdef" * 2

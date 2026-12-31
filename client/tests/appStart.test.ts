@@ -8,14 +8,14 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useAppBindings } from '@/hooks/app/useAppBindings';
 import { useAppStartup } from '@/hooks/app/useAppStartup';
 import { useAppStore } from '@/stores/appStore';
-import type { AppSettings, MxuConfig } from '@/types/config';
+import type { AppSettings, NekoConfig } from '@/types/config';
 import { makeWorkbenchDom } from './stubs/workbenchDom';
 
 const host = vi.hoisted(() => ({ config: {} as unknown, initTelemetry: vi.fn() }));
 vi.mock('@/services/telemetryService', async (original) => ({ ...(await original<object>()), initTelemetry: host.initTelemetry }));
 vi.mock('@/services/interfaceLoader', () => ({
   autoLoadInterface: async () => ({
-    interface: { interface_version: 2, name: 'MaaPetit', version: '1.0.0', controller: [], resource: [], task: [], telemetry: { sentry: { dsn: 'https://example.com/1' } } },
+    interface: { interface_version: 2, name: 'NekoMaaPetit', version: '1.0.0', controller: [], resource: [], task: [], telemetry: { sentry: { dsn: 'https://example.com/1' } } },
     translations: {}, basePath: '.', dataPath: 'data',
   }),
 }));
@@ -26,7 +26,7 @@ vi.mock('@/stores/configFile', async (original) => ({ ...(await original<object>
 const FLOW = { id: 'a', name: '每日', tasks: [] };
 /** The program starts with this file. What did it tell the host about reporting faults? */
 async function start(settings: Partial<AppSettings>, instances: unknown[]) {
-  host.config = { version: '1.0', instances, settings: { theme: 'light', language: 'zh-CN', ...settings } } as unknown as MxuConfig;
+  host.config = { version: '1.0', instances, settings: { theme: 'light', language: 'zh-CN', ...settings } } as unknown as NekoConfig;
   useAppStore.setState(useAppStore.getInitialState(), true);
   host.initTelemetry.mockReset();
   const App = () => {

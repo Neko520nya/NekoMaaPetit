@@ -6,9 +6,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from maapetit.agent.action import npc_chat as chat
-from maapetit.agent.action import npc_visit as visit
-from maapetit.paths import app_root
+from nekomaapetit.agent.action import npc_chat as chat
+from nekomaapetit.agent.action import npc_visit as visit
+from nekomaapetit.paths import app_root
 
 
 def menu(*labels):
@@ -27,7 +27,7 @@ def test_shared_request_switch_is_opt_in():
     option = data["option"]["NpcVisit_AcceptRequests"]
     assert option["default_case"] == "No"
     for case in option["cases"]:
-        params = case["pipeline_override"]["MaaPetit_NpcVisit"]["custom_action_param"]
+        params = case["pipeline_override"]["NekoMaaPetit_NpcVisit"]["custom_action_param"]
         assert params["visit_accept_requests"] is (case["name"] == "Yes")
         ledger = NS(data={"plan": {"缇卡": ["chat"], "云果": []}})
         for settings in [dict(target_mode="matrix"), dict(target_mode="缇卡", visit_chat=True)]:
