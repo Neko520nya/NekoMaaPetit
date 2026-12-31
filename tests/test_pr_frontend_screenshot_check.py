@@ -10,7 +10,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+import pytest
+
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "pr_frontend_screenshot_check.py"
+if not SCRIPT_PATH.exists():
+    pytest.skip("upstream PR screenshot workflow script is not present in this fork", allow_module_level=True)
 _SPEC = importlib.util.spec_from_file_location("pr_frontend_screenshot_check", SCRIPT_PATH)
 assert _SPEC and _SPEC.loader
 mod = importlib.util.module_from_spec(_SPEC)

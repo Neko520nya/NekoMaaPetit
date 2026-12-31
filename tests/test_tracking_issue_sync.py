@@ -6,7 +6,11 @@ import sys
 import unittest
 from typing import Any
 
+import pytest
+
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "tracking_issue_sync.py"
+if not SCRIPT_PATH.exists():
+    pytest.skip("upstream tracking issue workflow script is not present in this fork", allow_module_level=True)
 _SPEC = importlib.util.spec_from_file_location("tracking_issue_sync", SCRIPT_PATH)
 assert _SPEC and _SPEC.loader
 tis = importlib.util.module_from_spec(_SPEC)
