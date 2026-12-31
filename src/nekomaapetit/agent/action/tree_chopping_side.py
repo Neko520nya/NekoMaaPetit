@@ -30,10 +30,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Callable, assert_never
 
-from nekomaapetit.agent.tree_chopping import line as tl
-from nekomaapetit.agent.tree_chopping import side as sv
+from nekomaapetit.agent.action.assist.pickup_prompt import PickupDetector
 from nekomaapetit.agent.client_events import report_tree_count
-from nekomaapetit.agent.daily.exploration import DialogueDetector, PickupDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.game_view import RATIO_TOLERANCE
 from nekomaapetit.agent.img_types import Frame
@@ -47,8 +45,11 @@ from nekomaapetit.agent.network_recovery import (
     NetworkRecovered,
     NetworkStopped,
 )
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.stamina import FoodVision
 from nekomaapetit.agent.task_control import task_time
+from nekomaapetit.agent.tree_chopping import line as tl
+from nekomaapetit.agent.tree_chopping import side as sv
 from nekomaapetit.agent.tree_chopping.vision import TreeChoppingVision, ensure_axe_equipped
 from nekomaapetit.agent.ui_overlays import dismiss_blocking_popup
 

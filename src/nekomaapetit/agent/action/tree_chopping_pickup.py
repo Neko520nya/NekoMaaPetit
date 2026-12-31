@@ -25,8 +25,8 @@ import numpy as np
 
 from maa.custom_action import CustomAction
 
+from nekomaapetit.agent.action.assist.pickup_prompt import PickupDetector
 from nekomaapetit.agent.client_config import neko_config, node_action_params
-from nekomaapetit.agent.daily.exploration import PickupDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.game_view import display_profile
 from nekomaapetit.agent.img_types import Frame

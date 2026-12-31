@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { taskStartService } from '@/services/taskStartService';
-import { filterTasksForRun } from '@/utils/taskRunFilter';
+import { filterTasksForRun } from '@/tasks/taskRunFilter';
 import type { Instance, SelectedTask } from '@/types/interface';
 
 const instance = { id: 'instance-a', name: 'A' } as unknown as Instance;
@@ -39,6 +39,7 @@ describe('remote start service', () => {
     const start = () => taskStartService.startDesktopStartup(
       [{ ...instance, id: 'other' }, target],
       { instanceId: instance.id, selected: [['a', 'claim_mail'], ['c', '__NEKO_SLEEP__']] },
+      pending,
     );
     await expect(start()).resolves.toEqual({ status: 'started' });
     expect(handler).toHaveBeenCalledExactlyOnceWith(
@@ -69,7 +70,8 @@ describe('remote start service', () => {
     const target = { ...instance, selectedTasks: [task('b', '__NEKO_NOTIFY__')] };
     await expect(taskStartService.startDesktopStartup([target], {
       instanceId: instance.id, selected: [['b', '__NEKO_NOTIFY__']],
-    })).rejects.toThrow('preflight');
+    }, pending)).rejects.toThrow('preflight');
+    expect(pending.mock.calls).toEqual([[true], [false]]);
   });
 
   it('forwards the Bot request id to the Toolbar handler', async () => {

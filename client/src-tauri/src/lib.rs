@@ -14,12 +14,6 @@ mod tray;
 #[cfg(windows)]
 mod webview_profile;
 
-/// 随机构建种子：CI 每日随机构建时注入（`NEKO_BUILD_SEED`），本地普通构建为 "local"。
-pub const BUILD_SEED: &str = match option_env!("NEKO_BUILD_SEED") {
-    Some(seed) => seed,
-    None => "local",
-};
-
 use nekomaapetit_config::AppConfigState;
 use nekomaapetit_core as runtime;
 pub use nekomaapetit_core::{init_cli, is_elevated, maybe_run_maintenance_cli};
@@ -151,13 +145,17 @@ impl nekomaapetit_maa::EventSink for TauriEventSink {
                 "fertilizer-timer-changed",
                 self.0.emit("fertilizer-timer-changed", ()),
             ),
-            nekomaapetit_maa::CoreEvent::CuisineRecordChanged => (
-                "cuisine-record-changed",
-                self.0.emit("cuisine-record-changed", ()),
+            nekomaapetit_maa::CoreEvent::RecordsWritten => (
+                "records-written",
+                self.0.emit("records-written", ()),
             ),
-            nekomaapetit_maa::CoreEvent::WishlistChanged => (
-                "wishlist-changed",
-                self.0.emit("wishlist-changed", ()),
+            nekomaapetit_maa::CoreEvent::AccountRecordChanged => (
+                "account-record-changed",
+                self.0.emit("account-record-changed", ()),
+            ),
+            nekomaapetit_maa::CoreEvent::IntegrityChanged => (
+                "integrity-changed",
+                self.0.emit("integrity-changed", ()),
             ),
             nekomaapetit_maa::CoreEvent::MouseHotkey { action } => (
                 "neko-mouse-hotkey",
@@ -305,7 +303,6 @@ pub fn run() {
 
             // 注入桌面壳运行时标识，供 User-Agent 与系统环境信息复用
             nekomaapetit_platform::set_user_agent_runtime(format!("Tauri/{}", tauri::VERSION));
-            log::info!("Build seed: {}", BUILD_SEED);
 
             // 创建 MaaState 并注册为 Tauri 管理状态
             let maa_state = Arc::new(MaaState::default());
@@ -503,6 +500,12 @@ pub fn run() {
                 qq_start,
                 qq_stats,
             ));
+            app.manage(nekomaapetit_web::Inside::new(nekomaapetit_web::Host {
+                aggregator: aggregator.clone(),
+                app_config: app_config.clone(),
+                maa_state: maa_state.clone(),
+                events: events.clone(),
+            }));
             app.manage(maa_state);
             if let Err(err) = app
                 .state::<commands::task_video::VideoHub>()

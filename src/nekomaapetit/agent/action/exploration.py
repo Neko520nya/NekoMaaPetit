@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from maa.custom_action import CustomAction
 
-from nekomaapetit.agent.daily.exploration import Exploration
+from nekomaapetit.agent.action.assist.hands import Hands
+from nekomaapetit.agent.action.assist.kinds import KINDS
+from nekomaapetit.agent.action.assist.loop import Loop
 from nekomaapetit.agent.registration import agent_action
 
 
@@ -10,4 +12,4 @@ from nekomaapetit.agent.registration import agent_action
 class ExplorationAction(CustomAction):
     def run(self, context, argv):
         del argv
-        return Exploration(context).run_assist()
+        return Loop(Hands(context), KINDS).run()

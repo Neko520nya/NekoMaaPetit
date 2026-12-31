@@ -25,7 +25,6 @@ from maa.tasker import Tasker
 
 from nekomaapetit.agent.log_rotation import configure_agent_log_rotation
 
-import nekomaapetit.agent.action.album_sync
 import nekomaapetit.agent.action.auto_recovery
 import nekomaapetit.agent.action.bazaar_bridge_fishing
 import nekomaapetit.agent.action.beachcombing
@@ -33,7 +32,6 @@ import nekomaapetit.agent.action.claim_tasks
 import nekomaapetit.agent.action.close_game
 import nekomaapetit.agent.action.coastal_fishing
 import nekomaapetit.agent.action.coastal_route_test
-import nekomaapetit.agent.action.cooking
 import nekomaapetit.agent.action.custom_movement
 import nekomaapetit.agent.action.daily_config
 import nekomaapetit.agent.action.daily_tasks
@@ -59,12 +57,14 @@ import nekomaapetit.agent.action.star_visit
 import nekomaapetit.agent.action.start_game
 import nekomaapetit.agent.action.tree_chopping
 import nekomaapetit.agent.action.tree_chopping_pickup
-import nekomaapetit.agent.next.wiring.album_scan  # refactored edition (nekomaapetit.agent.next)
-import nekomaapetit.agent.next.wiring.bag_scan  # refactored edition (nekomaapetit.agent.next)
-import nekomaapetit.agent.next.wiring.cooking_inventory_scan  # refactored edition (nekomaapetit.agent.next)
-import nekomaapetit.agent.next.wiring.cooking_recipe_scan  # refactored edition (nekomaapetit.agent.next)
-import nekomaapetit.agent.next.wiring.cooking_auto_cook  # refactored edition (nekomaapetit.agent.next)
-import nekomaapetit.agent.next.wiring.cooking_value_cook  # refactored edition (nekomaapetit.agent.next)
+import nekomaapetit.agent.album.wiring.album_scan  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.backpack.wiring.backpack_scan  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.neighbors.wiring.neighbor_scan  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.cooking.wiring.inventory_scan  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.cooking.wiring.recipe_scan  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.cooking.wiring.auto_cook  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.cooking.wiring.value_cook  # refactored edition (nekomaapetit.agent.layers)
+import nekomaapetit.agent.crafting.wiring.craft_queue  # refactored edition (nekomaapetit.agent.layers)
 import nekomaapetit.agent.recognition.ui_template
 
 

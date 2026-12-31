@@ -27,18 +27,13 @@ import numpy as np
 
 from maa.custom_action import CustomAction
 
-from nekomaapetit.agent.client_events import report_tree_count, tree_task
-from nekomaapetit.agent.client_config import parse_custom_param
 from nekomaapetit.agent import diagnostics
-from nekomaapetit.agent.daily.exploration import PICKUP_LABEL_PICK, DialogueDetector, Exploration, PickupDetector, PickupHit
+from nekomaapetit.agent.action.assist.pickup_prompt import HOLD_SECONDS, PICKUP_LABEL_PICK, PickupDetector, PickupHit
+from nekomaapetit.agent.client_config import parse_custom_param
+from nekomaapetit.agent.client_events import report_tree_count, tree_task
 from nekomaapetit.agent.daily.runtime import Runtime
-from nekomaapetit.agent.ui_overlays import (
-    CENTER_TOAST_ROI,
-    MULTIPLAYER_VITALITY_EXHAUSTED_KEYWORDS,
-    dismiss_blocking_popup as dismiss_fishing_blocking_popup,
-)
-from nekomaapetit.agent.stamina import FoodVision, StaminaService
 from nekomaapetit.agent.game_view import display_profile
+from nekomaapetit.agent.img_types import Frame
 from nekomaapetit.agent.navigation.controller import ForegroundInput, relative_camera
 from nekomaapetit.agent.navigation.line_route import (
     YawSensitivity,
@@ -54,6 +49,8 @@ from nekomaapetit.agent.network_recovery import (
     NetworkStopped,
 )
 from nekomaapetit.agent.registration import agent_action
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
+from nekomaapetit.agent.stamina import FoodVision, StaminaService
 from nekomaapetit.agent.tree_chopping.vision import (
     CANOPY_OCCLUSION_MIN_RATIO,
     CARDINAL_DIRS,
@@ -83,7 +80,11 @@ from nekomaapetit.agent.tree_chopping.vision import (
     resolve_tile_preset,
     rotate_cardinal_dir,
 )
-from nekomaapetit.agent.img_types import Frame
+from nekomaapetit.agent.ui_overlays import (
+    CENTER_TOAST_ROI,
+    MULTIPLAYER_VITALITY_EXHAUSTED_KEYWORDS,
+    dismiss_blocking_popup as dismiss_fishing_blocking_popup,
+)
 from .tree_chopping_controls import (
     ensure_stamina as _ensure_stamina,
     ensure_walk_mode as _ensure_walk_mode,
@@ -836,7 +837,7 @@ def pickup_on_walk_frame(
         return False
     if runtime.stopped or not adapter.foreground() or adapter.generation != generation:
         return False
-    _hold_binding_timed(adapter, "interact", Exploration.PICKUP_HOLD_SECONDS)
+    _hold_binding_timed(adapter, "interact", HOLD_SECONDS)
     runtime.log(f"{log_tag}识别到「拾取」，已长按交互键。", detail=True)
     return True
 

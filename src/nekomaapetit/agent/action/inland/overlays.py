@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Literal, assert_never
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.fishing_shared import StaminaExhausted, check_network_guard
 from nekomaapetit.agent.fishing_vision import (

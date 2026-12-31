@@ -14,7 +14,7 @@ from nekomaapetit.agent.img_types import Frame
 
 if TYPE_CHECKING:
     from nekomaapetit.agent.coastal_vision import CastReticle
-    from nekomaapetit.agent.daily.exploration import DialogueHit
+    from nekomaapetit.agent.shared.dialogue import DialogueHit
     from nekomaapetit.agent.daily.runtime import OCRHit
     from nekomaapetit.agent.fishing_vision import BiteHit
     from nekomaapetit.agent.stamina.vision import FoodStatus

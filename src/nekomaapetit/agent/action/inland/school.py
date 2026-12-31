@@ -15,7 +15,7 @@ from nekomaapetit.agent.coastal_vision import (
     RouteRecast,
     capture_view_scale,
 )
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.fishing_audio import KnockGate
 from nekomaapetit.agent.fishing_stats import FishingSessionTracker

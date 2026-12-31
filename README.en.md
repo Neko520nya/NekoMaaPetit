@@ -19,43 +19,13 @@ Built on MaaFramework and local vision models for *Petit Planet*: daily reward c
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[Website](https://neko520nya.com) · [Download daily random build](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
+[Website](https://nekomaapetit.com) · [Download Latest](https://github.com/neko520nya/NekoMaaPetit/releases) · [Documentation](docs/en-us/README.md) · [User Manual](docs/en-us/manual/README.md) · [Changelog](CHANGELOG.md) · [Build Guide](docs/en-us/develop/build.md)
 
 </div>
 
-> [!IMPORTANT]
-> **This is an unofficial fork, not the official MaaPetit build.** Maintained by Neko520nya on top of the upstream source; every change is open and verifiable.
->
-> Changes relative to upstream:
->
-> - Removed the client/installer integrity verification (integrity manifest + signature) code, UI and build steps;
-> - Removed the always-on, non-disableable forced auto-update (no auto check, auto download, auto install or auto restart); updates are now manual;
-> - Update source points at this fork; downloads go through the daily random build;
-> - Removed telemetry endpoint configuration (Sentry DSN and upload URLs); this build reports no diagnostics;
-> - Renamed program/brand identifiers (MaaPetit → NekoMaaPetit, MXU → NEKO, ...) and cleaned local path strings left in model files;
-> - Added a daily random build: each run injects a random seed into the binary and appends random bytes to the executables, so every artifact has a different hash and size.
->
-> **No ban-prevention guarantee.** These changes only reduce the chance of static feature matching; they cannot stop the game from detecting or banning the account. Use at your own risk.
-
 > [!CAUTION]
 >
-> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from official channels such as [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) or the [official website](https://neko520nya.com).
-
-## Migrating from MaaPetit
-
-The old MaaPetit build stores its config as `config\mxu-MaaPetit.json`; this build (NekoMaaPetit) uses `config\neko-<project>.json` (currently `config\neko-NekoMaaPetit.json`). The file names differ, so the two are not shared automatically. The old install is usually at `%ProgramFiles%\MaaPetit` or `D:\Program Files\MaaPetit`; the new install is the folder containing `NekoMaaPetit.exe`.
-
-**Option 1: migrator tool (recommended)** - [NekoMaaPetit-Config-Migrator](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator) ([v1.0.0](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator/releases/tag/v1.0.0))
-
-1. Close both the old and new apps.
-2. Download and extract `NekoMaaPetit-Config-Migrator-v1.0.0.zip`, then double-click `migrate-config.cmd` and confirm the old and new folders.
-3. The tool copies `mxu-*.json` to `neko-<project>.json` and migrates `runs.json`, `maa_option.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `wishlist`, `fishing_screenshots` and similar data. The old folder is read-only; an existing config in the new folder is skipped unless `-Force` is given (which backs it up first).
-
-Command line: `powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-config.ps1 -OldDir "<old dir>" -NewDir "<new dir>"`, with `-Force`, `-SkipScreenshots` and `-WhatIf` supported.
-
-**Option 2: manual** - Close both apps, copy the old `config\mxu-MaaPetit.json` to the new `config\` as `neko-NekoMaaPetit.json`, then copy `runs.json`, `fishing_stats`, `harvest_stats`, `flick_calibration`, `resonance`, `fishing_screenshots` etc. from the old `config\` as well (back up any file that already exists in the new folder).
-
-> You can also just drop the old `mxu-*.json` into the new `config\` folder: on first start, if no `neko-*.json` exists, this build copies the `mxu-*.json` in the same folder to `neko-*.json`.
+> Please beware of unofficial redistributions, bundled paid packages, or accounts impersonating the project with "ban-proof" claims. Downloads from unofficial sources may contain **malware or tampered binaries** and are usually outdated. Always download from official channels such as [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) or the [official website](https://nekomaapetit.com).
 
 ## ⚠️ Disclaimer & Risk Notice
 
@@ -67,7 +37,7 @@ Command line: `powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-con
 
 1. **Intended Use**: This project (NekoMaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
 2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
-3. **Completely Free**: This project is completely free and open-source on GitHub ([MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme) is strictly an optional high-speed download and update mirror). If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
+3. **Completely Free**: This project is completely free and open-source on GitHub ([MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme) is strictly an optional high-speed download and update mirror). If you paid for this software, a repackaged bundle, or a derivative build without being informed of this, please request a refund from the seller immediately.
 4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
 
 > [!CAUTION]
@@ -80,22 +50,19 @@ Command line: `powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-con
 
 ## Download & Installation
 
-Downloads come from the **daily random build** (fixed file names, content replaced every day; see the [nightly prerelease](https://github.com/neko520nya/NekoMaaPetit/releases/tag/nightly)):
-
-- Windows x64 portable: [NekoMaaPetit-nightly-win-x86_64.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip)
-- Checksums: [NekoMaaPetit-nightly-SHA256SUMS.txt](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-SHA256SUMS.txt)
-- Source: [NekoMaaPetit-nightly-source.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-source.zip)
+Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and choose the package for your platform:
 
 | Platform | Download | Notes |
 | --- | --- | --- |
-| Windows x64 | [![Nightly x64](https://img.shields.io/badge/Nightly-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) | Portable archive; extract fully into a normal folder and run `NekoMaaPetit.exe` |
-| macOS / Linux | — | This fork's daily random build only produces Windows x64; build other platforms from source |
+| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | Installer recommended (supports silent background updates); portable `.zip` runs `NekoMaaPetit.exe` after full extraction into a normal folder |
+| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Apple Silicon only (macOS 14+), drag the DMG app into Applications ([macOS Guide](docs/en-us/manual/macos.md)) |
+| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | Portable archive; extract and run `./NekoMaaPetit.sh` |
 
-> This fork publishes no `*.patch.zip` delta packages; updates are manual check + manual download.
+> `*.patch.zip` and `*-update.json` files in Release assets are strictly for in-app auto-updates—do **not** download or extract them manually.
 
 For browser-only control, run `nekomaapetitd.exe` in the extracted folder. See [Headless service](docs/en-us/manual/settings.md#headless-service) for pairing, TLS and schedules. To switch the desktop UI to English, open **Settings (top-right gear icon) -> Appearance -> Language -> English** (recognition templates currently target the Simplified Chinese in-game UI).
 
-[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme)
+[Already have a MirrorChyan CDK? Fast download via MirrorChyan ->](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme)
 
 See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, Display & HDR](docs/en-us/manual/connection.md) to pick your display profile (`16:9 Windowed` or `16:10 Fullscreen`), configure Windows HDR capture compatibility, and verify keybinds. Incremental updates are supported via MirrorChyan and GitHub (including custom mirrors).
 
@@ -160,13 +127,80 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
 
 ## Documentation
 
-Browse the online docs at [neko520nya.com/en/docs/](https://neko520nya.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
+Browse the online docs at [nekomaapetit.com/en/docs/](https://nekomaapetit.com/en/docs/) or read the Markdown guides in [`docs/en-us/`](docs/en-us/README.md):
 
 [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
 
 ## Contributing
 
-Pull requests, calibrated in-game samples, and bug reports are welcome. Before proposing new features, please check the [Permanent Non-Goals Statement](docs/en-us/develop/non-goals.md). See [Build & Packaging](docs/en-us/develop/build.md) for Windows build setup, [Architecture](docs/en-us/develop/architecture.md) for client/agent internals, [Protocol Overview](docs/en-us/protocol/README.md) for `interface.json` and MCP schemas, and [Contributing & PR Guide](docs/en-us/develop/contributing.md) for workflow guidelines.
+Code, in-game screenshots and feedback are all welcome. This section shows how the code is divided, where things are, and where to start.
+
+### Three parts, and how a task flows through them
+
+| Part | Code | What it does |
+| --- | --- | --- |
+| Client (TypeScript, React) | [`client/src/`](client/src) | The pages you see; the desktop window and the browser share them |
+| Host (Rust, Tauri) | [`client/src-tauri/`](client/src-tauri) | The program behind the pages, on your own computer: starts tasks, keeps the records of each game account, serves requests from the pages |
+| Agent (Python) | [`src/nekomaapetit/agent/`](src/nekomaapetit/agent) | Looks at the game, then clicks, presses and walks. It is a program that automates input, not a language model |
+
+The agent takes screenshots and operates the game through [MaaFramework](https://github.com/MaaXYZ/MaaFramework). Take **Scan Backpack** as an example:
+
+```mermaid
+flowchart LR
+  A["The player presses Start on a page"]
+  B["The host launches the agent"]
+  C["The agent looks through the backpack and writes a report"]
+  D["The host saves the report in the record of this account"]
+  E["The page reads the record again and shows it"]
+  A --> B --> C --> D --> E
+```
+
+### Where things are
+
+Each kind of thing lives in one place, and everything else gets it from there. In the two lists below, a folder may use the ones listed below it, never the ones above. If a file is in the wrong place, the tests tell you where to move it.
+
+```text
+Client: client/src/
+  features/     one folder for each page
+  components/   shared by several pages: buttons, dialogs, how an item is shown
+  hooks/        React hooks that several pages share
+  flows/        one job from start to finish: scan the backpack, craft the queued furniture
+  runs/         how a task starts, how it stops, and what happens afterwards
+  services/     talks to the host and the network; background work
+  stores/       the settings of the app, and its current state
+  tasks/        what a task in your queue is: its options
+  records/      what belongs to the player: stock, collection marks, wishlist, and what is calculated from them
+  catalog/      game data: recipes, items, what neighbors like
+  utils/ types/  small helpers used everywhere
+
+Agent: src/nekomaapetit/agent/
+  action/       tasks that move the character or hold keys down: fishing, tree chopping, navigation, Resident Assist
+  cooking/  backpack/  album/  crafting/  neighbors/   one package for each place in the game; none uses another
+  shared/       items, accounts, and screens that show up in more than one place
+  layers/       how to look at the screen, how to click, how to page through a list
+```
+
+### Where to start
+
+| You want to | Start here |
+| --- | --- |
+| Change a page | Its folder in `client/src/features/` |
+| Fix a number that a page gets wrong | The module in `client/src/records/` that calculates it. A page only shows the result |
+| Add furniture, recipes or crops after a game update | The data is in `client/src/data/`, `client/src/catalog/` and `resource/data/`. Much of it is written by scripts: if `scripts/` has a matching `sync_...` or `build_...`, run that again instead of editing by hand |
+| Fix a screen that is not recognized | The stove, the backpack and the like have packages of their own; the main screen, the phone and dialogs are in `src/nekomaapetit/agent/shared/` |
+| Give Resident Assist one more thing to do | `src/nekomaapetit/agent/action/assist/kinds/`; start from `jump.py` |
+| Add a page, a record, a setting or a scan | [What to write for each, and where](docs/en-us/develop/layered-framework.md#adding-one-more-of-a-kind) |
+| Decide where a new file goes | [Ask from the top down; the first yes decides](docs/en-us/develop/layered-framework.md#where-a-new-file-goes) |
+| Find where something is decided | [Where to change what](docs/en-us/develop/layered-framework.md#where-to-change-what) |
+
+### Your first pull request
+
+1. Read the [Permanent Non-Goals Statement](docs/en-us/develop/non-goals.md), then look through the [issues](https://github.com/neko520nya/NekoMaaPetit/issues) and [pull requests](https://github.com/neko520nya/NekoMaaPetit/pulls) to check that nobody is already working on it.
+2. Fork the repository, create a branch from the latest `main`, and set up your machine with [Build & Packaging](docs/en-us/develop/build.md).
+3. Run the checks for what you changed. Section 5 of [AGENTS.md](AGENTS.md) has the commands.
+4. Open the pull request. The template asks for what you changed, how you tested it, and what you could not test. See the [Contributing & PR Guide](docs/en-us/develop/contributing.md).
+
+If you write code with an AI, have it read [AGENTS.md](AGENTS.md) first (in Chinese). For the design as a whole, see [Architecture](docs/en-us/develop/architecture.md) and the [design rules](DESIGN.md).
 
 ## Community & Feedback
 
@@ -181,12 +215,11 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
 
 ## Acknowledgements
 
-- [MaaPetit](https://github.com/architect9331/MaaPetit): upstream project this fork is renamed and modified from (AGPL-3.0-only).
 **Special thanks to [Bugu Tunes / Tingpu (xingbugudi-music-tool)](https://github.com/Yun-19999/xingbugudi-music-tool).** The Auto Music (tiles/instruments) workbench draws on the lead-melody tracking, key inference, and rhythm transcription ideas in Tingpu v2.1.0, and integrates the [Bugu Tunes public song catalog](https://bugu-tunes.yixiaojiu.top/): players can search public scores in-app by title, instrument, and difficulty and import them with one click. Thank you to the Bugu Tunes and Tingpu authors, and to every community member who has contributed a score!
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
 - [NEKO](https://github.com/MistEO/NEKO): Desktop client foundation.
-- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme): High-speed download and update distribution.
+- [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme): High-speed download and update distribution.
 - [XXB](https://github.com/mywen35-beep/XXB): Reference inspiration for fishing bite-icon and red-line tension detection.
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
 

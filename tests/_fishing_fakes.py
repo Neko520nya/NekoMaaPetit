@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from nekomaapetit.agent.coastal_vision import CastReticle
-from nekomaapetit.agent.daily.exploration import DialogueHit
+from nekomaapetit.agent.shared.dialogue import DialogueHit
 from nekomaapetit.agent.daily.runtime import OCRHit
 from nekomaapetit.agent.fishing_vision import BiteHit
 from nekomaapetit.agent.stamina.vision import FoodStatus
@@ -373,7 +373,7 @@ _DIALOGUE_CONFORMS: DialogueDetectorProtocol = FakeDialogueDetector()
 
 if TYPE_CHECKING:
     from nekomaapetit.agent.coastal_vision import CoastalVision
-    from nekomaapetit.agent.daily.exploration import DialogueDetector
+    from nekomaapetit.agent.shared.dialogue import DialogueDetector
     from nekomaapetit.agent.daily.runtime import Runtime
     from nekomaapetit.agent.fishing_vision import FishingVision
     from nekomaapetit.agent.stamina.vision import FoodVision

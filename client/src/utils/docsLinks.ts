@@ -1,10 +1,9 @@
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
-import type { PageView } from '@/stores/types';
 
-export const DOCS_SITE_ORIGIN = 'https://neko520nya.com';
+export const DOCS_SITE_ORIGIN = 'https://nekomaapetit.com';
 
-/** Verified live routes under https://neko520nya.com/docs/ (and /en/docs/). */
+/** Verified live routes under https://nekomaapetit.com/docs/ (and /en/docs/). */
 export type DocsPagePath =
   | ''
   | 'manual/'
@@ -78,24 +77,6 @@ export function getTaskDocsPath(taskName?: string | null): DocsPagePath {
   }
 
   return 'manual/features/';
-}
-
-/** Map a top-level client page to its most relevant docs route. */
-export function getPageDocsPath(page?: PageView | null): DocsPagePath {
-  switch (page) {
-    case 'crop':
-    case 'flower':
-    case 'cooking':
-      return 'manual/features/workbenches/';
-    case 'assist':
-      return 'manual/features/resident-assist/';
-    case 'minigames':
-      return 'manual/features/minigames/';
-    case 'settings':
-      return 'manual/settings/';
-    default:
-      return '';
-  }
 }
 
 /**

@@ -95,6 +95,13 @@
       "value": true
     }
   },
+  "NekoMaaPetit_Assist_Rhythm_FreePress": {
+    "action": "Custom",
+    "custom_action": "nekomaapetit.feature_settings",
+    "custom_action_param": {
+      "value": false
+    }
+  },
   "NekoMaaPetit_Assist_Cooking": {
     "action": "Custom",
     "custom_action": "nekomaapetit.feature_settings",

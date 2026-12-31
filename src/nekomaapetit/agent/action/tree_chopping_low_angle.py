@@ -20,13 +20,11 @@ from typing import Any
 
 import numpy as np
 
+from nekomaapetit.agent.action.assist.pickup_prompt import PickupDetector
 from nekomaapetit.agent.client_events import report_tree_count
-from nekomaapetit.agent.tree_chopping.viewgen_ai import get_chop_viewgen_segmenter
 from nekomaapetit.agent.coastal_samples import CoastalSampleCollector
-from nekomaapetit.agent.daily.exploration import DialogueDetector, PickupDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.fishing_vision import dismiss_fishing_blocking_popup
-from nekomaapetit.agent.stamina.vision import FoodVision
 from nekomaapetit.agent.navigation.controller import ForegroundInput, relative_camera
 from nekomaapetit.agent.navigation.models import NavigationError
 from nekomaapetit.agent.navigation.pitch_control import PitchController
@@ -36,6 +34,8 @@ from nekomaapetit.agent.network_recovery import (
     NetworkReconnectGuard,
     NetworkStopped,
 )
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
+from nekomaapetit.agent.stamina.vision import FoodVision
 from nekomaapetit.agent.tree_chopping.low_angle import (
     CHOP_APPROACH_Y_MAX,
     CHOP_READY_Y_MAX,
@@ -49,6 +49,7 @@ from nekomaapetit.agent.tree_chopping.low_angle import (
     backward_camera_turn_sign,
     observe_low_angle_route,
 )
+from nekomaapetit.agent.tree_chopping.viewgen_ai import get_chop_viewgen_segmenter
 from nekomaapetit.agent.tree_chopping.vision import TreeChoppingVision, ensure_axe_equipped
 
 from . import tree_chopping as tc

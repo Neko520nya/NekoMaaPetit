@@ -18,6 +18,7 @@ pub use stop::{StopReason, StopSignal, EXPLORATION_INSTANCE_ID};
 mod neko_actions;
 mod pipeline_guard;
 mod screenshot_service;
+mod session;
 mod stream;
 pub use neko_actions::{
     NEKO_KILLPROC_ACTION, NEKO_LAUNCH_ACTION, NEKO_POWER_ACTION, NEKO_WEBHOOK_ACTION,

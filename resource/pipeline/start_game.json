@@ -58,7 +58,7 @@
     "any_of": [
       "NekoMaaPetit_StartGame_Enter", "NekoMaaPetit_StartGame_Login",
       "NekoMaaPetit_StartGame_Loading",
-      "NekoMaaPetit_MainDetected", "NekoMaaPetit_RewardLayer", "NekoMaaPetit_StartGame_RestartConfirm"
+      "NekoMaaPetit_RewardLayer", "NekoMaaPetit_StartGame_RestartConfirm"
     ],
     "action": "DoNothing"
   },

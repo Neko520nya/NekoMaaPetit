@@ -1,7 +1,7 @@
 """各砍树路线共用的输入释放、步行模式与安全进食。"""
 from __future__ import annotations
 
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.stamina import FoodVision, StaminaReady, StaminaService, ToolIdlePolicy
 from nekomaapetit.agent.telemetry import record_task_metrics

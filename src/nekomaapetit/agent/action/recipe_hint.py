@@ -11,8 +11,8 @@ from typing import Any, cast
 import cv2
 from maa.custom_action import CustomAction
 
-from nekomaapetit.agent.cooking_text import CookingText
-from nekomaapetit.agent.cooking_vision import CookingVision
+from nekomaapetit.agent.cooking.text import CookingText
+from nekomaapetit.agent.cooking.vision import CookingVision
 from nekomaapetit.agent.daily.runtime import RESOURCE, Runtime
 from nekomaapetit.agent.game_view import DisplayProfile, hud_x, panel_x, parse_game_frame
 from nekomaapetit.agent.navigation.models import NavigationError

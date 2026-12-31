@@ -60,7 +60,7 @@ To check whether fishing, tree chopping, or dialogue recognition is limited by t
 ## Antivirus Alerts or Windows Smart App Control Blocks the Agent
 
 - NekoMaaPetit is open-source under `AGPL-3.0-only`, with all source code and GitHub Actions release builds published in the official repository. Unsigned portable binaries and input-simulation libraries occasionally trigger heuristic false positives.
-- Verify you downloaded from official [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme), add the extracted NekoMaaPetit directory to your antivirus exclusions, or check **Windows Security -> App & browser control -> Smart App Control** if `python.exe` is blocked from spawning.
+- Verify you downloaded from official [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) or [MirrorChyan](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme), add the extracted NekoMaaPetit directory to your antivirus exclusions, or check **Windows Security -> App & browser control -> Smart App Control** if `python.exe` is blocked from spawning.
 
 ## Linux (GNOME Wayland) Troubleshooting
 
@@ -83,7 +83,7 @@ When a task fails, click **Report this failure** next to its status in the task 
 For other issues, follow the steps below. If the report page is already open, continue at step 2.
 
 1. Keep your logs, select the affected tab and open **Settings → Report a bug**. Describe what happened, when and where, how to reproduce it, the expected result and the stage of failure. Add the game resolution, window mode and system HDR status under **Game display**. `HDR capture` only describes the capture setting.
-2. Check the preview for your UID, nickname, island name and credentials, then click **Copy text**. On desktop, **Export Logs** creates a diagnostic archive up to `24.5 MB`. It may include up to three error or debug screenshots with the lower-right UID region masked. Check the logs and screenshots for personal information before sharing.
+2. Check the preview for your UID, nickname, island name and credentials, then click **Copy text**. On desktop, **Export Logs** creates a diagnostic archive up to `24.5 MB`. It may include up to three error or debug screenshots with the UID regions at the lower right and in the title of the in-game phone masked. Check the logs and screenshots for personal information before sharing.
 3. Click **Save as image** to save the preview as a PNG, even without screenshots. To include screenshots, add or paste them first and open each thumbnail to hide private details. The PNG combines the preview and screenshots. You can also use **Copy as image** to paste the result into QQ. For GitHub, attach individual files from **Save screenshot** or use **Export report ZIP** to include the preview, redacted screenshots and any selected logs. Only select **Include full diagnostics** on desktop if a developer asks for the logs. If the ZIP exceeds 25 MB, extract it and attach the diagnostic archive and screenshots separately.
 4. Click **Open GitHub form** to open the [bug report form](https://github.com/neko520nya/NekoMaaPetit/issues/new?template=bug_report.yml). Fill in the version, paste your report into **Steps & Behavior**, optionally attach the archive and submit. The client does not submit reports automatically. You can also share the report in user QQ groups 1 through 5 (`1131051992`, `1139251633`, `1129074063`, `1140330401`, `633120135`).
 

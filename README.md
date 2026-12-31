@@ -19,43 +19,13 @@
 
 Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https://github.com/MistEO/NEKO)
 
-[官网](https://neko520nya.com) · [下载每日随机构建](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
+[官网](https://nekomaapetit.com) · [下载最新版](https://github.com/neko520nya/NekoMaaPetit/releases) · [文档中心](docs/zh-cn/README.md) · [使用手册](docs/zh-cn/manual/README.md) · [更新日志](CHANGELOG.md) · [开发文档](docs/zh-cn/develop/README.md)
 
 </div>
 
-> [!IMPORTANT]
-> **这是非官方分支（fork），不是 MaaPetit 官方版本。** 由 Neko520nya 基于上游源码维护，全部改动开源可查。
->
-> 相对上游的改动：
->
-> - 移除客户端与安装包的完整性校验（integrity manifest / 签名校验）代码、界面与构建步骤；
-> - 移除默认开启且不可关闭的强制自动更新（不再自动检查、自动下载、自动安装或自动重启），改为手动检查 / 下载 / 安装；
-> - 更新源指向本分支仓库，下载统一走每日随机构建；
-> - 移除遥测端点配置（Sentry DSN 与上传地址），本构建不上报诊断数据；
-> - 重命名程序与品牌标识（MaaPetit → NekoMaaPetit、MXU → NEKO 等），清理模型文件里残留的本地路径字符串；
-> - 新增每天一次的随机构建：每次生成随机种子写入二进制，并给可执行文件追加随机数据，使每次产物哈希、大小都不同。
->
-> **不保证防封。** 上述改动只降低静态特征被直接匹配的可能，无法保证游戏侧不检测、不封号；使用本分支的一切风险由使用者自行承担。
-
 > [!CAUTION]
 >
-> 近期如出现非官方账号二次分发、捆绑销售本软件或冒充官方进行“防封”宣传的情况，请务必保持警惕。通过非官方途径获取的安装包或整合包可能**含有病毒或恶意代码**，且通常并非最新版本。请务必从 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 或[官方网站](https://neko520nya.com)等官方渠道下载。
-
-## 从旧版 MaaPetit 迁移配置
-
-旧版（MaaPetit）的配置是 `config\mxu-MaaPetit.json`，本版（NekoMaaPetit）是 `config\neko-<项目名>.json`（当前为 `config\neko-NekoMaaPetit.json`），文件名不同，不会自动共用。旧版目录常见于 `%ProgramFiles%\MaaPetit` 或 `D:\Program Files\MaaPetit`，新版目录就是 `NekoMaaPetit.exe` 所在目录。
-
-**方式一：用迁移工具（推荐）** —— [NekoMaaPetit-Config-Migrator](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator)（[下载 v1.0.0](https://github.com/Neko520nya/NekoMaaPetit-Config-Migrator/releases/tag/v1.0.0)）
-
-1. 退出旧版与新版程序；
-2. 下载 `NekoMaaPetit-Config-Migrator-v1.0.0.zip` 并解压，双击 `migrate-config.cmd`，按提示确认旧版目录和新版目录；
-3. 工具会把 `mxu-*.json` 复制为 `neko-<项目名>.json`，并迁移 `runs.json`、`maa_option.json`、`fishing_stats`、`harvest_stats`、`flick_calibration`、`resonance`、`wishlist`、`fishing_screenshots` 等数据；只读旧目录，新版已存在的配置默认跳过（加 `-Force` 时先备份再覆盖）。
-
-命令行用法：`powershell -NoProfile -ExecutionPolicy Bypass -File .\migrate-config.ps1 -OldDir "旧版目录" -NewDir "新版目录"`，支持 `-Force`、`-SkipScreenshots`、`-WhatIf`。
-
-**方式二：手动** —— 退出两个程序后，把旧版 `config\mxu-MaaPetit.json` 复制到新版 `config\` 并改名为 `neko-NekoMaaPetit.json`；再把旧版 `config\` 下的 `runs.json`、`fishing_stats`、`harvest_stats`、`flick_calibration`、`resonance`、`fishing_screenshots` 等复制过去（新版已有同名文件先备份）。
-
-> 也可以直接把旧版 `mxu-*.json` 放进新版 `config\` 目录：本版首次启动时若发现没有 `neko-*.json`，会自动把同目录的 `mxu-*.json` 复制成 `neko-*.json`。
+> 近期如出现非官方账号二次分发、捆绑销售本软件或冒充官方进行“防封”宣传的情况，请务必保持警惕。通过非官方途径获取的安装包或整合包可能**含有病毒或恶意代码**，且通常并非最新版本。请务必从 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 或[官方网站](https://nekomaapetit.com)等官方渠道下载。
 
 ## ⚠️ 免责声明与风险提示
 
@@ -67,7 +37,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 1. **用途声明**：本项目（NekoMaaPetit）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
 2. **版权归属**：本项目所涉及的游戏画面、文本、图标及相关素材的著作权均归游戏开发商与运营商所有。本项目为第三方开源项目，与《星布谷地》官方运营团队没有任何关联。
-3. **完全免费**：本项目在 GitHub 完全免费开源（[Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme) 仅为可选的高速下载与更新分发渠道）。若您未被告知以上内容并付费购买了本项目、整合包或其衍生修改版本，请您立即向商家申请退款。
+3. **完全免费**：本项目在 GitHub 完全免费开源（[Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme) 仅为可选的高速下载与更新分发渠道）。若您未被告知以上内容并付费购买了本项目、整合包或其衍生修改版本，请您立即向商家申请退款。
 4. **风险自担**：请合理使用辅助工具，并遵守《星布谷地》相关用户协议与法律法规。由于使用本项目可能导致的任何风险（包括但不限于账号异常、功能限制、收益追缴、游戏封禁、误操作损耗物品或设备问题等），均需由使用者自行评估并承担，本项目开发者及贡献者不承担任何形式的责任。
 
 > [!CAUTION]
@@ -80,22 +50,19 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 下载与安装
 
-下载走**每日随机构建**（文件名固定、内容每天覆盖，见 [nightly 预发布](https://github.com/neko520nya/NekoMaaPetit/releases/tag/nightly)）：
+前往 [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) 选择对应系统的安装包或便携包：
 
-- Windows x64 便携包：[NekoMaaPetit-nightly-win-x86_64.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip)
-- 校验和：[NekoMaaPetit-nightly-SHA256SUMS.txt](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-SHA256SUMS.txt)
-- 源码包：[NekoMaaPetit-nightly-source.zip](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-source.zip)
-
-| 平台 | 下载 | 说明 |
+| 系统 | 下载 | 说明 |
 | --- | --- | --- |
-| Windows x64 | [![Nightly x64](https://img.shields.io/badge/Nightly-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases/download/nightly/NekoMaaPetit-nightly-win-x86_64.zip) | 便携包，完整解压到普通目录后运行 `NekoMaaPetit.exe` |
-| macOS / Linux | — | 本分支的每日随机构建只产出 Windows x64，其他平台请自行从源码构建 |
+| Windows | [![Setup x64](https://img.shields.io/badge/Setup-x64-1f6feb)](https://github.com/neko520nya/NekoMaaPetit/releases)<br>[![Portable x64](https://img.shields.io/badge/Portable-x64-56b4d3)](https://github.com/neko520nya/NekoMaaPetit/releases) | 推荐安装包（支持后台静默更新）；便携包完整解压到普通目录后运行 `NekoMaaPetit.exe` |
+| macOS | [![Apple Silicon DMG](https://img.shields.io/badge/Apple_Silicon-DMG-555555?logo=apple&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 仅 Apple Silicon（macOS 14+），DMG 拖入应用程序目录（[macOS 指南](docs/zh-cn/manual/macos.md)） |
+| Linux | [![Tar.gz x64](https://img.shields.io/badge/Tar.gz-x64-e95420?logo=linux&logoColor=white)](https://github.com/neko520nya/NekoMaaPetit/releases) | 便携包，解压后运行 `./NekoMaaPetit.sh` |
 
-> 本分支不发布 `*.patch.zip` 增量包；更新为手动检查 + 手动下载安装。
+> Releases 附件中 `*.patch.zip`、`*-update.json` 仅供软件内自动更新使用，请勿手动下载。
 
 只需浏览器控制时，可在解压目录运行 `nekomaapetitd.exe`。首次连接、局域网证书与定时任务见[无头服务](docs/zh-cn/manual/settings.md#无头服务)。
 
-[已有 Mirror酱 CDK？前往 Mirror酱高速下载 →](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme)
+[已有 Mirror酱 CDK？前往 Mirror酱高速下载 →](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme)
 
 首次配置请看[快速开始与安装](docs/zh-cn/manual/quick-start.md)，按游戏比例选择 16:9 窗口或 16:10 全屏配置，并核对按键与任务预设。开启了系统 HDR 的设备无需手动关闭 HDR，客户端默认通过 Windows WGC FP16 采集与 GPU 色调映射自动还原色彩（详见[连接、画面与 HDR](docs/zh-cn/manual/connection.md)）。软件内置 Mirror酱 与 GitHub（含自定义镜像站）在线增量更新。
 
@@ -159,7 +126,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 文档导航
 
-在线阅读可访问 [neko520nya.com/docs/](https://neko520nya.com/docs/)，仓库内完整文档位于 [`docs/`](docs/README.md)：
+在线阅读可访问 [nekomaapetit.com/docs/](https://nekomaapetit.com/docs/)，仓库内完整文档位于 [`docs/`](docs/README.md)：
 
 - **使用文档**：[手册导览](docs/zh-cn/manual/README.md) · [快速开始](docs/zh-cn/manual/quick-start.md) · [连接与 HDR](docs/zh-cn/manual/connection.md) · [日常与寻路](docs/zh-cn/manual/features/daily.md) · [自动钓鱼](docs/zh-cn/manual/features/fishing.md) · [自动做菜](docs/zh-cn/manual/features/cooking.md) · [常驻辅助](docs/zh-cn/manual/features/resident-assist.md) · [规划工作台](docs/zh-cn/manual/features/workbenches.md) · [设置与更新](docs/zh-cn/manual/settings.md) · [AI 助手](docs/zh-cn/manual/ai-assistant.md) · [常见问题](docs/zh-cn/manual/faq.md)
 - **协议规范**：[协议总览](docs/zh-cn/protocol/README.md)（`interface.json` 任务配置、Pipeline 节点与模型约定、本地 stdio MCP 工具协议）
@@ -167,7 +134,74 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 参与开发
 
-欢迎提交代码、分享实机截图与使用反馈。提议或开发新功能前请先查阅[功能永久不予实现声明](docs/zh-cn/develop/non-goals.md)；环境准备与构建流程见[本地构建与打包](docs/zh-cn/develop/build.md)，客户端与 Python Agent 协作方式见[系统架构](docs/zh-cn/develop/architecture.md)。
+代码、实机截图和使用反馈都欢迎。这一节带你认识代码：它分成几块，东西放在哪，从哪里下手。
+
+### 三块代码，一次任务怎么走
+
+| 块 | 代码 | 管什么 |
+| --- | --- | --- |
+| 客户端（TypeScript、React） | [`client/src/`](client/src) | 你看到的页面，桌面窗口和浏览器用同一份 |
+| 主机端（Rust、Tauri） | [`client/src-tauri/`](client/src-tauri) | 在你电脑上、页面背后运行的程序：启动任务，替每个游戏账号存记录，回答页面的问题 |
+| 智能体（Python） | [`src/nekomaapetit/agent/`](src/nekomaapetit/agent) | 看游戏画面，再点、按、走。是一段自动操作的程序，不是大模型 |
+
+智能体通过 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 截图和操作游戏。以「扫描背包」为例：
+
+```mermaid
+flowchart LR
+  A["玩家在页面上点开始"]
+  B["主机端叫起智能体"]
+  C["智能体一页页看完背包，写一份报告"]
+  D["主机端把报告存进这个账号的记录"]
+  E["页面重新读记录，显示出来"]
+  A --> B --> C --> D --> E
+```
+
+### 东西放在哪
+
+同一类东西只放在一个地方，别处都来问它。下面两张清单里，写在上面的文件夹可以用写在它下面的，反过来不行。放错了，测试会说该放哪。
+
+```text
+客户端 client/src/
+  features/     一个页面一个文件夹
+  components/   几个页面都用的：按钮，弹窗，一样东西怎么显示
+  hooks/        几个页面都用的 React hook
+  flows/        要办成的一件事：扫描背包，按队列做家具
+  runs/         任务怎么开始、怎么停下、完了以后做什么
+  services/     问主机端、上网，和在后台一直做着的
+  stores/       程序的设置，和它现在的状态
+  tasks/        自动流（你排好的任务清单）里，一个任务有哪些选项
+  records/      玩家的东西：库存，收集标记，愿望单，和照着它们算的
+  catalog/      游戏的资料：菜谱，物品，友邻喜欢什么
+  utils/ types/  哪里都用得上的小工具
+
+智能体 src/nekomaapetit/agent/
+  action/       要走路、一直按着键的任务：钓鱼，砍树，寻路，常驻辅助
+  cooking/  backpack/  album/  crafting/  neighbors/   游戏里的一处一个包，互相不用
+  shared/       物品、账号，不止一处会出现的画面
+  layers/       怎么看画面、怎么点、怎么翻清单
+```
+
+### 从哪里下手
+
+| 你想 | 从这里看起 |
+| --- | --- |
+| 改一个页面 | `client/src/features/` 下它的文件夹 |
+| 页面上的数算错了 | `client/src/records/` 里管它的那个模块。页面只显示答案，不自己算 |
+| 游戏更新了，补家具、菜谱、作物 | 资料在 `client/src/data/`、`client/src/catalog/` 和 `resource/data/`。不少是脚本从网上整理出来的，先看 `scripts/` 里有没有对应的 `sync_…`、`build_…`，有就重跑，不手改 |
+| 助手认不出某个画面 | 灶台、背包这些在各自的包里；主界面、手机、对话框在 `src/nekomaapetit/agent/shared/` |
+| 给常驻辅助多加一样 | `src/nekomaapetit/agent/action/assist/kinds/`，照着 `jump.py` 写 |
+| 加一个页面、一份记录、一项设置、一种扫描 | [照着写：每一样要写哪几处](docs/zh-cn/develop/layered-framework.md#加一样同类的东西写哪几处) |
+| 知道一个新文件放哪 | [从上往下问，第一个答「是」的就是](docs/zh-cn/develop/layered-framework.md#一个新文件放哪) |
+| 找某件事在哪里决定 | [要改这件事，去哪里](docs/zh-cn/develop/layered-framework.md#要改这件事去哪里) |
+
+### 第一次提代码
+
+1. 先看[永久不做的功能](docs/zh-cn/develop/non-goals.md)，再到 [Issue](https://github.com/neko520nya/NekoMaaPetit/issues) 和 [PR](https://github.com/neko520nya/NekoMaaPetit/pulls) 里看有没有人在做。
+2. Fork 一份，从最新的 `main` 建一个分支，照[本地构建与打包](docs/zh-cn/develop/build.md)装好环境。
+3. 改完跑对应的检查，命令都在 [AGENTS.md](AGENTS.md) 的第 5 节。
+4. 开 PR。模板会提示写什么：改了什么、怎么试的、没试到什么。约定见[参与贡献](docs/zh-cn/develop/contributing.md)。
+
+用 AI 写代码的，先让它读 [AGENTS.md](AGENTS.md)。想看整体设计，读[系统架构](docs/zh-cn/develop/architecture.md)和[设计约定](DESIGN.md)。
 
 ## 交流与反馈
 
@@ -182,12 +216,11 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
 
 ## 致谢
 
-- [MaaPetit](https://github.com/architect9331/MaaPetit)：上游项目，本项目在其代码基础上改名并修改（AGPL-3.0-only）。
 **特别致谢：[布谷小调 / 听谱（xingbugudi-music-tool）](https://github.com/Yun-19999/xingbugudi-music-tool)**。本项目的自动音乐（地砖/乐器）工作台参考了听谱 v2.1.0 的主旋律跟踪、调性拟合与节奏转谱思路，并接入[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/)：玩家可以在应用内按曲名、乐器和难度搜索，并一键导入公开曲谱。感谢布谷小调与听谱的作者，以及每一位为曲库贡献乐谱的编谱者！
 
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
 - [NEKO](https://github.com/MistEO/NEKO)：桌面客户端基础。
-- [Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=neko520nya_readme)：高速下载与更新分发。
+- [Mirror酱](https://mirrorchyan.com/zh/projects?rid=NekoMaaPetit&source=nekomaapetit_readme)：高速下载与更新分发。
 - [XXB](https://github.com/mywen35-beep/XXB)：钓鱼咬钩图标与红线张力检测思路参考。
 - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)：OCR 模型。
 

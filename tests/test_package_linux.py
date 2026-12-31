@@ -51,7 +51,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             unpacked = root / "unpacked"
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
-            self.assertFalse((unpacked / "integrity-manifest.json").exists())
+            manifest = json.loads((unpacked / "integrity-manifest.json").read_bytes())
             for source, name in ((executable, "NekoMaaPetit"), (root / "nekomaapetitd", "nekomaapetitd")):
                 with self.subTest(name=name):
                     self.assertEqual(source.read_bytes(), original)

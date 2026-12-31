@@ -49,5 +49,13 @@
     "custom_action_param": {
       "mode": "image_recognition"
     }
+  },
+  "NekoMaaPetit_MapCheckpointDensity": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "nekomaapetit.feature_settings",
+    "custom_action_param": {
+      "density": "medium"
+    }
   }
 }

@@ -705,6 +705,10 @@ fn configure_scope(config: &TelemetryInitConfig) {
         scope.set_tag("app.name", config.app_name.clone());
         scope.set_tag("app.version", config.app_version.clone());
         scope.set_tag("neko.version", config.neko_version.clone());
+        if let Some((status, reason)) = current_integrity_tags() {
+            scope.set_tag("integrity.status", status);
+            scope.set_tag("integrity.reason", reason);
+        }
 
         let mut map: BTreeMap<String, sentry::protocol::Value> = BTreeMap::new();
         map.insert("cpu".into(), hw.cpu.clone().into());
@@ -1545,7 +1549,11 @@ fn attachment_error_outcome(error: ImageBundleError) -> FailureAttachmentOutcome
             bundle_bytes,
         },
         error => FailureAttachmentOutcome::Omitted {
-            status: "build_failed",
+            status: if matches!(error, ImageBundleError::NotMaskable { .. }) {
+                "not_maskable"
+            } else {
+                "build_failed"
+            },
             detail: error.to_string(),
             selected_raw_bytes: None,
             bundle_bytes: None,

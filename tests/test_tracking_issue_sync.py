@@ -13,7 +13,7 @@ tis = importlib.util.module_from_spec(_SPEC)
 sys.modules[_SPEC.name] = tis
 _SPEC.loader.exec_module(tis)
 
-OWNER = "nekomaapetit"
+OWNER = "neko520nya"
 REPO = "NekoMaaPetit"
 
 

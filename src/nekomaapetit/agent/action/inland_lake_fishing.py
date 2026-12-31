@@ -63,7 +63,7 @@ from nekomaapetit.agent.coastal_vision import (
     reacquire_nearby_fish,
     resolve_inland_cast_strategy,
 )
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.fishing_audio import KNOCK_SILENCE_SECONDS, KnockGate, KnockMonitor
 from nekomaapetit.agent.fishing_shared import (

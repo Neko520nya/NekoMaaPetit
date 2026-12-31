@@ -12,7 +12,7 @@ import {
 } from '@/services/silentUpdater';
 import { platformHasInstallableUpdate } from '@/services/updateService';
 import { DownloadProgressBar, InstallErrorAlert, useOpenUpdateSettings } from './UpdateInfoCard';
-import { computeAnchoredPopoverStyle } from './shell/popoverPosition';
+import { computeAnchoredPopoverStyle } from '@/components/ui/popoverPosition';
 import { ModalPortal } from './ui/Modal';
 
 export function UpdatePanel({

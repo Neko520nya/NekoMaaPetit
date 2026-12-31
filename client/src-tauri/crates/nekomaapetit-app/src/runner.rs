@@ -217,6 +217,10 @@ impl Runner {
         if maa::is_running(&self.maa, id)? {
             return Err("实例正在运行".into());
         }
+        nekomaapetit_core::integrity::trigger_fast_recheck_async(
+            self.events.clone(),
+            maa::is_update_installing(&self.maa),
+        );
         let group = maa::TaskGroup::submit(permit, self.events.clone(), plan.first).await?;
         Ok((group, plan.continuation))
     }
@@ -588,6 +592,20 @@ pub async fn shutdown(maa: &MaaState) {
     }
 }
 
+/// What a task found goes into the records when it has ended, whoever is watching. The host before this one may
+/// have gone down before it came to that.
+fn keep_scans(maa: &MaaState, events: &Arc<EventBus>) {
+    let events = Arc::clone(events);
+    let tell = move |taken: nekomaapetit_account::Taken| {
+        if taken.saved {
+            events.emit(maa::CoreEvent::AccountRecordChanged);
+        }
+        taken.lost
+    };
+    tell(nekomaapetit_account::keep_reports_left_over());
+    maa.on_task_ended(move |session, stopped| tell(nekomaapetit_account::keep_scan_report(session?, stopped)));
+}
+
 /// Run a host-owned clock and execution queue. Only the host reads launch arguments.
 pub async fn unattended(
     config: Arc<AppConfigState>,
@@ -597,6 +615,7 @@ pub async fn unattended(
     on_startup_finished: impl Fn() + Send + 'static,
 ) {
     super::apply_capture_settings(&config);
+    keep_scans(&maa, &events);
     #[cfg(windows)]
     {
         maa.watch_uid_mask(&config);
@@ -775,6 +794,10 @@ async fn begin_preparation<F: std::future::Future<Output = ()> + Send + 'static>
                     .extra
                     .and_then(|extra| extra.downcast::<ContinuationPlan>().ok())
                     .map(|boxed| *boxed);
+                nekomaapetit_core::integrity::trigger_fast_recheck_async(
+                    runner.events.clone(),
+                    maa::is_update_installing(&runner.maa),
+                );
                 let result =
                     maa::TaskGroup::submit(permit, runner.events.clone(), prepared.request).await;
                 let _ = prepared.reply.send(

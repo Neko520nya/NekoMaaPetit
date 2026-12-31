@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/utils/pageMemory';
+import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/components/shell/pageMemory';
 
 const contents = new Map<string, string>();
 const sessionStorage = {
@@ -45,10 +45,9 @@ it('accepts browser-reachable root pages', () => {
 
 it('does not remember desktop-only pages in the browser', () => {
   saveLastPage('assist');
-  saveLastPage('minigames');
   expect(contents.has('neko-last-page')).toBe(false);
 
-  contents.set('neko-last-page', 'minigames');
+  contents.set('neko-last-page', 'assist');
   expect(loadLastPage()).toBeNull();
   expect(contents.has('neko-last-page')).toBe(false);
 

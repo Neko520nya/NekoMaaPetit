@@ -93,7 +93,7 @@ from nekomaapetit.agent.coastal_vision import (
     segment_open_ocean,
     select_fish_shadows,
 )
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent import debug_hud, star_orders, video_annotations
 from nekomaapetit.agent.game_view import DisplayProfile, horizontal_scale_of

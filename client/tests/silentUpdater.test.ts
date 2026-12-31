@@ -59,7 +59,7 @@ vi.mock('sonner', () => ({ toast: { warning: fixture.warning, error: fixture.err
 vi.mock('@/utils/logger', () => ({
   loggers: { app: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } },
 }));
-vi.mock('@/services/configService', () => ({ backupConfigBeforeUpdate: vi.fn() }));
+vi.mock('@/stores/configFile', () => ({ backupConfigBeforeUpdate: vi.fn() }));
 vi.mock('@/services/proxyService', () => ({ proxySettingsForUpdateDownload: () => undefined }));
 vi.mock('@/services/updateService', async importOriginal => {
   const actual = await importOriginal<typeof import('../src/services/updateService')>();
@@ -105,7 +105,7 @@ import {
 } from '../src/components/TopBarUpdateIndicator';
 import { UpdatePanel } from '../src/components/UpdatePanel';
 import { InstallErrorAlert } from '../src/components/UpdateInfoCard';
-import { UpdateSection } from '../src/components/settings/UpdateSection';
+import { UpdateSection } from '../src/features/settings/UpdateSection';
 import type { UpdateInfo } from '../src/stores/types';
 import zhCN from '../src/i18n/locales/zh-CN';
 import zhTW from '../src/i18n/locales/zh-TW';
@@ -141,7 +141,7 @@ beforeEach(() => {
     basePath: 'C:/NekoMaaPetit',
     instances: [],
     projectInterface: { name: 'NekoMaaPetit', version: '0.2.1' },
-    mirrorChyanSettings: { channel: 'stable' },
+    mirrorChyanSettings: { autoUpdate: true, channel: 'stable' },
     setMirrorChyanChannel: (channel: string) => { fixture.state.mirrorChyanSettings = { channel }; },
     proxySettings: {},
     updateInfo: {
@@ -796,7 +796,7 @@ describe('persistent installation recovery state', () => {
   it('shows the shared install alert from both recovery surfaces', async () => {
     const fs = await import('node:fs');
     const root = new URL('../src/', import.meta.url);
-    const settings = fs.readFileSync(new URL('components/settings/UpdateSection.tsx', root), 'utf8');
+    const settings = fs.readFileSync(new URL('features/settings/UpdateSection.tsx', root), 'utf8');
 
     expect(settings).toMatch(/installStatus === 'failed' && installError && \([\s\S]*?<InstallErrorAlert\s+error=\{installError\}\s+fallbackDir=\{installFallbackDir\}/);
   });
@@ -839,7 +839,7 @@ describe('persistent installation recovery state', () => {
     fixture.download.mockResolvedValue({ success: true, actualSavePath: 'cache/update.zip' });
     fixture.state.instances = [{ isRunning: true }];
     fixture.state.mirrorChyanSettings = { autoUpdate: false, channel: 'stable' };
-    fixture.state.projectInterface.github = 'nekomaapetit/NekoMaaPetit';
+    fixture.state.projectInterface.github = 'neko520nya/NekoMaaPetit';
     fixture.state.downloadStatus = 'idle';
 
     await checkForSilentUpdate(true);

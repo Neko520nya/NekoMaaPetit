@@ -109,7 +109,7 @@ pnpm run build:app                                      # release: client/src-ta
 - **新版界面（#297）的 Linux 实机走查记录**（2026-12-11，Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x）：
   - 已验证：`:has()`、`color-mix()`、`backdrop-filter`、`@container`、`dvh`、`light-dark()`、`oklch()`、`accent-color`、`scrollbar-width` 全部可用；系统深色模式（`gsettings color-scheme prefer-dark`）能被 WebKit 正确感知；中文字形正常无豆腐块；850 / 1024 / 1280 三档窗口宽度均无横向溢出（`scrollWidth == innerWidth`）；原生标题栏下 `--mp-titlebar-height` 恒为 0，引导页与遮罩层对齐正确。
   - **未覆盖**：X11 会话未实测；托盘图标在未装 AppIndicator 扩展的 GNOME 上是否可见未实测；真机 Portal 屏幕捕获授权弹窗未实测。
-- **Linux 便携包**：上游的 Linux 构建工作流已移除，本分支不提供 Linux 包。
+- **Linux 便携包与更新**：`build-windows.yml` 发布成功后自动调用 `build-linux.yml`，将同一提交构建的 `NekoMaaPetit-*-linux-x86_64.tar.gz` 附加到该 GitHub Release。解压后运行 `./NekoMaaPetit.sh`。客户端的「检查更新」仍只比对版本，不提供下载或安装入口（见 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()`）。
 - **Wayland 下全局快捷键不可靠**：`tauri-plugin-global-shortcut` 的 Linux 实现是 X11 `XGrabKey`，抓不到 Wayland 原生窗口的按键，注册会「成功」但按下去没反应。后端启动时会把会话类型注入 `window.__NEKOMAAPETIT_SESSION__`，设置页据此在 Wayland 会话下给出提示，建议改用应用内按钮或托盘菜单。鼠标侧键/中键仅 Windows 可用（`set_mouse_hotkeys` 整体在 `#[cfg(windows)]` 内）。
 - 控制器选型、Flatpak 启动器配合 Gamescope 包装以及 Portal 权限排错见[连接、画面与 HDR](../manual/connection.md#linuxgnome-wayland连接与验证)与[常见问题与排障](../manual/faq.md#linuxgnome-wayland常见问题)。
 
@@ -209,7 +209,14 @@ uv run python scripts/optimize_onnx_models.py --check
 
 ## 完整性清单与签名（已移除）
 
-客户端不再校验运行时文件完整性（2026-12-26 移除），打包脚本也不再生成 integrity-manifest.json / integrity-manifest.sig，`build/integrity_manifest.py`、相关测试与 CI secret `INTEGRITY_SIGNING_KEY` 已一并删除。下载校验（sha256）与安装文件完整性检查不受影响。
+正式打包（scripts/release.py、scripts/release_macos.py、scripts/package_linux.py）会在 staging 目录生成 integrity-manifest.json，记录 Tier 1（启动与跑任务前必算 SHA-256 的核心文件）、Tier 2（其余静态出厂文件）以及防注入的 watched_dirs，随后用 Ed25519 私钥签出 integrity-manifest.sig。客户端离线验签，只提示、不阻断启动或任务。
+
+- 签名需要 OpenSSL 3：脚本依次尝试 OPENSSL_BIN、openssl、/opt/homebrew/opt/openssl@3/bin/openssl 等路径；macOS 自带的 LibreSSL 不支持 Ed25519 的 pkeyutl -rawin。
+- 首次发版前生成一次密钥对：openssl genpkey -algorithm ED25519 -out integrity_private.pem，再从 openssl pkey -in integrity_private.pem -pubout -outform DER 的输出取最后 32 字节公钥，填入 client/src-tauri/crates/nekomaapetit-core/src/integrity.rs 的公钥常量；私钥全文存入 GitHub Actions Secret INTEGRITY_SIGNING_KEY。
+- 未配置 secret 时打包脚本跳过签名并打印警告，构建不会失败；公钥仍为全 0 占位时，客户端会把发布包判为 unofficial_build。上游仓库正式发版工作流已默认启用 NEKOMAAPETIT_REQUIRE_INTEGRITY_SIGNATURE=1，缺签名会直接失败（本地或 fork 构建未设置时跳过签名并告警）。
+- 校验覆盖清单内文件与 watched_dirs：tasks/、options/、resource/pipeline/、resource/platforms/、nekomaapetit/、dist/ 为递归扫描，python/ 与 site-packages/ 仅非递归扫描启动/路径钩子；config/、cache/、logs/、debug/、debug_exports/、assets/、exports/ 等运行时目录不参与。复制嵌入式 runtime 时会剔除 .pyc 缓存；staging 中已存在的裸 .pyc/.pyo 仍会纳入清单与校验，校验仅忽略 __pycache__/ 与 .pdb。清单绑定 platform 与 client_version，本地离线校验无法识别同 client_version 回滚到旧官方包。
+- 签名自检与边界：配置 INTEGRITY_SIGNING_KEY 时，打包脚本会派生公钥并与 integrity.rs 中的 OFFICIAL_PUBLIC_KEY 比对，全 0 占位或不匹配时直接中止构建；Windows 的 Uninstall.exe 列入忽略名单，macOS 的 Contents/MacOS/NekoMaaPetit 位于 Contents/Resources/runtime 之外，由 Apple Bundle codesign 与公证覆盖。
+- 本地调试构建（debug_assertions）显示 dev_build，不参与官方签名判定。
 
 ## 许可证收集与目标机器环境
 

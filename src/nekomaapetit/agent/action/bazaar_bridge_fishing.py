@@ -63,7 +63,7 @@ from nekomaapetit.agent.coastal_vision import (
     RECAST_SEARCH_RADIUS_PX,
     reacquire_nearby_fish,
 )
-from nekomaapetit.agent.daily.exploration import DialogueDetector
+from nekomaapetit.agent.shared.dialogue import DialogueDetector
 from nekomaapetit.agent.daily.runtime import Runtime
 from nekomaapetit.agent.game_view import DisplayProfile
 from nekomaapetit.agent.network_recovery import (

@@ -84,7 +84,7 @@ async fn prepare(
     let current: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     let version = newer(current["version"].as_str().unwrap_or_default(), requested)?;
     let url =
-        format!("https://api.github.com/repos/nekomaapetit/NekoMaaPetit/releases/tags/v{version}");
+        format!("https://api.github.com/repos/neko520nya/NekoMaaPetit/releases/tags/v{version}");
     let proxy = config.update_proxy()?;
     let mut client = reqwest::Client::builder()
         .user_agent("NekoMaaPetit")

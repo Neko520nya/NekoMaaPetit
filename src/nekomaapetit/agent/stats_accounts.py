@@ -16,7 +16,9 @@ from nekomaapetit.agent.file_io import read_json
 from nekomaapetit.agent.game_view import GameFrameSizeError, parse_game_frame
 from nekomaapetit.agent.img_types import Frame, OCRHit
 from nekomaapetit.agent.navigation.controller import desktop_captured_window
+from nekomaapetit.agent.navigation.models import GameWindowClosed
 from nekomaapetit.agent.runtime_paths import data_directory
+from nekomaapetit.agent.task_control import TaskStopped
 from nekomaapetit.agent.uid_cover import cover_shown, window_picture
 from nekomaapetit.paths import app_root
 
@@ -225,7 +227,8 @@ def detect_account_key(
 ) -> str | None:
     """Best-effort bottom-right HUD UID detection returning `CN:<uid>`, or `None` if unavailable.
 
-    Never raises and never logs the raw UID to preserve telemetry/diagnostic privacy boundaries.
+    Control-flow interruption exceptions (`TaskStopped`, `GameWindowClosed`) propagate directly;
+    other errors degrade to `None`. Never logs the raw UID to preserve telemetry/diagnostic privacy.
     """
     try:
         img = runtime.capture() if frame is None else frame
@@ -239,6 +242,8 @@ def detect_account_key(
             uid = _read_uid(runtime, uncovered, min_score=min_score, root=root)
         if uid:
             return normalize_account_key(f"CN:{uid}")
+    except (TaskStopped, GameWindowClosed):
+        raise
     except Exception:
         return None
     return None
