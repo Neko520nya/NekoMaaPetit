@@ -9,10 +9,10 @@ index 743db492..721aa4d3 100644
 +tools/fork-delta/** -text
 diff --git a/.github/workflows/nightly-random.yml b/.github/workflows/nightly-random.yml
 new file mode 100644
-index 00000000..24245e72
+index 00000000..be2f0823
 --- /dev/null
 +++ b/.github/workflows/nightly-random.yml
-@@ -0,0 +1,180 @@
+@@ -0,0 +1,177 @@
 +name: Nightly Random Build (Windows x64)
 +
 +# 每天一次「完全随机」构建：
@@ -174,19 +174,16 @@ index 00000000..24245e72
 +          GH_REPO: ${{ github.repository }}
 +        run: |
 +          set -euo pipefail
-+          SEED="${{ needs.build.outputs.seed }}"
-+          NOTES="每日随机构建（Windows x64）。
++          NOTES="每日构建（Windows x64）。
 +
 +          - 构建时间（UTC）：$(date -u +%Y-%m-%dT%H:%M:%SZ)
-+          - 随机种子：${SEED}
-+          - 该构建每次产出的二进制哈希都不同，用于降低静态特征被直接匹配的可能。
 +          - 非官方分支产物，不保证不被封号，使用风险自担。
 +
 +          文件名固定，内容每天覆盖；历史构建请看 Actions 的 artifact（保留 30 天）。"
 +          if gh release view nightly >/dev/null 2>&1; then
-+            gh release edit nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease
++            gh release edit nightly --title "每日构建（nightly）" --notes "$NOTES" --prerelease
 +          else
-+            gh release create nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease --latest=false
++            gh release create nightly --title "每日构建（nightly）" --notes "$NOTES" --prerelease --latest=false
 +          fi
 +          gh release upload nightly \
 +            artifacts/NekoMaaPetit-nightly-win-x86_64.zip \
@@ -366,12 +363,19 @@ index 00000000..0258b9b1
 +            --notes-file release-notes.md \
 +            "${EXTRA[@]}"
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index ec13ae07..dec49e3c 100644
+index ec13ae07..72da361e 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,5 +1,25 @@
+@@ -1,5 +1,32 @@
  # 更新日志
  
++## [0.3.0-beta.8] - 2026-12-31
++
++### ✨ 新功能
++
++- 合并上游 MaaPetit 在 2026-12-31 的 21 个提交（至 7ab0507a）：新增每日清单页、常驻辅助自动赠礼、常驻辅助物品名标签与库存提示、杂交配对提示、网页端可信公共 Origin 反向代理、愿望单、礼物推荐、图鉴分组、烹饪熟练度、花朵收集状态、六池独立渔获统计等；保留本分支的全部改动。
++- 新增仓库维护工具 `tools/sync_upstream.py` 与 `tools/rebrand_upstream.py`：把上游新提交改名后合并、自动处理冲突、重新套用本分支的改动（删除完整性校验、去遥测、手动更新、单通道更新、导入旧版数据等），并支持版本号递增与打标签发布。
++
 +## [0.3.0-beta.7] - 2026-12-31
 +
 +### 🐛 修复
@@ -418,10 +422,10 @@ index 00000000..3113d960
 +The modified work remains licensed under AGPL-3.0-only; see `LICENSE`.
 +Corresponding source: https://github.com/neko520nya/NekoMaaPetit
 diff --git a/README.en.md b/README.en.md
-index 088eb71d..06fd715a 100644
+index 088eb71d..fe98dc04 100644
 --- a/README.en.md
 +++ b/README.en.md
-@@ -17,15 +17,53 @@
+@@ -17,15 +17,58 @@
  
  Built on MaaFramework and local vision models for *Petit Planet*: daily reward claims, 3D beacon navigation, multi-scenario auto-fishing, safe auto-cooking, 12 resident exploration helpers, Windows HDR tone-mapped capture, and a six-in-one offline handbook & planning suite covering crops & compost, flower hybridizing, cooking recipes, neighbors, creatures, and Starsea islands.
  
@@ -442,10 +446,10 @@ index 088eb71d..06fd715a 100644
 +> - Removed the default-on, non-disableable forced auto-update; updates are now checked, downloaded and installed manually under **Settings -> Updates**;
 +> - The update source is this repository's GitHub Releases. Only real version releases are offered as updates; nightly builds are not updates;
 +> - Removed telemetry endpoint configuration (Sentry DSN and upload endpoints); this build reports no diagnostics;
-+> - Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files;
-+> - Added a once-a-day randomized build: each build writes a random seed into the binary and appends random data to the executables so hashes and sizes differ every time.
++> - Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, ...) and removed local path strings left in model files; the MaaFramework and MXU attribution is kept;
++> - A daily build (nightly) is provided every day and never takes part in updates.
 +>
-+> **No ban-proof guarantee.** These changes only reduce the chance of static signature matching; they do not guarantee the game will not detect or ban the tool. Use at your own risk.
++> **No ban-proof guarantee.** There is no guarantee the game will not detect or ban the tool. Use at your own risk.
 +
 +## Migrating from the original MaaPetit
 +
@@ -459,6 +463,11 @@ index 088eb71d..06fd715a 100644
 +
 +## Changelog of this fork
 +
++### 0.3.0-beta.8 · 2026-12-31
++
++- Merged the 21 upstream MaaPetit commits from 2026-12-31: daily checklist page, auto gifting in the resident assist, item name labels and inventory hints, trusted public Origin reverse proxy for the web UI, wishlist, gift recommendations, handbook grouping, cooking mastery, flower collection state and more; every change of this fork is kept.
++- Added the sync tools `tools/sync_upstream.py` / `tools/rebrand_upstream.py`: one command renames, merges, resolves conflicts and re-applies this fork's changes when following upstream.
++
 +### 0.3.0-beta.6 · 2026-12-31
 +
 +- Merged the 164 upstream commits after MaaPetit 0.3.0-beta.5 while keeping every change of this fork.
@@ -466,8 +475,8 @@ index 088eb71d..06fd715a 100644
 +- Removed the default-on, non-disableable forced auto-update: nothing is checked, downloaded, installed or restarted automatically; updates are manual under **Settings -> Updates**.
 +- A single update channel (stable) remains; updates come from this repository's GitHub Releases, only real version releases are pushed as updates, nightly builds are excluded, and the release notes are read from the GitHub Release body (generated from CHANGELOG.md).
 +- Added **Import data from the original MaaPetit** to the first-run wizard and **Settings -> About**.
-+- Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files.
-+- The daily randomized build (nightly) stays available; its artifacts carry a random seed and appended random data and never take part in updates.
++- Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, ...) and removed local path strings left in model files; the MaaFramework and MXU attribution is kept.
++- The daily build (nightly) stays available and never takes part in updates.
 +
 +
 +
@@ -478,7 +487,7 @@ index 088eb71d..06fd715a 100644
  
  ## ⚠️ Disclaimer & Risk Notice
  
-@@ -37,7 +75,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +80,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **Intended Use**: This project (NekoMaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
  2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
@@ -487,7 +496,7 @@ index 088eb71d..06fd715a 100644
  4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
  
  > [!CAUTION]
-@@ -54,17 +92,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
+@@ -54,17 +97,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
  
  | Platform | Download | Notes |
  | --- | --- | --- |
@@ -508,7 +517,7 @@ index 088eb71d..06fd715a 100644
  
  ## Features at a Glance
  
-@@ -127,7 +165,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
+@@ -127,7 +170,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
  
  ## Documentation
  
@@ -517,7 +526,7 @@ index 088eb71d..06fd715a 100644
  
  [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
  
-@@ -218,8 +256,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
+@@ -218,8 +261,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
  **Special thanks to [Bugu Tunes / Tingpu (xingbugudi-music-tool)](https://github.com/Yun-19999/xingbugudi-music-tool).** The Auto Music (tiles/instruments) workbench draws on the lead-melody tracking, key inference, and rhythm transcription ideas in Tingpu v2.1.0, and integrates the [Bugu Tunes public song catalog](https://bugu-tunes.yixiaojiu.top/): players can search public scores in-app by title, instrument, and difficulty and import them with one click. Thank you to the Bugu Tunes and Tingpu authors, and to every community member who has contributed a score!
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
@@ -528,10 +537,10 @@ index 088eb71d..06fd715a 100644
  - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
  
 diff --git a/README.md b/README.md
-index 98f66c3f..a17ecb49 100644
+index 98f66c3f..aff767e9 100644
 --- a/README.md
 +++ b/README.md
-@@ -17,15 +17,57 @@
+@@ -17,15 +17,62 @@
  
  基于图像识别与 MaaFramework 构建，覆盖《星布谷地》日常领奖、3D 自动寻路、多场景自动钓鱼、常驻探索辅助，以及农作物、花朵杂交、料理食谱、友邻、生物与星海六合一离线手册与规划工作台。
  
@@ -553,9 +562,9 @@ index 98f66c3f..a17ecb49 100644
 +> - 更新源指向本分支仓库的 GitHub Releases，只推送正式版本，每日随机构建不参与更新；
 +> - 移除遥测端点配置（Sentry DSN 与上传地址），本构建不上报诊断数据；
 +> - 重命名程序与品牌标识（MaaPetit → NekoMaaPetit 等），清理模型文件里残留的本地路径字符串；保留对 MaaFramework 与 MXU 的署名；
-+> - 新增每天一次的随机构建：每次生成随机种子写入二进制，并给可执行文件追加随机数据，使每次产物哈希、大小都不同。
++> - 每天提供一次每日构建（nightly），不参与更新。
 +>
-+> **不保证防封。** 上述改动只降低静态特征被直接匹配的可能，无法保证游戏侧不检测、不封号；使用本分支的一切风险由使用者自行承担。
++> **不保证防封。** 无法保证游戏侧不检测、不封号；使用本分支的一切风险由使用者自行承担。
 +
 +## 从旧版 MaaPetit 迁移配置
 +
@@ -569,6 +578,11 @@ index 98f66c3f..a17ecb49 100644
 +
 +## 本分支更新日志
 +
++### 0.3.0-beta.8 · 2026-12-31
++
++- 合并上游 MaaPetit 在 2026-12-31 的 21 个提交：每日清单页、常驻辅助自动赠礼、常驻辅助物品名标签与库存提示、网页端可信公共 Origin 反向代理、愿望单、礼物推荐、图鉴分组、烹饪熟练度、花朵收集状态等；本分支的改动全部保留。
++- 新增同步工具 `tools/sync_upstream.py` / `tools/rebrand_upstream.py`，长期跟进上游时一条命令完成改名、合并、冲突清理与改动重套。
++
 +### 0.3.0-beta.7 · 2026-12-31
 +
 +- 网页端（浏览器界面）的便携更新同样接受预发布版本，与桌面端一致：只有一个通道，不再需要 `channel: beta` 才能看到本仓库的版本。
@@ -581,7 +595,7 @@ index 98f66c3f..a17ecb49 100644
 +- 只保留一个更新通道（稳定版）；更新来源为本仓库的 GitHub Releases，只有正式版本会作为更新推送，每日随机构建不参与更新；更新说明读取 GitHub Release 正文（来自 CHANGELOG.md）。
 +- 新增「从原版 MaaPetit 导入数据」：首次启动向导与「设置 → 关于」里都能选择旧版安装目录导入配置、运行记录与统计数据。
 +- 重命名程序与品牌标识（MaaPetit → NekoMaaPetit 等），清理模型文件里残留的本地路径字符串；保留对 MaaFramework 与 MXU 的署名。
-+- 每天一次的随机构建（nightly）继续提供，产物带随机种子与随机附加数据，不参与更新。
++- 每天一次的每日构建（nightly）继续提供，不参与更新。
 +
 +
 +
@@ -592,7 +606,7 @@ index 98f66c3f..a17ecb49 100644
  
  ## ⚠️ 免责声明与风险提示
  
-@@ -37,7 +79,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +84,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **用途声明**：本项目（NekoMaaPetit）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
  2. **版权归属**：本项目所涉及的游戏画面、文本、图标及相关素材的著作权均归游戏开发商与运营商所有。本项目为第三方开源项目，与《星布谷地》官方运营团队没有任何关联。
@@ -601,7 +615,7 @@ index 98f66c3f..a17ecb49 100644
  4. **风险自担**：请合理使用辅助工具，并遵守《星布谷地》相关用户协议与法律法规。由于使用本项目可能导致的任何风险（包括但不限于账号异常、功能限制、收益追缴、游戏封禁、误操作损耗物品或设备问题等），均需由使用者自行评估并承担，本项目开发者及贡献者不承担任何形式的责任。
  
  > [!CAUTION]
-@@ -54,17 +96,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -54,17 +101,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  | 系统 | 下载 | 说明 |
  | --- | --- | --- |
@@ -622,7 +636,7 @@ index 98f66c3f..a17ecb49 100644
  
  ## 功能一览
  
-@@ -126,7 +166,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -126,7 +171,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  ## 文档导航
  
@@ -631,7 +645,7 @@ index 98f66c3f..a17ecb49 100644
  
  - **使用文档**：[手册导览](docs/zh-cn/manual/README.md) · [快速开始](docs/zh-cn/manual/quick-start.md) · [连接与 HDR](docs/zh-cn/manual/connection.md) · [日常与寻路](docs/zh-cn/manual/features/daily.md) · [自动钓鱼](docs/zh-cn/manual/features/fishing.md) · [自动做菜](docs/zh-cn/manual/features/cooking.md) · [常驻辅助](docs/zh-cn/manual/features/resident-assist.md) · [规划工作台](docs/zh-cn/manual/features/workbenches.md) · [设置与更新](docs/zh-cn/manual/settings.md) · [AI 助手](docs/zh-cn/manual/ai-assistant.md) · [常见问题](docs/zh-cn/manual/faq.md)
  - **协议规范**：[协议总览](docs/zh-cn/protocol/README.md)（`interface.json` 任务配置、Pipeline 节点与模型约定、本地 stdio MCP 工具协议）
-@@ -219,8 +259,7 @@ flowchart LR
+@@ -219,8 +264,7 @@ flowchart LR
  **特别致谢：[布谷小调 / 听谱（xingbugudi-music-tool）](https://github.com/Yun-19999/xingbugudi-music-tool)**。本项目的自动音乐（地砖/乐器）工作台参考了听谱 v2.1.0 的主旋律跟踪、调性拟合与节奏转谱思路，并接入[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/)：玩家可以在应用内按曲名、乐器和难度搜索，并一键导入公开曲谱。感谢布谷小调与听谱的作者，以及每一位为曲库贡献乐谱的编谱者！
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
@@ -663,7 +677,7 @@ index b3918584..ea786923 100644
  项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
  
 diff --git a/client/package.json b/client/package.json
-index 43713d85..995049ea 100644
+index 43713d85..915b3b15 100644
 --- a/client/package.json
 +++ b/client/package.json
 @@ -1,7 +1,7 @@
@@ -671,12 +685,12 @@ index 43713d85..995049ea 100644
    "name": "nekomaapetit-client",
    "private": true,
 -  "version": "2.7.1-nekomaapetit.36",
-+  "version": "2.7.1-nekomaapetit.38",
++  "version": "2.7.1-nekomaapetit.39",
    "type": "module",
    "scripts": {
      "dev": "vite",
 diff --git a/client/src-tauri/Cargo.lock b/client/src-tauri/Cargo.lock
-index 490d71ae..51849f1e 100644
+index 490d71ae..aec343d1 100644
 --- a/client/src-tauri/Cargo.lock
 +++ b/client/src-tauri/Cargo.lock
 @@ -3068,7 +3068,7 @@ dependencies = [
@@ -684,7 +698,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-account"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
   "log",
@@ -693,7 +707,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-aggregator"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
   "chrono",
@@ -702,7 +716,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-app"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
   "chrono",
@@ -711,7 +725,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-assets"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "image",
   "sha2",
@@ -720,7 +734,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-config"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -729,7 +743,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-core"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -738,7 +752,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-credentials"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "security-framework 3.5.1",
   "windows 0.61.3",
@@ -747,7 +761,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-daemon"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
   "clap",
@@ -756,7 +770,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-game-time"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
  ]
@@ -764,7 +778,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-hdr"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "libloading 0.8.9",
   "log",
@@ -773,7 +787,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-island"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
   "nekomaapetit-game-time",
@@ -782,7 +796,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-maa"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -791,7 +805,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-notification"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -800,7 +814,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-platform"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "log",
   "winsafe",
@@ -809,7 +823,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-routes"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "nekomaapetit-storage",
   "serde_json",
@@ -818,7 +832,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-storage"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "serde_json",
  ]
@@ -826,7 +840,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-telemetry"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "image",
   "log",
@@ -835,7 +849,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-update"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "bytes",
   "flate2",
@@ -844,7 +858,7 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "nekomaapetit-web"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
   "base64 0.22.1",
@@ -853,12 +867,12 @@ index 490d71ae..51849f1e 100644
  [[package]]
  name = "neko"
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
   "chrono",
 diff --git a/client/src-tauri/Cargo.toml b/client/src-tauri/Cargo.toml
-index 469fd317..32a71139 100644
+index 469fd317..3570f87b 100644
 --- a/client/src-tauri/Cargo.toml
 +++ b/client/src-tauri/Cargo.toml
 @@ -70,7 +70,7 @@ winsafe = "0.0.28"
@@ -866,7 +880,7 @@ index 469fd317..32a71139 100644
  
  [workspace.package]
 -version = "2.7.1-nekomaapetit.36"
-+version = "2.7.1-nekomaapetit.38"
++version = "2.7.1-nekomaapetit.39"
  
  [package]
  name = "neko"
@@ -2146,7 +2160,7 @@ index 8895c92e..a59586dd 100644
        <DesktopAppShell
          backgroundImageDataUrl={backgroundImageDataUrl}
 diff --git a/client/src/components/FirstRunSetup.tsx b/client/src/components/FirstRunSetup.tsx
-index a42965d4..3ac8bc18 100644
+index a42965d4..6ac2196d 100644
 --- a/client/src/components/FirstRunSetup.tsx
 +++ b/client/src/components/FirstRunSetup.tsx
 @@ -7,6 +7,7 @@ import {
@@ -2161,7 +2175,7 @@ index a42965d4..3ac8bc18 100644
  import { syncDisplayProfile } from '@/services/displayProfileService';
  import { buildDesktopWindowControllerConfig } from '@/services/controller';
  import { isLinuxOS, isTauri } from '@/utils/paths';
-+import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
++import { importLegacyInstall, pickLegacyInstallDir } from '@/services/legacyImport';
  import {
    autoReconnectAttempted,
    startGlobalCallbackListener,
@@ -2237,7 +2251,7 @@ index a42965d4..3ac8bc18 100644
              )}
  
 diff --git a/client/src/components/UpdatePanel.tsx b/client/src/components/UpdatePanel.tsx
-index fd17c7c4..b1c05886 100644
+index fd17c7c4..9d4e8b4a 100644
 --- a/client/src/components/UpdatePanel.tsx
 +++ b/client/src/components/UpdatePanel.tsx
 @@ -1,10 +1,15 @@
@@ -2267,7 +2281,7 @@ index fd17c7c4..b1c05886 100644
 +            <button
 +              type="button"
 +              onClick={() => void startUpdateDownload()}
-+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-2 text-xs font-medium text-white hover:bg-accent/90"
++              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-2 text-xs font-medium text-on-accent hover:bg-accent/90"
 +            >
 +              <Download className="h-3.5 w-3.5" />
 +              {t('mirrorChyan.downloadNow')}
@@ -2376,7 +2390,7 @@ index 7445a1b6..d905a083 100644
        toggleConnectPopover,
        activeConnectAnchorEl,
 diff --git a/client/src/features/settings/AboutSection.tsx b/client/src/features/settings/AboutSection.tsx
-index 750df415..bf379ef3 100644
+index 750df415..64db6a4d 100644
 --- a/client/src/features/settings/AboutSection.tsx
 +++ b/client/src/features/settings/AboutSection.tsx
 @@ -1,9 +1,7 @@
@@ -2394,7 +2408,7 @@ index 750df415..bf379ef3 100644
  import { loggers } from '@/utils/logger';
  import { isTauri } from '@/utils/paths';
  import { buildDocsUrl } from '@/utils/docsLinks';
-+import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
++import { importLegacyInstall, pickLegacyInstallDir } from '@/services/legacyImport';
  import {
    resolveContent,
    loadIconAsDataUrl,
@@ -3465,6 +3479,61 @@ index 4c9d0c99..8fdedc74 100644
 +    notFound: '該目錄裡沒有找到舊版設定檔（config/mxu-MaaPetit.json）',
 +  },
  };
+diff --git a/client/src/services/legacyImport.ts b/client/src/services/legacyImport.ts
+new file mode 100644
+index 00000000..63054eaf
+--- /dev/null
++++ b/client/src/services/legacyImport.ts
+@@ -0,0 +1,49 @@
++/**
++ * 从旧版 MaaPetit 安装目录导入配置与本地数据。
++ *
++ * 桌面端专用：宿主读取旧目录（配置 + 运行记录/统计/标定/截图），
++ * 前端把旧配置交给宿主提交（`save_config`），配置变更事件会让界面刷新。
++ */
++import { invoke } from '@tauri-apps/api/core';
++import { commitConfig } from '@/utils/hostClient';
++import { flushSaveConfigAsync } from '@/stores/appStore';
++import { configRevision } from '@/stores/configFile';
++import { isTauri } from '@/utils/paths';
++
++export interface LegacyImportReport {
++  /** 旧版配置 JSON，已提交给宿主。 */
++  config: unknown;
++  /** 实际读取的旧版配置路径。 */
++  configSource: string;
++  /** 已复制过来的数据项。 */
++  copied: string[];
++  /** 覆盖前改名保留的旧数据备份。 */
++  backedUp: string[];
++  /** 旧目录里没有、跳过的数据项。 */
++  missing: string[];
++}
++
++export function canImportLegacyData(): boolean {
++  return isTauri();
++}
++
++/** 选旧版安装目录（含 `config/mxu-MaaPetit.json` 的那一层）。 */
++export async function pickLegacyInstallDir(title?: string): Promise<string | null> {
++  const { open } = await import('@tauri-apps/plugin-dialog');
++  const picked = await open({ directory: true, multiple: false, title });
++  return typeof picked === 'string' ? picked : null;
++}
++
++/**
++ * 导入旧版数据：先落盘本端待保存的修改，再让宿主读取旧目录，
++ * 最后把旧配置整份提交给宿主（覆盖当前配置，宿主会先备份）。
++ */
++export async function importLegacyInstall(oldDir: string): Promise<LegacyImportReport> {
++  await flushSaveConfigAsync();
++  const report = await invoke<LegacyImportReport>('import_legacy_maapetit_data', { oldDir });
++  await commitConfig({
++    revision: configRevision(),
++    config: report.config as Record<string, unknown>,
++  });
++  return report;
++}
 diff --git a/client/src/services/runtimeDiagnostics.ts b/client/src/services/runtimeDiagnostics.ts
 index 29c28928..8ab4b07c 100644
 --- a/client/src/services/runtimeDiagnostics.ts
@@ -4183,61 +4252,6 @@ index 8e145920..6f7b11b9 100644
  ] as const;
  export type JournalEvent = (typeof JOURNAL)[number];
  
-diff --git a/client/src/utils/legacyImport.ts b/client/src/utils/legacyImport.ts
-new file mode 100644
-index 00000000..63054eaf
---- /dev/null
-+++ b/client/src/utils/legacyImport.ts
-@@ -0,0 +1,49 @@
-+/**
-+ * 从旧版 MaaPetit 安装目录导入配置与本地数据。
-+ *
-+ * 桌面端专用：宿主读取旧目录（配置 + 运行记录/统计/标定/截图），
-+ * 前端把旧配置交给宿主提交（`save_config`），配置变更事件会让界面刷新。
-+ */
-+import { invoke } from '@tauri-apps/api/core';
-+import { commitConfig } from '@/utils/hostClient';
-+import { flushSaveConfigAsync } from '@/stores/appStore';
-+import { configRevision } from '@/stores/configFile';
-+import { isTauri } from '@/utils/paths';
-+
-+export interface LegacyImportReport {
-+  /** 旧版配置 JSON，已提交给宿主。 */
-+  config: unknown;
-+  /** 实际读取的旧版配置路径。 */
-+  configSource: string;
-+  /** 已复制过来的数据项。 */
-+  copied: string[];
-+  /** 覆盖前改名保留的旧数据备份。 */
-+  backedUp: string[];
-+  /** 旧目录里没有、跳过的数据项。 */
-+  missing: string[];
-+}
-+
-+export function canImportLegacyData(): boolean {
-+  return isTauri();
-+}
-+
-+/** 选旧版安装目录（含 `config/mxu-MaaPetit.json` 的那一层）。 */
-+export async function pickLegacyInstallDir(title?: string): Promise<string | null> {
-+  const { open } = await import('@tauri-apps/plugin-dialog');
-+  const picked = await open({ directory: true, multiple: false, title });
-+  return typeof picked === 'string' ? picked : null;
-+}
-+
-+/**
-+ * 导入旧版数据：先落盘本端待保存的修改，再让宿主读取旧目录，
-+ * 最后把旧配置整份提交给宿主（覆盖当前配置，宿主会先备份）。
-+ */
-+export async function importLegacyInstall(oldDir: string): Promise<LegacyImportReport> {
-+  await flushSaveConfigAsync();
-+  const report = await invoke<LegacyImportReport>('import_legacy_maapetit_data', { oldDir });
-+  await commitConfig({
-+    revision: configRevision(),
-+    config: report.config as Record<string, unknown>,
-+  });
-+  return report;
-+}
 diff --git a/client/tests/album.test.ts b/client/tests/album.test.ts
 index 54496fee..598cd615 100644
 --- a/client/tests/album.test.ts
@@ -4264,9 +4278,18 @@ index 54496fee..598cd615 100644
      marksHost.mark('flower', ['daisy:white']);
      mocks.waitForTaskResult.mockResolvedValueOnce('failed');
 diff --git a/client/tests/appStore.credentials.test.ts b/client/tests/appStore.credentials.test.ts
-index 15d3a8b1..edc93cca 100644
+index 15d3a8b1..15a591df 100644
 --- a/client/tests/appStore.credentials.test.ts
 +++ b/client/tests/appStore.credentials.test.ts
+@@ -134,7 +134,7 @@ describe('appStore credential migration', () => {
+     );
+ 
+     const mirror = useAppStore.getState().mirrorChyanSettings as Record<string, unknown>;
+-    assert.equal(mirror.channel, 'stable');
++    assert.equal('channel' in mirror, false, 'the single-channel fork drops the update channel');
+     assert.equal(mirror.cdkLast4, '1234');
+     assert.deepEqual(mirror.customMirrors, ['https://mirror.example.com']);
+     for (const key of LEGACY_KEYS) {
 @@ -247,22 +247,19 @@ describe('appStore credential migration', () => {
  });
  
@@ -4283,7 +4306,7 @@ index 15d3a8b1..edc93cca 100644
 +    useAppStore.getState().importConfig(asConfig({
 +      channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 360,
 +    } as any));
-+    assert.equal(useAppStore.getState().mirrorChyanSettings.channel, 'beta');
++    assert.equal('channel' in useAppStore.getState().mirrorChyanSettings, false);
 +    assert.equal('autoUpdate' in useAppStore.getState().mirrorChyanSettings, false);
 +    assert.equal('autoCheckIntervalMinutes' in useAppStore.getState().mirrorChyanSettings, false);
      markReady();
@@ -4297,22 +4320,10 @@ index 15d3a8b1..edc93cca 100644
 -    assert.equal(useAppStore.getState().mirrorChyanSettings.autoCheckIntervalMinutes, 360);
 +    assert.equal('autoUpdate' in (config?.settings.mirrorChyan ?? {}), false);
 +    assert.equal('autoCheckIntervalMinutes' in (config?.settings.mirrorChyan ?? {}), false);
-+    assert.equal(config?.settings.mirrorChyan?.channel, 'beta');
++    assert.equal('channel' in (config?.settings.mirrorChyan ?? {}), false);
    });
  });
  
-diff --git a/client/tests/creaturePlanner.test.ts b/client/tests/creaturePlanner.test.ts
-index d3d741e7..4624e6b0 100644
---- a/client/tests/creaturePlanner.test.ts
-+++ b/client/tests/creaturePlanner.test.ts
-@@ -5,6 +5,7 @@ import {
-   creatureTimes,
-   creatureWeathers,
-   creatureById,
-+  creatureTimeOfDay,
-   creatures,
-   getHabitatsForKind,
-   matchesCreatureSeason,
 diff --git a/client/tests/docsLinks.test.ts b/client/tests/docsLinks.test.ts
 index 1df58513..4469c611 100644
 --- a/client/tests/docsLinks.test.ts
@@ -4397,6 +4408,30 @@ index 1df58513..4469c611 100644
        '_blank',
        'noopener,noreferrer',
      );
+diff --git a/client/tests/settingsFile.test.ts b/client/tests/settingsFile.test.ts
+index 6b36722a..f826481f 100644
+--- a/client/tests/settingsFile.test.ts
++++ b/client/tests/settingsFile.test.ts
+@@ -52,7 +52,7 @@ const CHANGED = {
+   lastLogCleanupAt: 1766000000000, lastCacheCleanupAt: 1766000000001, helpImproveSoftware: false, helpImproveUsageTelemetry: false, helpImproveCoastalSamples: false,
+   windowSize: { width: 1440, height: 900 }, windowPosition: { x: 120, y: 80 }, showOptionPreview: false, sidePanelExpanded: false, rightPanelWidth: 400, rightPanelCollapsed: true,
+   addTaskPanelHeight: 300, connectionPanelExpanded: false,
+-  mirrorChyan: { channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 60, customMirrors: ['https://mirror.example.com'], customMirrorsOnly: true },
++  mirrorChyan: { customMirrors: ['https://mirror.example.com'], customMirrorsOnly: true },
+   proxy: { url: 'http://127.0.0.1:7890' }, welcomeShownHash: 'a1b2c3', devMode: true,
+   debugOverlay: {
+     enabled: true, island: true, islandMode: 'summary', placementMode: 'desktop', desktopPosition: 'custom', desktopCustomX: 30, desktopCustomY: 40, showMode: 'whenRunning', position: 'custom',
+@@ -294,6 +294,10 @@ describe.each(releases)('what %s wrote of the settings', (release) => {
+     const plain = JSON.parse(JSON.stringify(file[key]), function (this: { id?: string }, name: string, value: unknown) {
+       return typeof value === 'string' && value.startsWith('enc:v1:') ? (configs.find(({ id }) => id === this.id) as unknown as Settings)[name] : value;
+     }) as object;
++    // The fork keeps a single update channel and manual updates: old channel/auto-update keys are dropped
++    if (key === 'mirrorChyan') {
++      for (const dropped of ['channel', 'autoUpdate', 'autoCheckIntervalMinutes']) delete (plain as Settings)[dropped];
++    }
+     return expect(now).toMatchObject(plain);
+   });
+ });
 diff --git a/client/tests/shellPages.test.ts b/client/tests/shellPages.test.ts
 index 9f2d6710..20179fda 100644
 --- a/client/tests/shellPages.test.ts
@@ -4409,19 +4444,6 @@ index 9f2d6710..20179fda 100644
  vi.mock('@/components/shell/WindowPinControl', () => ({ WindowPinControl: nothing }));
  vi.mock('@/components/MinimapToolbarButtons', () => ({ MinimapToolbarButtons: nothing }));
  vi.mock('@/components/IslandToolbarButton', () => ({ IslandToolbarButton: nothing }));
-diff --git a/client/tests/sidebarCollapse.test.ts b/client/tests/sidebarCollapse.test.ts
-index f48b20cf..b3105498 100644
---- a/client/tests/sidebarCollapse.test.ts
-+++ b/client/tests/sidebarCollapse.test.ts
-@@ -195,7 +195,7 @@ describe('desktop navigation collapse', () => {
- 
-   it('asks the navigation indicator to visit entries in their rendered order', () => {
-     expect(sidebar).toMatch(
--      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
-+      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage === 'music' \? 'minigames' : currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
-     );
-   });
- 
 diff --git a/client/tests/silentUpdater.test.ts b/client/tests/silentUpdater.test.ts
 index 7cf850e9..c8c10767 100644
 --- a/client/tests/silentUpdater.test.ts
@@ -4790,10 +4812,10 @@ index 7cf850e9..c8c10767 100644
  
  it('keeps Mac failure actions consistent and prevents concurrent checks and installs', async () => {
 diff --git a/client/tests/taskStartService.test.ts b/client/tests/taskStartService.test.ts
-index c7eb5a34..37b1f2c1 100644
+index c7eb5a34..063fd0e0 100644
 --- a/client/tests/taskStartService.test.ts
 +++ b/client/tests/taskStartService.test.ts
-@@ -35,7 +35,6 @@ describe('remote start service', () => {
+@@ -35,25 +35,21 @@ describe('remote start service', () => {
      ];
      const target = { ...instance, selectedTasks };
      const handler = vi.fn().mockResolvedValue({ status: 'started' });
@@ -4801,7 +4823,11 @@ index c7eb5a34..37b1f2c1 100644
      taskStartService.setRequestHandler(handler);
      const start = () => taskStartService.startDesktopStartup(
        [{ ...instance, id: 'other' }, target],
-@@ -47,13 +46,11 @@ describe('remote start service', () => {
+       { instanceId: instance.id, selected: [['a', 'claim_mail'], ['c', '__NEKO_SLEEP__']] },
+-      pending,
+     );
+     await expect(start()).resolves.toEqual({ status: 'started' });
+     expect(handler).toHaveBeenCalledExactlyOnceWith(
        { ...instance, selectedTasks: [selectedTasks[0], task('c', '__NEKO_SLEEP__')] },
        { desktopStartup: true },
      );
@@ -4815,7 +4841,7 @@ index c7eb5a34..37b1f2c1 100644
      taskStartService.setRequestHandler(handler);
      const launch = { instanceId: instance.id, selected: [['b', '__NEKO_SLEEP__']] as [string, string][] };
      for (const current of [
-@@ -61,16 +58,14 @@ describe('remote start service', () => {
+@@ -61,22 +57,19 @@ describe('remote start service', () => {
        { ...instance, selectedTasks: [task('b', '__NEKO_KILLPROC__')] },
        { ...instance, selectedTasks: [task('c', '__NEKO_SLEEP__')] },
      ]) {
@@ -4834,6 +4860,13 @@ index c7eb5a34..37b1f2c1 100644
      taskStartService.setRequestHandler(async () => { throw new Error('preflight'); });
      const target = { ...instance, selectedTasks: [task('b', '__NEKO_NOTIFY__')] };
      await expect(taskStartService.startDesktopStartup([target], {
+       instanceId: instance.id, selected: [['b', '__NEKO_NOTIFY__']],
+-    }, pending)).rejects.toThrow('preflight');
+-    expect(pending.mock.calls).toEqual([[true], [false]]);
++    })).rejects.toThrow('preflight');
+   });
+ 
+   it('forwards the Bot request id to the Toolbar handler', async () => {
 diff --git a/client/tests/updateAssistSuspension.test.ts b/client/tests/updateAssistSuspension.test.ts
 index 8e34b84c..4e107399 100644
 --- a/client/tests/updateAssistSuspension.test.ts
@@ -5203,7 +5236,7 @@ index 30b6fc0e..4624ef88 100644
  3. 您主动勾选本协议并点击确认后，本协议对您与开发组生效，作为您使用官方发行包中的自动化操作功能及开发组配套服务的使用条件。如有疑问，可以在确认前要求开发组说明。您可以拒绝并退出本次引导；仅接收或运行未修改开源代码的权利适用第二条。**阅读隐私政策、确认风险或同意本协议，均不构成对可选遥测及数据上传的授权。**
  4. 您应具备与使用行为相适应的民事行为能力。未成年人请与监护人共同阅读，并在依法需要时取得监护人同意。涉及不满十四周岁未成年人个人信息的，适用隐私政策第七条及依法制定的专门保护规则。
 diff --git a/interface.json b/interface.json
-index afc98fe4..e9d16748 100644
+index afc98fe4..509cc0d4 100644
 --- a/interface.json
 +++ b/interface.json
 @@ -10,26 +10,12 @@
@@ -5211,7 +5244,7 @@ index afc98fe4..e9d16748 100644
    "name": "NekoMaaPetit",
    "label": "NekoMaaPetit",
 -  "version": "0.3.0-beta.5",
-+  "version": "0.3.0-beta.7",
++  "version": "0.3.0-beta.8",
    "welcome": "$interface.welcome",
    "description": "$interface.description",
    "contact": "$interface.contact",
@@ -6317,6 +6350,82 @@ index 1318cbe8..e23478d4 100644
      def ocr(
          self,
          *,
+diff --git a/tests/fixtures/saved/odd-settings/read.json b/tests/fixtures/saved/odd-settings/read.json
+index 4bc3f34d..37e53f9d 100644
+--- a/tests/fixtures/saved/odd-settings/read.json
++++ b/tests/fixtures/saved/odd-settings/read.json
+@@ -1,16 +1,16 @@
+ [
+-  {"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
++  {"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
+   {"file":null,"has":{"hotkeys":{"startTasks":"F10","stopTasks":"F11","toggleDialogue":"F9"},"language":"system","logRetentionConfigured":false,"theme":"light"},"writes":{"hotkeys":{"startTasks":"F10","stopTasks":"F11","toggleDialogue":"F9"},"language":"system","logRetentionConfigured":false,"theme":"light"}},
+-  {"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
+-  {"file":{"theme":"x","accentColor":"x","language":"x","backgroundImage":"x","backgroundOpacity":"x","winterSnowEnabled":"x","backgroundBlur":"x","confirmBeforeDelete":"x","interfaceMotionEnabled":"x","gameServer":"x","aggregatorSource":"x","maxLogsPerInstance":"x","autoClearLogsOnLaunch":"x","logRetentionDays":"x","logRetentionConfigured":"x","lastLogCleanupAt":"x","lastCacheCleanupAt":"x","helpImproveSoftware":"x","helpImproveUsageTelemetry":"x","helpImproveCoastalSamples":"x","windowSize":"x","windowPosition":"x","showOptionPreview":"x","sidePanelExpanded":"x","rightPanelWidth":"x","rightPanelCollapsed":"x","addTaskPanelHeight":"x","connectionPanelExpanded":"x","mirrorChyan":"x","proxy":"x","welcomeShownHash":"x","devMode":"x","debugOverlay":"x","tcpCompatMode":"x","exploration":"x","explorationEnabled":"x","allowLanHttp":"x","webServerEnabled":"x","webServerPort":"x","autoStartInstanceId":"x","autoRunOnLaunch":"x","autoStartRemovedInstanceName":"x","minimizeToTray":"x","releaseWindowWhenIdle":"x","multiAccountStats":"x","hdrCaptureMode":"x","hdrBrightness":"x","fishingOverlay":"x","minimap":"x","windowPinClickThrough":"x","windowPinOpacity":"x","onboardingCompleted":"x","setupVersion":"x","preflightAcks":"x","externalNotification":"x","preActionConnectDelaySec":"x","hotkeys":"x"},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimapSettings":{"0":"x","allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyanSettings":{"0":"x","autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"proxySettings":"x","windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"0":"x","allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":true}},
+-  {"file":{"theme":"","accentColor":"","language":"","backgroundImage":"","backgroundOpacity":"","winterSnowEnabled":"","backgroundBlur":"","confirmBeforeDelete":"","interfaceMotionEnabled":"","gameServer":"","aggregatorSource":"","maxLogsPerInstance":"","autoClearLogsOnLaunch":"","logRetentionDays":"","logRetentionConfigured":"","lastLogCleanupAt":"","lastCacheCleanupAt":"","helpImproveSoftware":"","helpImproveUsageTelemetry":"","helpImproveCoastalSamples":"","windowSize":"","windowPosition":"","showOptionPreview":"","sidePanelExpanded":"","rightPanelWidth":"","rightPanelCollapsed":"","addTaskPanelHeight":"","connectionPanelExpanded":"","mirrorChyan":"","proxy":"","welcomeShownHash":"","devMode":"","debugOverlay":"","tcpCompatMode":"","exploration":"","explorationEnabled":"","allowLanHttp":"","webServerEnabled":"","webServerPort":"","autoStartInstanceId":"","autoRunOnLaunch":"","autoStartRemovedInstanceName":"","minimizeToTray":"","releaseWindowWhenIdle":"","multiAccountStats":"","hdrCaptureMode":"","hdrBrightness":"","fishingOverlay":"","minimap":"","windowPinClickThrough":"","windowPinOpacity":"","onboardingCompleted":"","setupVersion":"","preflightAcks":"","externalNotification":"","preActionConnectDelaySec":"","hotkeys":""},"has":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":""},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":false}},
+-  {"file":{"theme":true,"accentColor":true,"backgroundImage":true,"backgroundOpacity":true,"winterSnowEnabled":true,"backgroundBlur":true,"confirmBeforeDelete":true,"interfaceMotionEnabled":true,"gameServer":true,"aggregatorSource":true,"maxLogsPerInstance":true,"autoClearLogsOnLaunch":true,"logRetentionDays":true,"logRetentionConfigured":true,"lastLogCleanupAt":true,"lastCacheCleanupAt":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"helpImproveCoastalSamples":true,"windowSize":true,"windowPosition":true,"showOptionPreview":true,"sidePanelExpanded":true,"rightPanelWidth":true,"rightPanelCollapsed":true,"addTaskPanelHeight":true,"connectionPanelExpanded":true,"mirrorChyan":true,"proxy":true,"welcomeShownHash":true,"devMode":true,"debugOverlay":true,"tcpCompatMode":true,"exploration":true,"explorationEnabled":true,"allowLanHttp":true,"webServerEnabled":true,"webServerPort":true,"autoStartInstanceId":true,"autoRunOnLaunch":true,"autoStartRemovedInstanceName":true,"minimizeToTray":true,"releaseWindowWhenIdle":true,"multiAccountStats":true,"hdrCaptureMode":true,"hdrBrightness":true,"fishingOverlay":true,"minimap":true,"windowPinClickThrough":true,"windowPinOpacity":true,"onboardingCompleted":true,"setupVersion":true,"preflightAcks":true,"externalNotification":true,"preActionConnectDelaySec":true,"hotkeys":true},"has":{"addTaskPanelHeight":192,"allowLanAccess":true,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionDays":7,"proxySettings":true,"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"}}},
+-  {"file":{"theme":false,"accentColor":false,"backgroundImage":false,"backgroundOpacity":false,"winterSnowEnabled":false,"backgroundBlur":false,"confirmBeforeDelete":false,"interfaceMotionEnabled":false,"gameServer":false,"aggregatorSource":false,"maxLogsPerInstance":false,"autoClearLogsOnLaunch":false,"logRetentionDays":false,"logRetentionConfigured":false,"lastLogCleanupAt":false,"lastCacheCleanupAt":false,"helpImproveSoftware":false,"helpImproveUsageTelemetry":false,"helpImproveCoastalSamples":false,"windowSize":false,"windowPosition":false,"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":false,"rightPanelCollapsed":false,"addTaskPanelHeight":false,"connectionPanelExpanded":false,"mirrorChyan":false,"proxy":false,"welcomeShownHash":false,"devMode":false,"debugOverlay":false,"tcpCompatMode":false,"exploration":false,"explorationEnabled":false,"allowLanHttp":false,"webServerEnabled":false,"webServerPort":false,"autoStartInstanceId":false,"autoRunOnLaunch":false,"autoStartRemovedInstanceName":false,"minimizeToTray":false,"releaseWindowWhenIdle":false,"multiAccountStats":false,"hdrCaptureMode":false,"hdrBrightness":false,"fishingOverlay":false,"minimap":false,"windowPinClickThrough":false,"windowPinOpacity":false,"onboardingCompleted":false,"setupVersion":false,"preflightAcks":false,"externalNotification":false,"preActionConnectDelaySec":false,"hotkeys":false},"has":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":false},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"}}},
+-  {"file":{"theme":0,"accentColor":0,"backgroundImage":0,"backgroundOpacity":0,"winterSnowEnabled":0,"backgroundBlur":0,"confirmBeforeDelete":0,"interfaceMotionEnabled":0,"gameServer":0,"aggregatorSource":0,"maxLogsPerInstance":0,"autoClearLogsOnLaunch":0,"logRetentionDays":0,"logRetentionConfigured":0,"lastLogCleanupAt":0,"lastCacheCleanupAt":0,"helpImproveSoftware":0,"helpImproveUsageTelemetry":0,"helpImproveCoastalSamples":0,"windowSize":0,"windowPosition":0,"showOptionPreview":0,"sidePanelExpanded":0,"rightPanelWidth":0,"rightPanelCollapsed":0,"addTaskPanelHeight":0,"connectionPanelExpanded":0,"mirrorChyan":0,"proxy":0,"welcomeShownHash":0,"devMode":0,"debugOverlay":0,"tcpCompatMode":0,"exploration":0,"explorationEnabled":0,"allowLanHttp":0,"webServerEnabled":0,"webServerPort":0,"autoStartInstanceId":0,"autoRunOnLaunch":0,"autoStartRemovedInstanceName":0,"minimizeToTray":0,"releaseWindowWhenIdle":0,"multiAccountStats":0,"hdrCaptureMode":0,"hdrBrightness":0,"fishingOverlay":0,"minimap":0,"windowPinClickThrough":0,"windowPinOpacity":0,"onboardingCompleted":0,"setupVersion":0,"preflightAcks":0,"externalNotification":0,"preActionConnectDelaySec":0,"hotkeys":0},"has":{"accentColor":"quece","addTaskPanelHeight":100,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":0,"windowPin":{"clickThrough":false,"enabled":false,"opacity":40}},"writes":{"accentColor":"quece","addTaskPanelHeight":100,"allowLanHttp":false,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":false,"windowPinOpacity":40}},
+-  {"file":{"theme":-5,"accentColor":-5,"backgroundImage":-5,"backgroundOpacity":-5,"winterSnowEnabled":-5,"backgroundBlur":-5,"confirmBeforeDelete":-5,"interfaceMotionEnabled":-5,"gameServer":-5,"aggregatorSource":-5,"maxLogsPerInstance":-5,"autoClearLogsOnLaunch":-5,"logRetentionDays":-5,"logRetentionConfigured":-5,"lastLogCleanupAt":-5,"lastCacheCleanupAt":-5,"helpImproveSoftware":-5,"helpImproveUsageTelemetry":-5,"helpImproveCoastalSamples":-5,"windowSize":-5,"windowPosition":-5,"showOptionPreview":-5,"sidePanelExpanded":-5,"rightPanelWidth":-5,"rightPanelCollapsed":-5,"addTaskPanelHeight":-5,"connectionPanelExpanded":-5,"mirrorChyan":-5,"proxy":-5,"welcomeShownHash":-5,"devMode":-5,"debugOverlay":-5,"tcpCompatMode":-5,"exploration":-5,"explorationEnabled":-5,"allowLanHttp":-5,"webServerEnabled":-5,"webServerPort":-5,"autoStartInstanceId":-5,"autoRunOnLaunch":-5,"autoStartRemovedInstanceName":-5,"minimizeToTray":-5,"releaseWindowWhenIdle":-5,"multiAccountStats":-5,"hdrCaptureMode":-5,"hdrBrightness":-5,"fishingOverlay":-5,"minimap":-5,"windowPinClickThrough":-5,"windowPinOpacity":-5,"onboardingCompleted":-5,"setupVersion":-5,"preflightAcks":-5,"externalNotification":-5,"preActionConnectDelaySec":-5,"hotkeys":-5},"has":{"addTaskPanelHeight":100,"backgroundBlur":0,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":-5,"windowPin":{"clickThrough":true,"enabled":false,"opacity":40}},"writes":{"addTaskPanelHeight":100,"allowLanHttp":false,"backgroundBlur":0,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":true,"windowPinOpacity":40}},
+-  {"file":{"theme":7.5,"accentColor":7.5,"backgroundImage":7.5,"backgroundOpacity":7.5,"winterSnowEnabled":7.5,"backgroundBlur":7.5,"confirmBeforeDelete":7.5,"interfaceMotionEnabled":7.5,"gameServer":7.5,"aggregatorSource":7.5,"maxLogsPerInstance":7.5,"autoClearLogsOnLaunch":7.5,"logRetentionDays":7.5,"logRetentionConfigured":7.5,"lastLogCleanupAt":7.5,"lastCacheCleanupAt":7.5,"helpImproveSoftware":7.5,"helpImproveUsageTelemetry":7.5,"helpImproveCoastalSamples":7.5,"windowSize":7.5,"windowPosition":7.5,"showOptionPreview":7.5,"sidePanelExpanded":7.5,"rightPanelWidth":7.5,"rightPanelCollapsed":7.5,"addTaskPanelHeight":7.5,"connectionPanelExpanded":7.5,"mirrorChyan":7.5,"proxy":7.5,"welcomeShownHash":7.5,"devMode":7.5,"debugOverlay":7.5,"tcpCompatMode":7.5,"exploration":7.5,"explorationEnabled":7.5,"allowLanHttp":7.5,"webServerEnabled":7.5,"webServerPort":7.5,"autoStartInstanceId":7.5,"autoRunOnLaunch":7.5,"autoStartRemovedInstanceName":7.5,"minimizeToTray":7.5,"releaseWindowWhenIdle":7.5,"multiAccountStats":7.5,"hdrCaptureMode":7.5,"hdrBrightness":7.5,"fishingOverlay":7.5,"minimap":7.5,"windowPinClickThrough":7.5,"windowPinOpacity":7.5,"onboardingCompleted":7.5,"setupVersion":7.5,"preflightAcks":7.5,"externalNotification":7.5,"preActionConnectDelaySec":7.5,"hotkeys":7.5},"has":{"addTaskPanelHeight":100,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":7.5,"windowPin":{"clickThrough":true,"enabled":false,"opacity":40}},"writes":{"addTaskPanelHeight":100,"allowLanHttp":false,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":true,"windowPinOpacity":40}},
+-  {"file":{"theme":[],"accentColor":[],"backgroundImage":[],"backgroundOpacity":[],"winterSnowEnabled":[],"backgroundBlur":[],"confirmBeforeDelete":[],"interfaceMotionEnabled":[],"gameServer":[],"aggregatorSource":[],"maxLogsPerInstance":[],"autoClearLogsOnLaunch":[],"logRetentionDays":[],"logRetentionConfigured":[],"lastLogCleanupAt":[],"lastCacheCleanupAt":[],"helpImproveSoftware":[],"helpImproveUsageTelemetry":[],"helpImproveCoastalSamples":[],"windowSize":[],"windowPosition":[],"showOptionPreview":[],"sidePanelExpanded":[],"rightPanelWidth":[],"rightPanelCollapsed":[],"addTaskPanelHeight":[],"connectionPanelExpanded":[],"mirrorChyan":[],"proxy":[],"welcomeShownHash":[],"devMode":[],"debugOverlay":[],"tcpCompatMode":[],"exploration":[],"explorationEnabled":[],"allowLanHttp":[],"webServerEnabled":[],"webServerPort":[],"autoStartInstanceId":[],"autoRunOnLaunch":[],"autoStartRemovedInstanceName":[],"minimizeToTray":[],"releaseWindowWhenIdle":[],"multiAccountStats":[],"hdrCaptureMode":[],"hdrBrightness":[],"fishingOverlay":[],"minimap":[],"windowPinClickThrough":[],"windowPinOpacity":[],"onboardingCompleted":[],"setupVersion":[],"preflightAcks":[],"externalNotification":[],"preActionConnectDelaySec":[],"hotkeys":[]},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":[],"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":true}},
+-  {"file":{"theme":{},"accentColor":{},"backgroundImage":{},"backgroundOpacity":{},"winterSnowEnabled":{},"backgroundBlur":{},"confirmBeforeDelete":{},"interfaceMotionEnabled":{},"gameServer":{},"aggregatorSource":{},"maxLogsPerInstance":{},"autoClearLogsOnLaunch":{},"logRetentionDays":{},"logRetentionConfigured":{},"lastLogCleanupAt":{},"lastCacheCleanupAt":{},"helpImproveSoftware":{},"helpImproveUsageTelemetry":{},"helpImproveCoastalSamples":{},"windowSize":{},"windowPosition":{},"showOptionPreview":{},"sidePanelExpanded":{},"rightPanelWidth":{},"rightPanelCollapsed":{},"addTaskPanelHeight":{},"connectionPanelExpanded":{},"mirrorChyan":{},"proxy":{},"welcomeShownHash":{},"devMode":{},"debugOverlay":{},"tcpCompatMode":{},"exploration":{},"explorationEnabled":{},"allowLanHttp":{},"webServerEnabled":{},"webServerPort":{},"autoStartInstanceId":{},"autoRunOnLaunch":{},"autoStartRemovedInstanceName":{},"minimizeToTray":{},"releaseWindowWhenIdle":{},"multiAccountStats":{},"hdrCaptureMode":{},"hdrBrightness":{},"fishingOverlay":{},"minimap":{},"windowPinClickThrough":{},"windowPinOpacity":{},"onboardingCompleted":{},"setupVersion":{},"preflightAcks":{},"externalNotification":{},"preActionConnectDelaySec":{},"hotkeys":{}},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":{},"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"windowPinClickThrough":true}},
++  {"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
++  {"file":{"theme":"x","accentColor":"x","language":"x","backgroundImage":"x","backgroundOpacity":"x","winterSnowEnabled":"x","backgroundBlur":"x","confirmBeforeDelete":"x","interfaceMotionEnabled":"x","gameServer":"x","aggregatorSource":"x","maxLogsPerInstance":"x","autoClearLogsOnLaunch":"x","logRetentionDays":"x","logRetentionConfigured":"x","lastLogCleanupAt":"x","lastCacheCleanupAt":"x","helpImproveSoftware":"x","helpImproveUsageTelemetry":"x","helpImproveCoastalSamples":"x","windowSize":"x","windowPosition":"x","showOptionPreview":"x","sidePanelExpanded":"x","rightPanelWidth":"x","rightPanelCollapsed":"x","addTaskPanelHeight":"x","connectionPanelExpanded":"x","mirrorChyan":"x","proxy":"x","welcomeShownHash":"x","devMode":"x","debugOverlay":"x","tcpCompatMode":"x","exploration":"x","explorationEnabled":"x","allowLanHttp":"x","webServerEnabled":"x","webServerPort":"x","autoStartInstanceId":"x","autoRunOnLaunch":"x","autoStartRemovedInstanceName":"x","minimizeToTray":"x","releaseWindowWhenIdle":"x","multiAccountStats":"x","hdrCaptureMode":"x","hdrBrightness":"x","fishingOverlay":"x","minimap":"x","windowPinClickThrough":"x","windowPinOpacity":"x","onboardingCompleted":"x","setupVersion":"x","preflightAcks":"x","externalNotification":"x","preActionConnectDelaySec":"x","hotkeys":"x"},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimapSettings":{"0":"x","allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyanSettings":{"0":"x"},"proxySettings":"x","windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"0":"x","allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":true}},
++  {"file":{"theme":"","accentColor":"","language":"","backgroundImage":"","backgroundOpacity":"","winterSnowEnabled":"","backgroundBlur":"","confirmBeforeDelete":"","interfaceMotionEnabled":"","gameServer":"","aggregatorSource":"","maxLogsPerInstance":"","autoClearLogsOnLaunch":"","logRetentionDays":"","logRetentionConfigured":"","lastLogCleanupAt":"","lastCacheCleanupAt":"","helpImproveSoftware":"","helpImproveUsageTelemetry":"","helpImproveCoastalSamples":"","windowSize":"","windowPosition":"","showOptionPreview":"","sidePanelExpanded":"","rightPanelWidth":"","rightPanelCollapsed":"","addTaskPanelHeight":"","connectionPanelExpanded":"","mirrorChyan":"","proxy":"","welcomeShownHash":"","devMode":"","debugOverlay":"","tcpCompatMode":"","exploration":"","explorationEnabled":"","allowLanHttp":"","webServerEnabled":"","webServerPort":"","autoStartInstanceId":"","autoRunOnLaunch":"","autoStartRemovedInstanceName":"","minimizeToTray":"","releaseWindowWhenIdle":"","multiAccountStats":"","hdrCaptureMode":"","hdrBrightness":"","fishingOverlay":"","minimap":"","windowPinClickThrough":"","windowPinOpacity":"","onboardingCompleted":"","setupVersion":"","preflightAcks":"","externalNotification":"","preActionConnectDelaySec":"","hotkeys":""},"has":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":""},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":false}},
++  {"file":{"theme":true,"accentColor":true,"backgroundImage":true,"backgroundOpacity":true,"winterSnowEnabled":true,"backgroundBlur":true,"confirmBeforeDelete":true,"interfaceMotionEnabled":true,"gameServer":true,"aggregatorSource":true,"maxLogsPerInstance":true,"autoClearLogsOnLaunch":true,"logRetentionDays":true,"logRetentionConfigured":true,"lastLogCleanupAt":true,"lastCacheCleanupAt":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"helpImproveCoastalSamples":true,"windowSize":true,"windowPosition":true,"showOptionPreview":true,"sidePanelExpanded":true,"rightPanelWidth":true,"rightPanelCollapsed":true,"addTaskPanelHeight":true,"connectionPanelExpanded":true,"mirrorChyan":true,"proxy":true,"welcomeShownHash":true,"devMode":true,"debugOverlay":true,"tcpCompatMode":true,"exploration":true,"explorationEnabled":true,"allowLanHttp":true,"webServerEnabled":true,"webServerPort":true,"autoStartInstanceId":true,"autoRunOnLaunch":true,"autoStartRemovedInstanceName":true,"minimizeToTray":true,"releaseWindowWhenIdle":true,"multiAccountStats":true,"hdrCaptureMode":true,"hdrBrightness":true,"fishingOverlay":true,"minimap":true,"windowPinClickThrough":true,"windowPinOpacity":true,"onboardingCompleted":true,"setupVersion":true,"preflightAcks":true,"externalNotification":true,"preActionConnectDelaySec":true,"hotkeys":true},"has":{"addTaskPanelHeight":192,"allowLanAccess":true,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionDays":7,"proxySettings":true,"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{}}},
++  {"file":{"theme":false,"accentColor":false,"backgroundImage":false,"backgroundOpacity":false,"winterSnowEnabled":false,"backgroundBlur":false,"confirmBeforeDelete":false,"interfaceMotionEnabled":false,"gameServer":false,"aggregatorSource":false,"maxLogsPerInstance":false,"autoClearLogsOnLaunch":false,"logRetentionDays":false,"logRetentionConfigured":false,"lastLogCleanupAt":false,"lastCacheCleanupAt":false,"helpImproveSoftware":false,"helpImproveUsageTelemetry":false,"helpImproveCoastalSamples":false,"windowSize":false,"windowPosition":false,"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":false,"rightPanelCollapsed":false,"addTaskPanelHeight":false,"connectionPanelExpanded":false,"mirrorChyan":false,"proxy":false,"welcomeShownHash":false,"devMode":false,"debugOverlay":false,"tcpCompatMode":false,"exploration":false,"explorationEnabled":false,"allowLanHttp":false,"webServerEnabled":false,"webServerPort":false,"autoStartInstanceId":false,"autoRunOnLaunch":false,"autoStartRemovedInstanceName":false,"minimizeToTray":false,"releaseWindowWhenIdle":false,"multiAccountStats":false,"hdrCaptureMode":false,"hdrBrightness":false,"fishingOverlay":false,"minimap":false,"windowPinClickThrough":false,"windowPinOpacity":false,"onboardingCompleted":false,"setupVersion":false,"preflightAcks":false,"externalNotification":false,"preActionConnectDelaySec":false,"hotkeys":false},"has":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":false},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{}}},
++  {"file":{"theme":0,"accentColor":0,"backgroundImage":0,"backgroundOpacity":0,"winterSnowEnabled":0,"backgroundBlur":0,"confirmBeforeDelete":0,"interfaceMotionEnabled":0,"gameServer":0,"aggregatorSource":0,"maxLogsPerInstance":0,"autoClearLogsOnLaunch":0,"logRetentionDays":0,"logRetentionConfigured":0,"lastLogCleanupAt":0,"lastCacheCleanupAt":0,"helpImproveSoftware":0,"helpImproveUsageTelemetry":0,"helpImproveCoastalSamples":0,"windowSize":0,"windowPosition":0,"showOptionPreview":0,"sidePanelExpanded":0,"rightPanelWidth":0,"rightPanelCollapsed":0,"addTaskPanelHeight":0,"connectionPanelExpanded":0,"mirrorChyan":0,"proxy":0,"welcomeShownHash":0,"devMode":0,"debugOverlay":0,"tcpCompatMode":0,"exploration":0,"explorationEnabled":0,"allowLanHttp":0,"webServerEnabled":0,"webServerPort":0,"autoStartInstanceId":0,"autoRunOnLaunch":0,"autoStartRemovedInstanceName":0,"minimizeToTray":0,"releaseWindowWhenIdle":0,"multiAccountStats":0,"hdrCaptureMode":0,"hdrBrightness":0,"fishingOverlay":0,"minimap":0,"windowPinClickThrough":0,"windowPinOpacity":0,"onboardingCompleted":0,"setupVersion":0,"preflightAcks":0,"externalNotification":0,"preActionConnectDelaySec":0,"hotkeys":0},"has":{"accentColor":"quece","addTaskPanelHeight":100,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":0,"windowPin":{"clickThrough":false,"enabled":false,"opacity":40}},"writes":{"accentColor":"quece","addTaskPanelHeight":100,"allowLanHttp":false,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":false,"windowPinOpacity":40}},
++  {"file":{"theme":-5,"accentColor":-5,"backgroundImage":-5,"backgroundOpacity":-5,"winterSnowEnabled":-5,"backgroundBlur":-5,"confirmBeforeDelete":-5,"interfaceMotionEnabled":-5,"gameServer":-5,"aggregatorSource":-5,"maxLogsPerInstance":-5,"autoClearLogsOnLaunch":-5,"logRetentionDays":-5,"logRetentionConfigured":-5,"lastLogCleanupAt":-5,"lastCacheCleanupAt":-5,"helpImproveSoftware":-5,"helpImproveUsageTelemetry":-5,"helpImproveCoastalSamples":-5,"windowSize":-5,"windowPosition":-5,"showOptionPreview":-5,"sidePanelExpanded":-5,"rightPanelWidth":-5,"rightPanelCollapsed":-5,"addTaskPanelHeight":-5,"connectionPanelExpanded":-5,"mirrorChyan":-5,"proxy":-5,"welcomeShownHash":-5,"devMode":-5,"debugOverlay":-5,"tcpCompatMode":-5,"exploration":-5,"explorationEnabled":-5,"allowLanHttp":-5,"webServerEnabled":-5,"webServerPort":-5,"autoStartInstanceId":-5,"autoRunOnLaunch":-5,"autoStartRemovedInstanceName":-5,"minimizeToTray":-5,"releaseWindowWhenIdle":-5,"multiAccountStats":-5,"hdrCaptureMode":-5,"hdrBrightness":-5,"fishingOverlay":-5,"minimap":-5,"windowPinClickThrough":-5,"windowPinOpacity":-5,"onboardingCompleted":-5,"setupVersion":-5,"preflightAcks":-5,"externalNotification":-5,"preActionConnectDelaySec":-5,"hotkeys":-5},"has":{"addTaskPanelHeight":100,"backgroundBlur":0,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":-5,"windowPin":{"clickThrough":true,"enabled":false,"opacity":40}},"writes":{"addTaskPanelHeight":100,"allowLanHttp":false,"backgroundBlur":0,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":true,"windowPinOpacity":40}},
++  {"file":{"theme":7.5,"accentColor":7.5,"backgroundImage":7.5,"backgroundOpacity":7.5,"winterSnowEnabled":7.5,"backgroundBlur":7.5,"confirmBeforeDelete":7.5,"interfaceMotionEnabled":7.5,"gameServer":7.5,"aggregatorSource":7.5,"maxLogsPerInstance":7.5,"autoClearLogsOnLaunch":7.5,"logRetentionDays":7.5,"logRetentionConfigured":7.5,"lastLogCleanupAt":7.5,"lastCacheCleanupAt":7.5,"helpImproveSoftware":7.5,"helpImproveUsageTelemetry":7.5,"helpImproveCoastalSamples":7.5,"windowSize":7.5,"windowPosition":7.5,"showOptionPreview":7.5,"sidePanelExpanded":7.5,"rightPanelWidth":7.5,"rightPanelCollapsed":7.5,"addTaskPanelHeight":7.5,"connectionPanelExpanded":7.5,"mirrorChyan":7.5,"proxy":7.5,"welcomeShownHash":7.5,"devMode":7.5,"debugOverlay":7.5,"tcpCompatMode":7.5,"exploration":7.5,"explorationEnabled":7.5,"allowLanHttp":7.5,"webServerEnabled":7.5,"webServerPort":7.5,"autoStartInstanceId":7.5,"autoRunOnLaunch":7.5,"autoStartRemovedInstanceName":7.5,"minimizeToTray":7.5,"releaseWindowWhenIdle":7.5,"multiAccountStats":7.5,"hdrCaptureMode":7.5,"hdrBrightness":7.5,"fishingOverlay":7.5,"minimap":7.5,"windowPinClickThrough":7.5,"windowPinOpacity":7.5,"onboardingCompleted":7.5,"setupVersion":7.5,"preflightAcks":7.5,"externalNotification":7.5,"preActionConnectDelaySec":7.5,"hotkeys":7.5},"has":{"addTaskPanelHeight":100,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":7.5,"windowPin":{"clickThrough":true,"enabled":false,"opacity":40}},"writes":{"addTaskPanelHeight":100,"allowLanHttp":false,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":50,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":true,"windowPinOpacity":40}},
++  {"file":{"theme":[],"accentColor":[],"backgroundImage":[],"backgroundOpacity":[],"winterSnowEnabled":[],"backgroundBlur":[],"confirmBeforeDelete":[],"interfaceMotionEnabled":[],"gameServer":[],"aggregatorSource":[],"maxLogsPerInstance":[],"autoClearLogsOnLaunch":[],"logRetentionDays":[],"logRetentionConfigured":[],"lastLogCleanupAt":[],"lastCacheCleanupAt":[],"helpImproveSoftware":[],"helpImproveUsageTelemetry":[],"helpImproveCoastalSamples":[],"windowSize":[],"windowPosition":[],"showOptionPreview":[],"sidePanelExpanded":[],"rightPanelWidth":[],"rightPanelCollapsed":[],"addTaskPanelHeight":[],"connectionPanelExpanded":[],"mirrorChyan":[],"proxy":[],"welcomeShownHash":[],"devMode":[],"debugOverlay":[],"tcpCompatMode":[],"exploration":[],"explorationEnabled":[],"allowLanHttp":[],"webServerEnabled":[],"webServerPort":[],"autoStartInstanceId":[],"autoRunOnLaunch":[],"autoStartRemovedInstanceName":[],"minimizeToTray":[],"releaseWindowWhenIdle":[],"multiAccountStats":[],"hdrCaptureMode":[],"hdrBrightness":[],"fishingOverlay":[],"minimap":[],"windowPinClickThrough":[],"windowPinOpacity":[],"onboardingCompleted":[],"setupVersion":[],"preflightAcks":[],"externalNotification":[],"preActionConnectDelaySec":[],"hotkeys":[]},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":[],"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"mirrorChyan":{},"windowPinClickThrough":true}},
++  {"file":{"theme":{},"accentColor":{},"backgroundImage":{},"backgroundOpacity":{},"winterSnowEnabled":{},"backgroundBlur":{},"confirmBeforeDelete":{},"interfaceMotionEnabled":{},"gameServer":{},"aggregatorSource":{},"maxLogsPerInstance":{},"autoClearLogsOnLaunch":{},"logRetentionDays":{},"logRetentionConfigured":{},"lastLogCleanupAt":{},"lastCacheCleanupAt":{},"helpImproveSoftware":{},"helpImproveUsageTelemetry":{},"helpImproveCoastalSamples":{},"windowSize":{},"windowPosition":{},"showOptionPreview":{},"sidePanelExpanded":{},"rightPanelWidth":{},"rightPanelCollapsed":{},"addTaskPanelHeight":{},"connectionPanelExpanded":{},"mirrorChyan":{},"proxy":{},"welcomeShownHash":{},"devMode":{},"debugOverlay":{},"tcpCompatMode":{},"exploration":{},"explorationEnabled":{},"allowLanHttp":{},"webServerEnabled":{},"webServerPort":{},"autoStartInstanceId":{},"autoRunOnLaunch":{},"autoStartRemovedInstanceName":{},"minimizeToTray":{},"releaseWindowWhenIdle":{},"multiAccountStats":{},"hdrCaptureMode":{},"hdrBrightness":{},"fishingOverlay":{},"minimap":{},"windowPinClickThrough":{},"windowPinOpacity":{},"onboardingCompleted":{},"setupVersion":{},"preflightAcks":{},"externalNotification":{},"preActionConnectDelaySec":{},"hotkeys":{}},"has":{"addTaskPanelHeight":192,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"proxySettings":{},"windowPin":{"clickThrough":true,"enabled":false}},"writes":{"addTaskPanelHeight":192,"allowLanHttp":false,"backgroundBlur":6,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","logRetentionConfigured":true,"logRetentionDays":7,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"windowPinClickThrough":true}},
+   {"file":{"language":5},"fails":"language.trim is not a function"},
+   {"file":{"accentColor":"emerald"},"has":{"accentColor":"quece"},"writes":{"accentColor":"quece"}},
+   {"file":{"accentColor":"clover"},"has":{"accentColor":"quece"},"writes":{"accentColor":"quece"}},
+@@ -50,9 +50,9 @@
+   {"file":{"proxy":{"url":""}},"has":{"proxySettings":{"url":""}}},
+   {"file":{"minimap":{"width":400,"x":5}},"has":{"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":400,"windowMode":"overlay","x":5,"zoom":1.5}},"writes":{"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":400,"windowMode":"overlay","x":5,"zoom":1.5}}},
+   {"file":{"allowLanHttp":"true"},"writes":{"allowLanHttp":false}},
+-  {"file":{"mirrorChyan":{"cdk":"CDK","cdkEncrypted":"CDK, encrypted","githubPat":"token","githubPatEncrypted":"token, encrypted"}},"writes":{"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"cdk":"CDK","cdkEncrypted":"CDK, encrypted","channel":"stable","githubPat":"token","githubPatEncrypted":"token, encrypted"}}},
+-  {"file":{"mirrorChyan":{"channel":"beta","autoCheckIntervalMinutes":7,"autoUpdate":null,"customMirrors":[]}},"has":{"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"beta","customMirrors":[]}},"writes":{"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"beta","customMirrors":[]}}},
+-  {"file":{"mirrorChyan":{"cdkConfigured":true,"cdkLast4":"1234","githubPatConfigured":true,"githubPatLast4":"5678","credentialStorage":"os","credentialVersion":1,"ofALaterVersion":1}},"has":{"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"cdkConfigured":true,"cdkLast4":"1234","channel":"stable","credentialStorage":"os","credentialVersion":1,"githubPatConfigured":true,"githubPatLast4":"5678","ofALaterVersion":1}},"writes":{"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"cdkConfigured":true,"cdkLast4":"1234","channel":"stable","credentialStorage":"os","credentialVersion":1,"githubPatConfigured":true,"githubPatLast4":"5678"}}},
++  {"file":{"mirrorChyan":{"cdk":"CDK","cdkEncrypted":"CDK, encrypted","githubPat":"token","githubPatEncrypted":"token, encrypted"}}},
++  {"file":{"mirrorChyan":{"channel":"beta","autoCheckIntervalMinutes":7,"autoUpdate":null,"customMirrors":[]}},"has":{"mirrorChyanSettings":{"customMirrors":[]}},"writes":{"mirrorChyan":{"customMirrors":[]}}},
++  {"file":{"mirrorChyan":{"cdkConfigured":true,"cdkLast4":"1234","githubPatConfigured":true,"githubPatLast4":"5678","credentialStorage":"os","credentialVersion":1,"ofALaterVersion":1}},"has":{"mirrorChyanSettings":{"cdkConfigured":true,"cdkLast4":"1234","credentialStorage":"os","credentialVersion":1,"githubPatConfigured":true,"githubPatLast4":"5678","ofALaterVersion":1}},"writes":{"mirrorChyan":{"cdkConfigured":true,"cdkLast4":"1234","credentialStorage":"os","credentialVersion":1,"githubPatConfigured":true,"githubPatLast4":"5678"}}},
+   {"file":{"externalNotification":{"configs":"x"}},"has":{"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}},"writes":{"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}}},
+   {"file":{"externalNotification":{"delivery":{"qqCommands":true,"detailLevel":"x"}}},"has":{"externalNotification":{"configs":[],"delivery":{"botCommands":true,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}},"writes":{"externalNotification":{"configs":[],"delivery":{"botCommands":true,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}}},
+   {"file":{"externalNotification":{"delivery":{"enable":true},"configs":[{"type":"ofALaterVersion"}]}},"has":{"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}},"writes":{"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}}}},
+@@ -74,8 +74,8 @@
+   {"file":{"ofALaterVersion":true}},
+   {"file":{"windowPinOpacity":60,"confirmBeforeDelete":true},"pinned":{"enabled":true,"opacity":77},"then":{"windowPinOpacity":50,"windowPinClickThrough":true,"devMode":true},"has":{"windowPin":{"clickThrough":false,"enabled":true,"opacity":77}},"writes":{"windowPinClickThrough":false,"windowPinOpacity":77}},
+   {"file":{"mirrorChyan":{"cdk":"CDK"}},"then":{}},
+-  {"file":{},"then":{"theme":"dark","mirrorChyan":{"githubPat":"token"}},"writes":{"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable","githubPat":"token"}}},
+-  {"browser":{},"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}},
++  {"file":{},"then":{"theme":"dark","mirrorChyan":{"githubPat":"token"}}},
++  {"browser":{},"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}},
+   {"browser":{},"file":{"theme":"light","accentColor":"petit","language":"en-US","backgroundImage":"theirs.png","backgroundOpacity":10,"backgroundBlur":3,"winterSnowEnabled":false,"windowSize":{"width":1000,"height":700},"windowPosition":{"x":1,"y":2},"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":400,"rightPanelCollapsed":true,"addTaskPanelHeight":300,"connectionPanelExpanded":false,"confirmBeforeDelete":true},"has":{"winterSnowEnabled":true}},
+   {"browser":{"neko-webui-appearance":{}},"file":{"theme":"light","accentColor":"petit","language":"en-US","backgroundImage":"theirs.png","backgroundOpacity":10,"backgroundBlur":3,"winterSnowEnabled":false,"windowSize":{"width":1000,"height":700},"windowPosition":{"x":1,"y":2},"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":400,"rightPanelCollapsed":true,"addTaskPanelHeight":300,"connectionPanelExpanded":false},"has":{"accentColor":"quece","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"language":"system","theme":"system","winterSnowEnabled":true}},
+   {"browser":{"neko-webui-layout":{}},"file":{"theme":"light","accentColor":"petit","language":"en-US","backgroundImage":"theirs.png","backgroundOpacity":10,"backgroundBlur":3,"winterSnowEnabled":false,"windowSize":{"width":1000,"height":700},"windowPosition":{"x":1,"y":2},"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":400,"rightPanelCollapsed":true,"addTaskPanelHeight":300,"connectionPanelExpanded":false},"has":{"addTaskPanelHeight":192,"connectionPanelExpanded":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"showOptionPreview":true,"sidePanelExpanded":true,"windowPosition":"(nothing)","winterSnowEnabled":true}},
+@@ -84,5 +84,5 @@
+   {"browser":{"neko-webui-appearance":{"accentColor":"emerald","backgroundBlur":99,"backgroundOpacity":null,"theme":null,"winterSnowEnabled":null},"neko-webui-layout":{"addTaskPanelHeight":50,"rightPanelWidth":null,"windowSize":null}},"file":{"theme":"light","accentColor":"petit","language":"en-US","backgroundImage":"theirs.png","backgroundOpacity":10,"backgroundBlur":3,"winterSnowEnabled":false,"windowSize":{"width":1000,"height":700},"windowPosition":{"x":1,"y":2},"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":400,"rightPanelCollapsed":true,"addTaskPanelHeight":300,"connectionPanelExpanded":false},"has":{"accentColor":"emerald","addTaskPanelHeight":100,"backgroundBlur":24,"backgroundImage":"(nothing)","connectionPanelExpanded":true,"language":"system","rightPanelCollapsed":false,"showOptionPreview":true,"sidePanelExpanded":true,"windowPosition":"(nothing)","winterSnowEnabled":true}},
+   {"browser":{"neko-webui-appearance":{},"neko-webui-layout":{}},"file":{},"has":{"language":"system","theme":"system"},"writes":{"language":"system","theme":"system"}},
+   {"browser":{"neko-webui-appearance":{"backgroundImage":"mine.png"},"neko-webui-layout":{"windowPosition":{"x":3,"y":4},"windowSize":{"width":800,"height":600}}},"file":{},"has":{"backgroundImage":"mine.png","language":"system","theme":"system","windowPosition":{"x":3,"y":4},"windowSize":{"height":600,"width":800}},"writes":{"backgroundImage":"mine.png","language":"system","theme":"system","windowPosition":{"x":3,"y":4},"windowSize":{"height":600,"width":800}}},
+-  {"browser":{},"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}}
++  {"browser":{},"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}}
+ ]
+diff --git a/tests/fixtures/saved/today/settings.json b/tests/fixtures/saved/today/settings.json
+index 7e9df8c6..a946ecdc 100644
+--- a/tests/fixtures/saved/today/settings.json
++++ b/tests/fixtures/saved/today/settings.json
+@@ -33,7 +33,7 @@
+   "maxLogsPerInstance": 2000,
+   "minimap": {"allowCapture":true,"autoShow":false,"editHotkey":"Alt+Shift+N","enabled":true,"height":320,"opacity":0.7,"viewMode":"overview","width":360,"windowMode":"window","x":5,"y":6,"zoom":2},
+   "minimizeToTray": true,
+-  "mirrorChyan": {"autoCheckIntervalMinutes":60,"autoUpdate":false,"channel":"beta","customMirrors":["https://mirror.example.com"],"customMirrorsOnly":true},
++  "mirrorChyan": {"customMirrors":["https://mirror.example.com"],"customMirrorsOnly":true},
+   "multiAccountStats": false,
+   "onboardingCompleted": true,
+   "preActionConnectDelaySec": 8,
 diff --git a/tests/test_ci_filters.py b/tests/test_ci_filters.py
 index 6b251988..4fa76a5f 100644
 --- a/tests/test_ci_filters.py
