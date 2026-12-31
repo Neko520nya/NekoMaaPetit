@@ -5,7 +5,6 @@ import {
   creatureTimes,
   creatureWeathers,
   creatureById,
-  creatureTimeOfDay,
   creatures,
   getHabitatsForKind,
   matchesCreatureSeason,

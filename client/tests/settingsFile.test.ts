@@ -52,7 +52,7 @@ const CHANGED = {
   lastLogCleanupAt: 1766000000000, lastCacheCleanupAt: 1766000000001, helpImproveSoftware: false, helpImproveUsageTelemetry: false, helpImproveCoastalSamples: false,
   windowSize: { width: 1440, height: 900 }, windowPosition: { x: 120, y: 80 }, showOptionPreview: false, sidePanelExpanded: false, rightPanelWidth: 400, rightPanelCollapsed: true,
   addTaskPanelHeight: 300, connectionPanelExpanded: false,
-  mirrorChyan: { channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 60, customMirrors: ['https://mirror.example.com'], customMirrorsOnly: true },
+  mirrorChyan: { customMirrors: ['https://mirror.example.com'], customMirrorsOnly: true },
   proxy: { url: 'http://127.0.0.1:7890' }, welcomeShownHash: 'a1b2c3', devMode: true,
   debugOverlay: {
     enabled: true, island: true, islandMode: 'summary', placementMode: 'desktop', desktopPosition: 'custom', desktopCustomX: 30, desktopCustomY: 40, showMode: 'whenRunning', position: 'custom',
@@ -294,6 +294,10 @@ describe.each(releases)('what %s wrote of the settings', (release) => {
     const plain = JSON.parse(JSON.stringify(file[key]), function (this: { id?: string }, name: string, value: unknown) {
       return typeof value === 'string' && value.startsWith('enc:v1:') ? (configs.find(({ id }) => id === this.id) as unknown as Settings)[name] : value;
     }) as object;
+    // The fork keeps a single update channel and manual updates: old channel/auto-update keys are dropped
+    if (key === 'mirrorChyan') {
+      for (const dropped of ['channel', 'autoUpdate', 'autoCheckIntervalMinutes']) delete (plain as Settings)[dropped];
+    }
     return expect(now).toMatchObject(plain);
   });
 });

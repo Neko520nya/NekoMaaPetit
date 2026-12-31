@@ -195,7 +195,7 @@ describe('desktop navigation collapse', () => {
 
   it('asks the navigation indicator to visit entries in their rendered order', () => {
     expect(sidebar).toMatch(
-      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage === 'music' \? 'minigames' : currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
+      /<SelectionIndicator\s+containerRef={asideRef}\s+activeKey={currentPage}\s+variant="nav"\s+traverseOrdered\s+\/>/s,
     );
   });
 

@@ -198,7 +198,7 @@ def cmd_bump(args):
             sys.stderr.write("Cargo.toml 里找不到 workspace version\n")
             raise SystemExit(1)
         old_ws = m.group(1)
-        bump_text("client/src-tauri/Cargo.toml", r'(^version\s*=\s*)"[^"]+"', r'\1"%s"' % client)
+        bump_text("client/src-tauri/Cargo.toml", r'(?m)^version\s*=\s*"[^"]+"', '"version = "%s"' % client)
         lock = ROOT / "client/src-tauri/Cargo.lock"
         lt = lock.read_text(encoding="utf-8")
         n = lt.count(old_ws)

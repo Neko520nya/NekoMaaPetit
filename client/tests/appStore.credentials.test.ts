@@ -134,7 +134,7 @@ describe('appStore credential migration', () => {
     );
 
     const mirror = useAppStore.getState().mirrorChyanSettings as Record<string, unknown>;
-    assert.equal(mirror.channel, 'stable');
+    assert.equal('channel' in mirror, false, 'the single-channel fork drops the update channel');
     assert.equal(mirror.cdkLast4, '1234');
     assert.deepEqual(mirror.customMirrors, ['https://mirror.example.com']);
     for (const key of LEGACY_KEYS) {
@@ -252,14 +252,14 @@ describe('update settings are manual-only and drop legacy auto-update fields', (
     useAppStore.getState().importConfig(asConfig({
       channel: 'beta', autoUpdate: false, autoCheckIntervalMinutes: 360,
     } as any));
-    assert.equal(useAppStore.getState().mirrorChyanSettings.channel, 'beta');
+    assert.equal('channel' in useAppStore.getState().mirrorChyanSettings, false);
     assert.equal('autoUpdate' in useAppStore.getState().mirrorChyanSettings, false);
     assert.equal('autoCheckIntervalMinutes' in useAppStore.getState().mirrorChyanSettings, false);
     markReady();
     const config = flushConfig();
     assert.equal('autoUpdate' in (config?.settings.mirrorChyan ?? {}), false);
     assert.equal('autoCheckIntervalMinutes' in (config?.settings.mirrorChyan ?? {}), false);
-    assert.equal(config?.settings.mirrorChyan?.channel, 'beta');
+    assert.equal('channel' in (config?.settings.mirrorChyan ?? {}), false);
   });
 });
 

@@ -178,7 +178,7 @@ export function UpdatePanel({
             <button
               type="button"
               onClick={() => void startUpdateDownload()}
-              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-2 text-xs font-medium text-white hover:bg-accent/90"
+              className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-2 text-xs font-medium text-on-accent hover:bg-accent/90"
             >
               <Download className="h-3.5 w-3.5" />
               {t('mirrorChyan.downloadNow')}

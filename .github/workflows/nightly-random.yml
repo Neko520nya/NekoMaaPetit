@@ -159,19 +159,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          SEED="${{ needs.build.outputs.seed }}"
-          NOTES="每日随机构建（Windows x64）。
+          NOTES="每日构建（Windows x64）。
 
           - 构建时间（UTC）：$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          - 随机种子：${SEED}
-          - 该构建每次产出的二进制哈希都不同，用于降低静态特征被直接匹配的可能。
           - 非官方分支产物，不保证不被封号，使用风险自担。
 
           文件名固定，内容每天覆盖；历史构建请看 Actions 的 artifact（保留 30 天）。"
           if gh release view nightly >/dev/null 2>&1; then
-            gh release edit nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease
+            gh release edit nightly --title "每日构建（nightly）" --notes "$NOTES" --prerelease
           else
-            gh release create nightly --title "每日随机构建（nightly）" --notes "$NOTES" --prerelease --latest=false
+            gh release create nightly --title "每日构建（nightly）" --notes "$NOTES" --prerelease --latest=false
           fi
           gh release upload nightly \
             artifacts/NekoMaaPetit-nightly-win-x86_64.zip \

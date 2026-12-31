@@ -33,7 +33,7 @@
   "maxLogsPerInstance": 2000,
   "minimap": {"allowCapture":true,"autoShow":false,"editHotkey":"Alt+Shift+N","enabled":true,"height":320,"opacity":0.7,"viewMode":"overview","width":360,"windowMode":"window","x":5,"y":6,"zoom":2},
   "minimizeToTray": true,
-  "mirrorChyan": {"autoCheckIntervalMinutes":60,"autoUpdate":false,"channel":"beta","customMirrors":["https://mirror.example.com"],"customMirrorsOnly":true},
+  "mirrorChyan": {"customMirrors":["https://mirror.example.com"],"customMirrorsOnly":true},
   "multiAccountStats": false,
   "onboardingCompleted": true,
   "preActionConnectDelaySec": 8,

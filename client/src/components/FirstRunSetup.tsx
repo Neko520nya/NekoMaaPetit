@@ -28,7 +28,7 @@ import { maaService } from '@/services/maaService';
 import { syncDisplayProfile } from '@/services/displayProfileService';
 import { buildDesktopWindowControllerConfig } from '@/services/controller';
 import { isLinuxOS, isTauri } from '@/utils/paths';
-import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
+import { importLegacyInstall, pickLegacyInstallDir } from '@/services/legacyImport';
 import {
   autoReconnectAttempted,
   startGlobalCallbackListener,

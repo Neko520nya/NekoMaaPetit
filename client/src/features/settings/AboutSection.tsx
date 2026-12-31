@@ -13,7 +13,7 @@ import { getInterfaceLangKey } from '@/i18n';
 import { loggers } from '@/utils/logger';
 import { isTauri } from '@/utils/paths';
 import { buildDocsUrl } from '@/utils/docsLinks';
-import { importLegacyInstall, pickLegacyInstallDir } from '@/utils/legacyImport';
+import { importLegacyInstall, pickLegacyInstallDir } from '@/services/legacyImport';
 import {
   resolveContent,
   loadIconAsDataUrl,

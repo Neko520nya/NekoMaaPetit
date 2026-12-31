@@ -32,10 +32,10 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 > - Removed the default-on, non-disableable forced auto-update; updates are now checked, downloaded and installed manually under **Settings -> Updates**;
 > - The update source is this repository's GitHub Releases. Only real version releases are offered as updates; nightly builds are not updates;
 > - Removed telemetry endpoint configuration (Sentry DSN and upload endpoints); this build reports no diagnostics;
-> - Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files;
-> - Added a once-a-day randomized build: each build writes a random seed into the binary and appends random data to the executables so hashes and sizes differ every time.
+> - Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, ...) and removed local path strings left in model files; the MaaFramework and MXU attribution is kept;
+> - A daily build (nightly) is provided every day and never takes part in updates.
 >
-> **No ban-proof guarantee.** These changes only reduce the chance of static signature matching; they do not guarantee the game will not detect or ban the tool. Use at your own risk.
+> **No ban-proof guarantee.** There is no guarantee the game will not detect or ban the tool. Use at your own risk.
 
 ## Migrating from the original MaaPetit
 
@@ -49,6 +49,11 @@ The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; th
 
 ## Changelog of this fork
 
+### 0.3.0-beta.8 · 2026-12-31
+
+- Merged the 21 upstream MaaPetit commits from 2026-12-31: daily checklist page, auto gifting in the resident assist, item name labels and inventory hints, trusted public Origin reverse proxy for the web UI, wishlist, gift recommendations, handbook grouping, cooking mastery, flower collection state and more; every change of this fork is kept.
+- Added the sync tools `tools/sync_upstream.py` / `tools/rebrand_upstream.py`: one command renames, merges, resolves conflicts and re-applies this fork's changes when following upstream.
+
 ### 0.3.0-beta.6 · 2026-12-31
 
 - Merged the 164 upstream commits after MaaPetit 0.3.0-beta.5 while keeping every change of this fork.
@@ -56,8 +61,8 @@ The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; th
 - Removed the default-on, non-disableable forced auto-update: nothing is checked, downloaded, installed or restarted automatically; updates are manual under **Settings -> Updates**.
 - A single update channel (stable) remains; updates come from this repository's GitHub Releases, only real version releases are pushed as updates, nightly builds are excluded, and the release notes are read from the GitHub Release body (generated from CHANGELOG.md).
 - Added **Import data from the original MaaPetit** to the first-run wizard and **Settings -> About**.
-- Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, MXU -> NEKO, ...) and removed local path strings left in model files.
-- The daily randomized build (nightly) stays available; its artifacts carry a random seed and appended random data and never take part in updates.
+- Renamed the app and brand identifiers (MaaPetit -> NekoMaaPetit, ...) and removed local path strings left in model files; the MaaFramework and MXU attribution is kept.
+- The daily build (nightly) stays available and never takes part in updates.
 
 
 
