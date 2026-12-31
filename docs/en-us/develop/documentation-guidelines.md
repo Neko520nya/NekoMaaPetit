@@ -1,6 +1,9 @@
 # Documentation Guidelines
 
-NekoMaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://nekomaapetit.com](https://nekomaapetit.com) (`NekoMaaPetit-website`), and the local AI setup tool `read_manual` in `src/nekomaapetit/mcp/`.
+> [!NOTE]
+> This fork publishes no standalone documentation site and no official website: the docs are read on GitHub, and in-app links point at the Markdown files there. The website builder mentioned below belongs to the upstream repository and is not used here.
+
+NekoMaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, in-app links that open the Markdown guides on GitHub, and the local AI setup tool `read_manual` in `src/nekomaapetit/mcp/`.
 
 ## Three-Tier Directory Layout
 
@@ -27,7 +30,7 @@ docs/
 
 ## Strict `zh-cn` / `en-us` Parity & `docs/nav.json`
 
-1. **1:1 file mirroring**: Every `.md` file inside `docs/zh-cn/` must have an exact counterpart at the identical relative path inside `docs/en-us/`, with zero orphan files in either locale. On `https://nekomaapetit.com`, clicking the language switcher navigates directly between `/docs/<slug>/` and `/en/docs/<slug>/`.
+1. **1:1 file mirroring**: Every `.md` file inside `docs/zh-cn/` must have an exact counterpart at the identical relative path inside `docs/en-us/`, with zero orphan files in either locale. In-app documentation links open the matching `docs/<locale>/...md` file on GitHub.
 2. **Single source of navigation (`docs/nav.json`)**:
    - Adding, renaming, or reordering a page requires updating `docs/nav.json` (`sections[].items`, plus optional nested `children`).
    - Every item defines `slug` (URL path segment under `/docs/` and `/en/docs/`), `file` (relative path inside `docs/zh-cn/` and `docs/en-us/`), bilingual `title`, and bilingual `description`.

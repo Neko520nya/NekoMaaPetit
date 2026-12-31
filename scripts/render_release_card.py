@@ -129,7 +129,7 @@ def parse_changelog_section(
     *,
     app_name: str = "NekoMaaPetit",
     subtitle: str = "星布谷地自动化助手 · 更新公告",
-    site_url: str = "nekomaapetit.com",
+    site_url: str = "github.com/neko520nya/NekoMaaPetit",
     max_items: int = 14,
     max_chars_per_item: int = 92,
 ) -> ReleaseCardData:
@@ -623,7 +623,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--icon", type=Path, default=DEFAULT_ICON)
     parser.add_argument("--app-name", default="NekoMaaPetit")
     parser.add_argument("--subtitle", default="星布谷地自动化助手 · 更新公告")
-    parser.add_argument("--site-url", default="nekomaapetit.com")
+    parser.add_argument("--site-url", default="github.com/neko520nya/NekoMaaPetit")
     parser.add_argument("--max-items", type=int, default=14)
     parser.add_argument("--max-chars", type=int, default=92)
     args = parser.parse_args(argv)

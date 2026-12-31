@@ -269,7 +269,7 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     return null;
   }
 
-  const { resourceId, currentVersion, channel = 'stable', userAgent = 'NekoMaaPetit' } = options;
+  const { resourceId, currentVersion, userAgent = 'NekoMaaPetit' } = options;
 
   if (!resourceId) {
     log.warn('未配置 mirrorchyan_rid，跳过更新检查');

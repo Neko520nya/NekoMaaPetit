@@ -108,29 +108,3 @@ pub(super) async fn draw(
         .map(Json)
         .map_err(withheld(StatusCode::CONFLICT))
 }
-
-fn check_failed(error: tokio::task::JoinError) -> Withheld {
-    withheld(StatusCode::INTERNAL_SERVER_ERROR)(format!("完整性校验执行失败: {error}"))
-}
-
-/// Return the latest cached integrity report, running an initial Fast check if not yet populated.
-pub(super) async fn integrity() -> Result<Json<nekomaapetit_core::integrity::IntegrityReport>, Withheld> {
-    if let Some(report) = nekomaapetit_core::integrity::IntegrityState::shared().cached() {
-        return Ok(Json(report));
-    }
-    tokio::task::spawn_blocking(nekomaapetit_core::integrity::get_or_check_fast_runtime)
-        .await
-        .map(Json)
-        .map_err(check_failed)
-}
-
-/// Run an explicit Full integrity check and notify connected clients if the outcome changed.
-pub(super) async fn recheck_integrity(
-    State(state): State<Host>,
-) -> Result<Json<nekomaapetit_core::integrity::IntegrityReport>, Withheld> {
-    let events = state.events.clone();
-    tokio::task::spawn_blocking(move || nekomaapetit_core::integrity::run_explicit_recheck(&events))
-        .await
-        .map(Json)
-        .map_err(check_failed)
-}
