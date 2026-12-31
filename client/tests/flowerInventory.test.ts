@@ -61,8 +61,8 @@ describe('what can be set out', () => {
   });
 });
 
-const INVENTORY = 'maapetit-flower-inventory-v1';
-const LEDGER = 'maapetit-flower-ledger-v1';
+const INVENTORY = 'nekomaapetit-flower-inventory-v1';
+const LEDGER = 'nekomaapetit-flower-ledger-v1';
 const [cream, white] = ['winter_adonis:cream', 'lily:mauve'];
 
 describe('on this device', () => {

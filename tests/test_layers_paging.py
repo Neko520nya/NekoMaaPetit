@@ -15,17 +15,17 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
-from maapetit.agent.cooking.vision.ingredients import SWATCHES
-from maapetit.agent.cooking.ingredients.l2.stack_list import StackList
-from maapetit.agent.cooking.vision.ingredient_grid import COLUMN_X, FREE_LIST, LIST_BACKGROUND, THUMB_COLOR
-from maapetit.agent.album.l2.album import ALBUM_SECTIONS, AlbumList, AlbumVision
-from maapetit.agent.backpack.l2.backpack import BackpackVision
-from maapetit.agent.crafting.l2.crafting import CraftTableVision
-from maapetit.agent.neighbors.l2.faces import FaceRow
-from maapetit.agent.layers.l1 import Command, Observation, Sent
-from maapetit.agent.layers.l2.paging import content_travel, until_still
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
+from nekomaapetit.agent.cooking.vision.ingredients import SWATCHES
+from nekomaapetit.agent.cooking.ingredients.l2.stack_list import StackList
+from nekomaapetit.agent.cooking.vision.ingredient_grid import COLUMN_X, FREE_LIST, LIST_BACKGROUND, THUMB_COLOR
+from nekomaapetit.agent.album.l2.album import ALBUM_SECTIONS, AlbumList, AlbumVision
+from nekomaapetit.agent.backpack.l2.backpack import BackpackVision
+from nekomaapetit.agent.crafting.l2.crafting import CraftTableVision
+from nekomaapetit.agent.neighbors.l2.faces import FaceRow
+from nekomaapetit.agent.layers.l1 import Command, Observation, Sent
+from nekomaapetit.agent.layers.l2.paging import content_travel, until_still
+from nekomaapetit.agent.task_control import TaskStopped
 
 LOOK = "look"
 NOISE = cv2.GaussianBlur(np.random.default_rng(7).integers(0, 256, (1100, 1700, 3), np.uint8), (0, 0), 3)

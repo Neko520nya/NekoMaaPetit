@@ -5,20 +5,20 @@ from itertools import cycle
 from types import SimpleNamespace
 import unittest
 
-from maapetit.agent.cooking.vision.dish_pictures import DishGuess
-from maapetit.agent.cooking.vision.ingredient_grid import ROW_PITCH
-from maapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
-from maapetit.agent.cooking.start.l2.start import ResultPage
-from maapetit.agent.cooking.plans.l4.limits import KEEP_ALL, Reserve
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.free.l3.free import FreeCookMacros
-from maapetit.agent.cooking.free.l3.free_tray import FreeTray
-from maapetit.agent.cooking.free.l3.free_units import FreeSlot, Rival, plan_units
-from maapetit.agent.layers.l1 import STALE
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking.vision.dish_pictures import DishGuess
+from nekomaapetit.agent.cooking.vision.ingredient_grid import ROW_PITCH
+from nekomaapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
+from nekomaapetit.agent.cooking.start.l2.start import ResultPage
+from nekomaapetit.agent.cooking.plans.l4.limits import KEEP_ALL, Reserve
+from nekomaapetit.agent.cooking.stock.units import StackKey
+from nekomaapetit.agent.cooking.free.l3.free import FreeCookMacros
+from nekomaapetit.agent.cooking.free.l3.free_tray import FreeTray
+from nekomaapetit.agent.cooking.free.l3.free_units import FreeSlot, Rival, plan_units
+from nekomaapetit.agent.layers.l1 import STALE
+from nekomaapetit.agent.layers.l2.closed_loop import DetectionFailed
+from nekomaapetit.agent.layers.l3.coverage import Part, Whole
+from nekomaapetit.agent.layers.l3.failure import MacroFailed
+from nekomaapetit.agent.task_control import TaskStopped
 from tests import test_cooking_explore as kitchen_tests
 from tests._stove_list import KitchenList, distinct
 from tests.cooking_stock_parts import free_dish, on_record, survey

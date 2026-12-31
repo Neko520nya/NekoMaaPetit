@@ -1,4 +1,4 @@
-"""What may use what in the agent's packages on the layered framework (``maapetit.agent.layers``), and where a new module goes.
+"""What may use what in the agent's packages on the layered framework (``nekomaapetit.agent.layers``), and where a new module goes.
 
 Every rule says what is wrong and what to do instead. None of them knows a feature by name: a new package is let in as it is
 and held to the same rules (``test_a_new_feature_is_let_in_and_held_to_the_same_rules``).
@@ -73,7 +73,7 @@ WORDS = {"cooking": {"cook", "cooking", "cuisine", "dish", "ingredient", "recipe
 OUTSIDE = {"recipe_hint_window": "the overlay window of every task"}
 # Words that the glossary (docs/zh-cn/develop/layered-framework.md) has another one for.
 RETIRED = {"cuisine": "cooking", "bag": "backpack", "unlock": "explore", "tier": "quality or proficiency"}
-A = "maapetit.agent."
+A = "nekomaapetit.agent."
 ADAPTER = f"{A}layers.l1.runtime_adapter"
 RUNTIME = f"{A}daily.runtime"
 # What L1 sends inputs with.
@@ -106,7 +106,7 @@ def _parsed(source: str) -> ast.Module:
 
 class Tree:
     """The modules of the program: the source of each file. One of the agent is named from ``agent`` on
-    (``cooking/stove/l2/stove.py``), any other from ``src`` on (``maapetit/mcp/server.py``)."""
+    (``cooking/stove/l2/stove.py``), any other from ``src`` on (``nekomaapetit/mcp/server.py``)."""
 
     def __init__(self, sources: Mapping[str, str]):
         self.sources = sources
@@ -125,7 +125,7 @@ class Tree:
         return "layers", "shared", *self.features
 
     def file(self, module: str) -> str | None:
-        base = module.replace(".", "/").removeprefix("maapetit/agent/")
+        base = module.replace(".", "/").removeprefix("nekomaapetit/agent/")
         return next((file for file in (f"{base}.py", f"{base}/__init__.py") if file in self.sources), None)
 
     def show(self, module: str) -> str:
@@ -135,7 +135,7 @@ class Tree:
     def imports(self, file: str, *, loaded: bool = False) -> set[str]:
         """The modules that a file imports. ``loaded``: without those that only a type hint needs, and that never come along."""
         if (file, loaded) not in self._imports:
-            package = (file if file.startswith("maapetit/") else f"maapetit/agent/{file}").rpartition("/")[0].replace("/", ".")
+            package = (file if file.startswith("nekomaapetit/") else f"nekomaapetit/agent/{file}").rpartition("/")[0].replace("/", ".")
             self._imports[file, loaded] = self.modules(_parsed(self.sources[file]), package, loaded=loaded)
         return self._imports[file, loaded]
 
@@ -543,7 +543,7 @@ OWNERS = (
 
 def _decided_again(tree: Tree, owners: tuple[Owner, ...]) -> list[str]:
     def looked_at(file: str, everywhere: bool) -> bool:
-        return bool(tree.own(file)[0]) or everywhere and not file.startswith("maapetit/") and not FISHING.search(file)
+        return bool(tree.own(file)[0]) or everywhere and not file.startswith("nekomaapetit/") and not FISHING.search(file)
 
     return [f"{file}: {decides}: that is decided in {owner}. {instead}" for decides, does, owner, instead, may, everywhere in owners
             for file in tree.sources if looked_at(file, everywhere) and file not in {owner, *may} and does(tree, file)]
@@ -656,12 +656,12 @@ STOPS = (packages_go_one_way, the_parts_of_a_place_lean_one_way, two_ways_to_do_
 ADVISES = (new_modules_go_to_their_package, names_use_the_words_of_the_glossary, the_second_layer_looks_at_the_game, a_thing_is_decided_in_one_place)
 RULES = (*STOPS, *ADVISES)
 
-PROGRAM = Tree({path.relative_to(ROOT / "src").as_posix().removeprefix("maapetit/agent/"): path.read_text(encoding="utf-8")
-                for path in (ROOT / "src" / "maapetit").rglob("*.py")})
+PROGRAM = Tree({path.relative_to(ROOT / "src").as_posix().removeprefix("nekomaapetit/agent/"): path.read_text(encoding="utf-8")
+                for path in (ROOT / "src" / "nekomaapetit").rglob("*.py")})
 # The same modules with nothing in them but what a rule asks for, and without those that lie in a wrong place, so that one more
 # is all there is to see.
 MISPLACED = {problem.split(maxsplit=1)[0].strip(":") for problem in new_modules_go_to_their_package(PROGRAM)}
-EMPTY = Tree({file: "\n".join(["from maapetit.agent.layers.l1 import BasicOps"] * ("/l2/" in file)
+EMPTY = Tree({file: "\n".join(["from nekomaapetit.agent.layers.l1 import BasicOps"] * ("/l2/" in file)
                                + [f"class Way:\n    {' = '.join(asked)} = None" for asked, _ in SIDE_BY_SIDE.values() if _has(source, asked)])
               for file, source in PROGRAM.sources.items() if file not in MISPLACED})
 
@@ -677,7 +677,7 @@ def _held_to_the_rules(problems: list[str], capfd: pytest.CaptureFixture[str], t
     """The problems that are refused: those of the packages, by a rule that ``stops``. The others are reported. A problem starts
     with the file that has it."""
     found = [(re.split("[: ]", problem)[0], problem) for problem in problems]
-    report([(f"src/{file}" if file.startswith("maapetit/") else f"src/maapetit/agent/{file}", problem)
+    report([(f"src/{file}" if file.startswith("nekomaapetit/") else f"src/nekomaapetit/agent/{file}", problem)
             for file, problem in found if not stops or not tree.own(file)[0]], capfd)
     return [problem for file, problem in found if stops and tree.own(file)[0]]
 
@@ -695,7 +695,7 @@ def mistakes(files: Mapping[str, str], tree: Tree = EMPTY) -> list[str]:
 def test_what_is_found_outside_the_packages_or_goes_by_a_name_is_only_reported(monkeypatch, tmp_path, capfd):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(tmp_path / "summary.md"))
-    other = "from maapetit.agent.cooking.stove.l3.stove import StoveMacros"
+    other = "from nekomaapetit.agent.cooking.stove.l3.stove import StoveMacros"
     tree = EMPTY.adding({"action/npc_chat.py": other, "backpack/bag_notes.py": "", "backpack/l3/sorting.py": other})
     with pytest.warns(UserWarning, match="^action/npc_chat.py uses cooking/stove/l3/stove.py"):
         refused, = _held_to_the_rules([problem for rule in STOPS for problem in rule(tree)], capfd, tree)
@@ -727,25 +727,25 @@ class Pair(NamedTuple):
     right: dict[str, str]  # and could write that
 
 
-SEES = "from maapetit.agent.layers.l1 import BasicOps\n"
+SEES = "from nekomaapetit.agent.layers.l1 import BasicOps\n"
 PAIRS = {
     packages_go_one_way: Pair(
         "cooking cannot be changed, or taken out, without a look at the backpack",
-        {"backpack/l4/sorting.py": "from maapetit.agent.fish_notes import fish", "fish_notes.py": "from maapetit.agent.cooking.record import read_record"},
-        {"backpack/l4/sorting.py": "from maapetit.agent.fish_notes import fish", "fish_notes.py": "from maapetit.agent.shared.item_lists import living_items"}),
+        {"backpack/l4/sorting.py": "from nekomaapetit.agent.fish_notes import fish", "fish_notes.py": "from nekomaapetit.agent.cooking.record import read_record"},
+        {"backpack/l4/sorting.py": "from nekomaapetit.agent.fish_notes import fish", "fish_notes.py": "from nekomaapetit.agent.shared.item_lists import living_items"}),
     the_parts_of_a_place_lean_one_way: Pair(
         "who changes how a slot is filled has to know how the stove goes on, and the other way round",
-        {"cooking/slots/l3/heat.py": "from maapetit.agent.cooking.stove.l3.stove import StoveMacros",
-         "cooking/stove/l3/heat.py": "from maapetit.agent.cooking.slots.l3.slots import SlotMacros"},
-        {"cooking/plans/l4/heat.py": "from maapetit.agent.cooking.slots.l3.slots import SlotMacros\nfrom maapetit.agent.cooking.stove.l3.stove import StoveMacros"}),
+        {"cooking/slots/l3/heat.py": "from nekomaapetit.agent.cooking.stove.l3.stove import StoveMacros",
+         "cooking/stove/l3/heat.py": "from nekomaapetit.agent.cooking.slots.l3.slots import SlotMacros"},
+        {"cooking/plans/l4/heat.py": "from nekomaapetit.agent.cooking.slots.l3.slots import SlotMacros\nfrom nekomaapetit.agent.cooking.stove.l3.stove import StoveMacros"}),
     two_ways_to_do_a_thing_do_not_use_each_other: Pair(
         "a round at the stove is changed, and free cooking cooks differently",
-        {"cooking/free/l3/oven.py": "from maapetit.agent.cooking.stove.l3.cook_policy import STALE_RECHECKS"},
-        {"cooking/free/l3/oven.py": "from maapetit.agent.cooking.start.l3.start import CONFIRMS"}),
+        {"cooking/free/l3/oven.py": "from nekomaapetit.agent.cooking.stove.l3.cook_policy import STALE_RECHECKS"},
+        {"cooking/free/l3/oven.py": "from nekomaapetit.agent.cooking.start.l3.start import CONFIRMS"}),
     what_uses_something_up_is_clicked_in_one_place: Pair(
         "the player stops the task, and nobody says that the ingredients may be gone",
         {"cooking/free/l3/oven.py": "def make(vision, seen, button):\n    vision.start(seen, button)"},
-        {"cooking/free/l3/oven.py": "from maapetit.agent.cooking.start.l3.start import Start\ndef make(vision, seen, button):\n"
+        {"cooking/free/l3/oven.py": "from nekomaapetit.agent.cooking.start.l3.start import Start\ndef make(vision, seen, button):\n"
                                     "    Start(vision, poll=0.1, pause=0.5).click(seen, button)"}),
     a_layer_uses_only_the_next_one_below: Pair(
         "the task aims at a picture that nobody has looked at again, and its tests need a whole game",
@@ -753,23 +753,23 @@ PAIRS = {
         {"cooking/stove/l4/menu.py": "from ..l3.stove import StoveMacros\ndef menu(macros: StoveMacros):\n    macros.task.log('菜单')"}),
     what_stands_beside_the_layers_uses_none: Pair(
         "the resident assist, which runs no task, cannot ask it any more, nor can a test with one picture",
-        {"cooking/bars.py": "from maapetit.agent.daily.runtime import Runtime\ndef full(runtime: Runtime):\n    return runtime.capture()[0, 0, 0] > 9"},
+        {"cooking/bars.py": "from nekomaapetit.agent.daily.runtime import Runtime\ndef full(runtime: Runtime):\n    return runtime.capture()[0, 0, 0] > 9"},
         {"cooking/bars.py": "def full(frame):\n    return frame[0, 0, 0] > 9"}),
     the_layers_of_a_place_are_its_own: Pair(
         "who changes a step of the backpack breaks a task that he never heard of",
-        {"action/npc_chat.py": "from maapetit.agent.backpack.l3.backpack import BackpackMacros"},
-        {"action/npc_chat.py": "from maapetit.agent.shared.l2.backpack_panel import BackpackPanel"}),
+        {"action/npc_chat.py": "from nekomaapetit.agent.backpack.l3.backpack import BackpackMacros"},
+        {"action/npc_chat.py": "from nekomaapetit.agent.shared.l2.backpack_panel import BackpackPanel"}),
     the_old_cooking_tasks_take_nothing_new: Pair(
         "they can no longer be deleted as they are",
-        {"recipe_vision.py": "from maapetit.agent.layers.l4.task_report import run_task"},
-        {"recipe_vision.py": "from maapetit.agent.shared.item_cell import stars"}),
+        {"recipe_vision.py": "from nekomaapetit.agent.layers.l4.task_report import run_task"},
+        {"recipe_vision.py": "from nekomaapetit.agent.shared.item_cell import stars"}),
     main_imports_the_wiring_entries_only: Pair(
         "nothing is registered, and the task is not there when a player starts it",
-        {"main.py": "import maapetit.agent.cooking.plans.l4.auto_cook"},
-        {"main.py": "from maapetit.agent.cooking.wiring import auto_cook"}),
+        {"main.py": "import nekomaapetit.agent.cooking.plans.l4.auto_cook"},
+        {"main.py": "from nekomaapetit.agent.cooking.wiring import auto_cook"}),
     only_wiring_constructs_the_l1_adapter: Pair(
         "a second adapter does not hear of the clicks of the first one, and takes an old picture for a new one",
-        {"cooking/stove/l2/bars.py": f"{SEES}from maapetit.agent.layers.l1 import runtime_adapter\nclass Bars:\n    def __init__(self, context):\n"
+        {"cooking/stove/l2/bars.py": f"{SEES}from nekomaapetit.agent.layers.l1 import runtime_adapter\nclass Bars:\n    def __init__(self, context):\n"
                                "        self._ops: BasicOps = runtime_adapter.runtime_ops(context)"},
         {"cooking/stove/l2/bars.py": f"{SEES}class Bars:\n    def __init__(self, ops: BasicOps):\n        self._ops = ops"}),
     what_a_task_has_one_of_is_made_by_the_wiring: Pair(
@@ -780,12 +780,12 @@ PAIRS = {
                                "        self._pages = pages"}),
     nothing_above_l1_asks_the_runtime: Pair(
         "a click at a place in a picture that no longer holds",
-        {"cooking/stove/l2/bars.py": f"{SEES}from maapetit.agent.daily.runtime import Runtime\ndef press(runtime: Runtime):\n    runtime.click(9, 9)"},
-        {"cooking/stove/l2/bars.py": f"{SEES}from maapetit.agent.navigation.models import GameWindowClosed\ndef press(ops: BasicOps, seen):\n    ops.click(9, 9, basis=seen)"}),
+        {"cooking/stove/l2/bars.py": f"{SEES}from nekomaapetit.agent.daily.runtime import Runtime\ndef press(runtime: Runtime):\n    runtime.click(9, 9)"},
+        {"cooking/stove/l2/bars.py": f"{SEES}from nekomaapetit.agent.navigation.models import GameWindowClosed\ndef press(ops: BasicOps, seen):\n    ops.click(9, 9, basis=seen)"}),
     no_package_uses_the_old_tasks: Pair(
         "a change of one task changes another",
-        {"backpack/parcels.py": "from maapetit.agent.action.npc_chat import talk"},
-        {"backpack/parcels.py": "from maapetit.agent.shared.item_names import name_on_card"}),
+        {"backpack/parcels.py": "from nekomaapetit.agent.action.npc_chat import talk"},
+        {"backpack/parcels.py": "from nekomaapetit.agent.shared.item_names import name_on_card"}),
     no_layer_opens_a_picture_file: Pair(
         "read again for every callback, and changed under another task",
         {"cooking/stove/l3/bars.py": "import numpy as np\nclass Bars:\n    def __init__(self):\n        self._pictures = np.load('bars.npz')"},
@@ -798,13 +798,13 @@ PAIRS = {
     a_run_is_about_one_account: Pair(
         "the recipes of one account decide, and the record of another one is changed",
         {"cooking/stove/l4/menu.py": "def menu(macros):\n    known = read_record(macros.task.account_key())\n    note_dishes(macros.task.account_key(), known)"},
-        {"cooking/stove/l4/menu.py": "from maapetit.agent.shared.current_account import RunAccount\ndef menu(macros):\n"
+        {"cooking/stove/l4/menu.py": "from nekomaapetit.agent.shared.current_account import RunAccount\ndef menu(macros):\n"
                                "    whose = RunAccount(macros.task.account_key, unread='opened')\n    known = read_record(whose.key)\n    if whose.look_again() is None:\n"
                                "        note_dishes(whose.key, known)"}),
     what_is_kept_is_found_in_one_place: Pair(
         "a second folder of records, which the client never opens",
         {"crafting/l4/pieces.py": "def pieces(root, key):\n    return read_json(root / 'config' / 'pieces' / f'{key}.json')"},
-        {"crafting/l4/pieces.py": "from maapetit.agent.shared.account_files import account_file\ndef pieces(key):\n    return read_json(account_file('pieces', key))"}),
+        {"crafting/l4/pieces.py": "from nekomaapetit.agent.shared.account_files import account_file\ndef pieces(key):\n    return read_json(account_file('pieces', key))"}),
     only_the_lock_writes_a_record: Pair(
         "what the client has saved in between is gone",
         {"cooking/forget.py": "from .record import record_path\ndef forget(key):\n    path = record_path(key)\n    write_json(path, {})"},
@@ -826,31 +826,31 @@ def test_a_rule_refuses_what_does_harm_and_lets_the_other_way_pass(rule):
 
 # ── a new feature ───────────────────────────────────────────────────────
 EXAMPLE = {  # as small as a feature gets, with a page that others open, too
-    "shared/l2/__init__.py": "", "shared/l2/phone.py": "from maapetit.agent.layers.l1 import BasicOps\nfrom maapetit.agent.layers.l2.closed_loop import aim",
-    "example/__init__.py": "", "example/letters.py": "import cv2\nfrom maapetit.agent.shared.item_cell import stars",
-    "example/l2/__init__.py": "", "example/l2/page.py": "from maapetit.agent.layers.l1 import BasicOps\nfrom maapetit.agent.shared.l2.phone import Phone\n"
-                                                        "from maapetit.agent.shared.item_names import name_on_card\nfrom ..letters import letters",
-    "example/l3/__init__.py": "", "example/l3/page.py": "from maapetit.agent.layers.l3.coverage import ListReader\nfrom ..l2.page import PageVision",
-    "example/l4/__init__.py": "", "example/l4/visit.py": "from maapetit.agent.layers.l4.task_report import run_task\nfrom maapetit.agent.shared.l4.reading import KeptReport\n"
-                                                         "from maapetit.agent.shared.item_lists import living_items\nfrom ..l3.page import PageMacros",
-    "example/wiring/__init__.py": "", "example/wiring/visit.py": "from maapetit.agent.layers.l1 import runtime_adapter\nfrom ..l2.page import PageVision\n"
+    "shared/l2/__init__.py": "", "shared/l2/phone.py": "from nekomaapetit.agent.layers.l1 import BasicOps\nfrom nekomaapetit.agent.layers.l2.closed_loop import aim",
+    "example/__init__.py": "", "example/letters.py": "import cv2\nfrom nekomaapetit.agent.shared.item_cell import stars",
+    "example/l2/__init__.py": "", "example/l2/page.py": "from nekomaapetit.agent.layers.l1 import BasicOps\nfrom nekomaapetit.agent.shared.l2.phone import Phone\n"
+                                                        "from nekomaapetit.agent.shared.item_names import name_on_card\nfrom ..letters import letters",
+    "example/l3/__init__.py": "", "example/l3/page.py": "from nekomaapetit.agent.layers.l3.coverage import ListReader\nfrom ..l2.page import PageVision",
+    "example/l4/__init__.py": "", "example/l4/visit.py": "from nekomaapetit.agent.layers.l4.task_report import run_task\nfrom nekomaapetit.agent.shared.l4.reading import KeptReport\n"
+                                                         "from nekomaapetit.agent.shared.item_lists import living_items\nfrom ..l3.page import PageMacros",
+    "example/wiring/__init__.py": "", "example/wiring/visit.py": "from nekomaapetit.agent.layers.l1 import runtime_adapter\nfrom ..l2.page import PageVision\n"
                                                                  "from ..l3.page import PageMacros\nfrom ..l4.visit import visit_task",
 }
 
 
 def test_a_new_feature_is_let_in_and_held_to_the_same_rules():
     """It takes no line in here, nor in the other tests that ask every package (``tests._packages``)."""
-    registered = {"main.py": PROGRAM.sources["main.py"] + "\nimport maapetit.agent.example.wiring.visit"}
+    registered = {"main.py": PROGRAM.sources["main.py"] + "\nimport nekomaapetit.agent.example.wiring.visit"}
     assert mistakes({**EXAMPLE, **registered}, PROGRAM) == []
     for file, line, said in (
-        ("example/l2/page.py", "from maapetit.agent.backpack.l2.backpack import BackpackVision", "shared/l2/"),
+        ("example/l2/page.py", "from nekomaapetit.agent.backpack.l2.backpack import BackpackVision", "shared/l2/"),
         ("example/l4/visit.py", "from ..l2.page import PageVision", "here l3"),
         ("example/letters.py", "from .l2.page import PageVision", "uses no layer"),
-        ("shared/l2/phone.py", "from maapetit.agent.example.l2.page import PageVision", "below the features"),
-        ("backpack/l2/backpack.py", "from maapetit.agent.example import letters", "features do not use each other"),
-        ("layers/l2/closed_loop.py", "from maapetit.agent.shared.l2.phone import Phone", "knows nothing of the game"),
-        ("layers/l4/task_report.py", "from maapetit.agent.shared.current_account import game_account", "takes as an argument"),
-        ("action/npc_chat.py", "from maapetit.agent.example.l2.page import PageVision", "the layers of a place are its own"),
+        ("shared/l2/phone.py", "from nekomaapetit.agent.example.l2.page import PageVision", "below the features"),
+        ("backpack/l2/backpack.py", "from nekomaapetit.agent.example import letters", "features do not use each other"),
+        ("layers/l2/closed_loop.py", "from nekomaapetit.agent.shared.l2.phone import Phone", "knows nothing of the game"),
+        ("layers/l4/task_report.py", "from nekomaapetit.agent.shared.current_account import game_account", "takes as an argument"),
+        ("action/npc_chat.py", "from nekomaapetit.agent.example.l2.page import PageVision", "the layers of a place are its own"),
     ):
         tree = EMPTY.adding(EXAMPLE)
         problem, = mistakes({file: f"{tree.sources[file]}\n{line}"}, tree)
@@ -858,11 +858,11 @@ def test_a_new_feature_is_let_in_and_held_to_the_same_rules():
 
 
 COMMON = """
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.closed_loop import aim, text_place
-from maapetit.agent.layers.l3.coverage import ListReader
-from maapetit.agent.layers.l4.task_params import refuse_unknown
-from maapetit.agent.shared.l2.phone import Phone
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l2.closed_loop import aim, text_place
+from nekomaapetit.agent.layers.l3.coverage import ListReader
+from nekomaapetit.agent.layers.l4.task_params import refuse_unknown
+from nekomaapetit.agent.shared.l2.phone import Phone
 """
 
 
@@ -875,16 +875,16 @@ def test_what_is_common_is_for_every_task(file):
 
 # ── what the rules see ──────────────────────────────────────────────────
 @pytest.mark.parametrize("source, found", [
-    ("from maapetit.agent.cooking.slots.l3.slots import SlotMacros", "cooking/slots/l3/slots.py"),
-    ("from maapetit.agent.cooking.plans.l4 import auto_cook", "cooking/plans/l4/auto_cook.py"),
-    ("from maapetit.agent.cooking import wiring", "cooking/wiring/__init__.py"),
-    ("import maapetit.agent.cooking.wiring.kitchen", "cooking/wiring/kitchen.py"),
+    ("from nekomaapetit.agent.cooking.slots.l3.slots import SlotMacros", "cooking/slots/l3/slots.py"),
+    ("from nekomaapetit.agent.cooking.plans.l4 import auto_cook", "cooking/plans/l4/auto_cook.py"),
+    ("from nekomaapetit.agent.cooking import wiring", "cooking/wiring/__init__.py"),
+    ("import nekomaapetit.agent.cooking.wiring.kitchen", "cooking/wiring/kitchen.py"),
     ("from ...cooking.stove import l3\nfrom ...cooking import record", "cooking/record.py cooking/stove/l3/__init__.py"),
     ("def f():\n    from ...cooking.vision import CookingVision", "cooking/vision/__init__.py"),
-    ("from maapetit.agent import cooking", "cooking/__init__.py"),
-    ("import maapetit.agent.cooking", "cooking/__init__.py"),
-    ("from maapetit.agent.layers.l2.closed_loop import StaleBudget", ""),
-    ("from maapetit.agent.shared.item_cell import stars", ""),
+    ("from nekomaapetit.agent import cooking", "cooking/__init__.py"),
+    ("import nekomaapetit.agent.cooking", "cooking/__init__.py"),
+    ("from nekomaapetit.agent.layers.l2.closed_loop import StaleBudget", ""),
+    ("from nekomaapetit.agent.shared.item_cell import stars", ""),
     ("from ..l2 import backpack", ""),
 ])
 def test_a_feature_that_uses_another_one_is_found(source, found):
@@ -894,30 +894,30 @@ def test_a_feature_that_uses_another_one_is_found(source, found):
 
 def test_a_module_outside_the_packages_is_no_way_around_a_rule():
     """The shortest way is said, for whoever wrote none of the modules on it. What only a type hint needs is never loaded."""
-    helpers = {"notes.py": "from maapetit.agent import prices, more_notes", "more_notes.py": "from maapetit.agent import prices",
-               "prices.py": "from maapetit.agent.cooking import record\nfrom maapetit.agent.cooking.stove.l2 import stove\nfrom maapetit.agent.action import npc_chat"}
+    helpers = {"notes.py": "from nekomaapetit.agent import prices, more_notes", "more_notes.py": "from nekomaapetit.agent import prices",
+               "prices.py": "from nekomaapetit.agent.cooking import record\nfrom nekomaapetit.agent.cooking.stove.l2 import stove\nfrom nekomaapetit.agent.action import npc_chat"}
     way = "backpack/l4/sorting.py → notes.py → prices.py → "
-    tree = EMPTY.adding({**helpers, "backpack/l4/sorting.py": "from maapetit.agent.notes import f"})
+    tree = EMPTY.adding({**helpers, "backpack/l4/sorting.py": "from nekomaapetit.agent.notes import f"})
     assert [line.split(": ")[0] for rule in (packages_go_one_way, a_layer_uses_only_the_next_one_below, no_package_uses_the_old_tasks) for line in rule(tree)] == [
         f"backpack/l4/sorting.py uses {name} ({way}{name})" for name in ("cooking/record.py", "cooking/stove/l2/stove.py", "cooking/stove/l2/stove.py", "action/npc_chat.py")]
-    for_a_type = "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from maapetit.agent.prices import Price"
-    for file, source in (("notes.py", for_a_type), ("notes.py", "from maapetit.agent.shared import item_lists"), ("backpack/l4/sorting.py", "from maapetit.agent.registration import agent_action")):
-        assert packages_go_one_way(tree.adding({"registration.py": "from maapetit.agent import prices", file: source})) == []
+    for_a_type = "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from nekomaapetit.agent.prices import Price"
+    for file, source in (("notes.py", for_a_type), ("notes.py", "from nekomaapetit.agent.shared import item_lists"), ("backpack/l4/sorting.py", "from nekomaapetit.agent.registration import agent_action")):
+        assert packages_go_one_way(tree.adding({"registration.py": "from nekomaapetit.agent import prices", file: source})) == []
 
 
 @pytest.mark.parametrize("source, found", [
-    ("from maapetit.agent.cooking.stove.l2.stove import Batch", "cooking/stove/l2/stove.py"),
-    ("import maapetit.agent.cooking.stove.l2.stove", "cooking/stove/l2/stove.py"),
-    ("from maapetit.agent.cooking.stove import l2", "cooking/stove/l2/__init__.py"),
+    ("from nekomaapetit.agent.cooking.stove.l2.stove import Batch", "cooking/stove/l2/stove.py"),
+    ("import nekomaapetit.agent.cooking.stove.l2.stove", "cooking/stove/l2/stove.py"),
+    ("from nekomaapetit.agent.cooking.stove import l2", "cooking/stove/l2/__init__.py"),
     ("from .. import l2", "cooking/stove/l2/__init__.py"),
     ("from ..l2 import stove", "cooking/stove/l2/stove.py"),
     ("def f():\n    from ..l2.stove import Batch", "cooking/stove/l2/stove.py"),
-    ("from maapetit.agent.cooking import wiring", "cooking/wiring/__init__.py"),
+    ("from nekomaapetit.agent.cooking import wiring", "cooking/wiring/__init__.py"),
     ("from ...wiring.kitchen import Kitchen", "cooking/wiring/kitchen.py"),
-    ("from maapetit.agent.layers import l1", "layers/l1/__init__.py"),
-    ("from maapetit.agent import cooking", "cooking/__init__.py"),
+    ("from nekomaapetit.agent.layers import l1", "layers/l1/__init__.py"),
+    ("from nekomaapetit.agent import cooking", "cooking/__init__.py"),
     ("from .. import l3, record", ""),
-    ("from maapetit.agent.layers.l3.failure import MacroFailed", ""),
+    ("from nekomaapetit.agent.layers.l3.failure import MacroFailed", ""),
     ("from . import groups", ""),
 ])
 def test_a_layer_that_uses_one_further_down_is_found(source, found):
@@ -929,31 +929,31 @@ def test_a_layer_that_uses_one_further_down_is_found(source, found):
     ("layers/l3/oven.py", "", "cooking/l3/"),
     ("dish_prices.py", "", "goes to cooking/"),
     ("action/neighbor_visit.py", "", "goes to neighbors/"),
-    ("action/backpack_parcels.py", "from maapetit.agent.shared.l2.backpack_panel import BackpackPanel", "goes to backpack/"),
+    ("action/backpack_parcels.py", "from nekomaapetit.agent.shared.l2.backpack_panel import BackpackPanel", "goes to backpack/"),
     ("cooking/bag_notes.py", "", "say backpack, not bag"),
     ("cooking/stove/l2/bars.py", "import cv2", "never goes through L1"),
-    ("cooking/stove/l2/bars.py", "from maapetit.agent.layers.l1 import BasicOps\nfrom maapetit.agent.daily.runtime import Runtime", "through BasicOps"),
-    ("cooking/stove/l4/snack.py", "from maapetit.agent.stamina import StaminaService", "goes to action/, until L1 can"),
-    ("cooking/stove/l3/bars.py", "from maapetit.agent.layers.l1.runtime_adapter import runtime_ops", "takes BasicOps as an argument"),
-    ("cooking/free/l3/bars.py", "from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision", "What both need goes below them, to cooking/start/ when"),
-    ("cooking/campfire/l4/embers.py", "from maapetit.agent.cooking.stove.l4.stove import made_text\nclass Campfire:\n    own_page = True\n    def make(self): ...",
+    ("cooking/stove/l2/bars.py", "from nekomaapetit.agent.layers.l1 import BasicOps\nfrom nekomaapetit.agent.daily.runtime import Runtime", "through BasicOps"),
+    ("cooking/stove/l4/snack.py", "from nekomaapetit.agent.stamina import StaminaService", "goes to action/, until L1 can"),
+    ("cooking/stove/l3/bars.py", "from nekomaapetit.agent.layers.l1.runtime_adapter import runtime_ops", "takes BasicOps as an argument"),
+    ("cooking/free/l3/bars.py", "from nekomaapetit.agent.cooking.stove.l2.stove import CookingStoveVision", "What both need goes below them, to cooking/start/ when"),
+    ("cooking/campfire/l4/embers.py", "from nekomaapetit.agent.cooking.stove.l4.stove import made_text\nclass Campfire:\n    own_page = True\n    def make(self): ...",
      "and neither is to change with the other"),
     ("cooking/stove/l3/bars.py", "def cook(stove, seen, button):\n    return stove.start(seen, button)", "bars.py:2 clicks it itself. Click 开始烹饪 through Start.click"),
     ("cooking/stove/l3/bars.py", "def yes(stove, seen, asked):\n    return stove.click(seen, asked.confirm_point)", "bars.py:2 clicks it itself. Click 开始烹饪 through Start.click"),
     ("cooking/campfire/l4/embers.py", "def there(recipe_list, name):\n    return recipe_list.select_dish(name, 'simple', {name})", "Ask ListedDishes.look_up"),
     ("cooking/stove/l2/bars.py", "def asks(vision, frame):\n    return vision.detect_high_quality_warning(frame)", "Ask detect_question"),
-    ("cooking/slots/l3/bars.py", "from maapetit.agent.cooking.plans.l4.limits import Reserve", "hands down what l3 has to go by, as an argument"),
-    ("cooking/bars.py", "from maapetit.agent.cooking.slots.l3.slots import SlotMacros", "Take what it needs as an argument"),
-    ("cooking/bars.py", "from maapetit.agent.daily.runtime import Runtime", "Take what it needs as an argument"),
-    ("cooking/bars.py", "from maapetit.agent.action.npc_chat import talk", "What both need goes to shared/"),
-    ("action/npc_chat.py", "from maapetit.agent.backpack.l3.backpack import BackpackMacros", "RuntimeOps(runtime) of layers/l1/runtime_adapter.py"),
-    ("recipe_vision.py", "from maapetit.agent.layers.l4.task_report import run_task", "deleted as it is"),
-    ("main.py", "import maapetit.agent.cooking.plans.l4.auto_cook", "the modules in wiring/"),
+    ("cooking/slots/l3/bars.py", "from nekomaapetit.agent.cooking.plans.l4.limits import Reserve", "hands down what l3 has to go by, as an argument"),
+    ("cooking/bars.py", "from nekomaapetit.agent.cooking.slots.l3.slots import SlotMacros", "Take what it needs as an argument"),
+    ("cooking/bars.py", "from nekomaapetit.agent.daily.runtime import Runtime", "Take what it needs as an argument"),
+    ("cooking/bars.py", "from nekomaapetit.agent.action.npc_chat import talk", "What both need goes to shared/"),
+    ("action/npc_chat.py", "from nekomaapetit.agent.backpack.l3.backpack import BackpackMacros", "RuntimeOps(runtime) of layers/l1/runtime_adapter.py"),
+    ("recipe_vision.py", "from nekomaapetit.agent.layers.l4.task_report import run_task", "deleted as it is"),
+    ("main.py", "import nekomaapetit.agent.cooking.plans.l4.auto_cook", "the modules in wiring/"),
     ("cooking/stove/l3/bars.py", "import numpy as np\nnp.load('bars.npz')", "bars.py:2 opens a picture file"),
     ("crafting/l3/crafting.py", "def make():\n    try:\n        f()\n    except Exception:\n        pass", "crafting.py make (line 4): a stop ends here"),
-    ("crafting/l4/craft_queue.py", "from maapetit.agent.shared.backpack_record import read_file", "is told when it starts, as a parameter"),
+    ("crafting/l4/craft_queue.py", "from nekomaapetit.agent.shared.backpack_record import read_file", "is told when it starts, as a parameter"),
     ("cooking/recipes/l4/recipe_scan.py", "from ...record import mark_unlocked\ndef keep(key, dishes):\n    mark_unlocked(key, dishes)", "A scan of the kitchen reports what it read"),
-    ("cooking/stove/l4/bars.py", "from maapetit.agent.cooking.owed import Owed, StockChange\ndef spend(key, log):\n    Owed().write(key, log)", "Tell the Account of the run"),
+    ("cooking/stove/l4/bars.py", "from nekomaapetit.agent.cooking.owed import Owed, StockChange\ndef spend(key, log):\n    Owed().write(key, log)", "Tell the Account of the run"),
     ("neighbors/l4/neighbor_scan.py", "def keep(key, found):\n    with locked_files('neighbors') as files:\n        files.save('neighbors', key, found)",
      "goes into its report (KeptReport"),
     ("crafting/l4/craft_queue.py", "path = root / 'config' / 'backpack'", "that is decided in shared/account_files.py. Ask account_file(), or config_dir()"),
@@ -966,9 +966,9 @@ def test_a_mistake_is_named_with_what_to_do_instead(file, source, said):
 
 
 @pytest.mark.parametrize("file, source", [
-    ("cooking/stove/l4/bars.py", "from maapetit.agent.cooking.plans.l4.options import Settings"),
-    ("cooking/free/l4/bars.py", "from maapetit.agent.cooking.plans.l4.limits import Limits"),
-    ("cooking/dish/l4/bars.py", "from maapetit.agent.cooking.stove.l3.cook import CookRun"),
+    ("cooking/stove/l4/bars.py", "from nekomaapetit.agent.cooking.plans.l4.options import Settings"),
+    ("cooking/free/l4/bars.py", "from nekomaapetit.agent.cooking.plans.l4.limits import Limits"),
+    ("cooking/dish/l4/bars.py", "from nekomaapetit.agent.cooking.stove.l3.cook import CookRun"),
 ])
 def test_who_makes_a_dish_knows_nothing_of_the_run_nor_does_what_they_share(file, source):
     said = the_parts_of_a_place_lean_one_way(PROGRAM.adding({file: source}))
@@ -976,7 +976,7 @@ def test_who_makes_a_dish_knows_nothing_of_the_run_nor_does_what_they_share(file
 
 
 @pytest.mark.parametrize("source", [
-    "from maapetit.agent.navigation import map_return", "from maapetit.agent.stamina import StaminaService",
+    "from nekomaapetit.agent.navigation import map_return", "from nekomaapetit.agent.stamina import StaminaService",
     "def run(rt):\n    rt.hold_key('forward', 2)", "def run(rt):\n    with rt.pressed_keys(['forward']):\n        pass",
     "from ..daily.runtime import Runtime\ndef run(context, background):\n    Runtime(context, allow_background=background)",
 ])
@@ -989,7 +989,7 @@ def test_a_task_that_needs_more_than_l1_has_stays_in_action(source):
 def test_modules_lying_about_are_looked_at_by_who_uses_them():
     def said(file: str, *users: str) -> str:
         name = file.removesuffix(".py").replace("/", ".")
-        tree = EMPTY.adding({file: "", **{user: f"import maapetit.agent.{name}" for user in users}})
+        tree = EMPTY.adding({file: "", **{user: f"import nekomaapetit.agent.{name}" for user in users}})
         return "\n".join(problem for problem in new_modules_go_to_their_package(tree) if problem.startswith(file))
 
     assert "goes to its package" in said("oven_tray.py", "cooking/stove/l3/stove.py")
@@ -1116,7 +1116,7 @@ def test_a_word_in_a_docstring_decides_nothing():
 
 # ── what is only seen by loading the modules, or in the tests ───────────
 def test_the_l1_package_does_not_re_export_the_adapter():
-    import maapetit.agent.layers.l1 as l1
+    import nekomaapetit.agent.layers.l1 as l1
 
     assert "RuntimeOps" not in getattr(l1, "__all__", ())
     assert ADAPTER not in PROGRAM.imports("layers/l1/__init__.py")

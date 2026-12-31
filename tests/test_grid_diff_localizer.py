@@ -9,10 +9,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation.action_guard import ReversibleActionGuard
-from maapetit.agent.navigation.coordinates import IslandCoordinateMapper, IslandElevationProvider
-from maapetit.agent.navigation.game_cache import WorldGrid
-from maapetit.agent.navigation.grid_diff_localizer import (
+from nekomaapetit.agent.navigation.action_guard import ReversibleActionGuard
+from nekomaapetit.agent.navigation.coordinates import IslandCoordinateMapper, IslandElevationProvider
+from nekomaapetit.agent.navigation.game_cache import WorldGrid
+from nekomaapetit.agent.navigation.grid_diff_localizer import (
     AtlasMeta,
     AtlasRegistration,
     ELEVATION_PARALLAX_CELLS_PER_LAYER,
@@ -28,18 +28,18 @@ from maapetit.agent.navigation.grid_diff_localizer import (
     remove_elevation_parallax,
     resolve_with_elevation_parallax,
 )
-from maapetit.agent.navigation.island_cache import IslandCacheStore
-from maapetit.agent.navigation.models import PlayerPositionCalibrator
-from maapetit.agent.navigation.positioning import (
+from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+from nekomaapetit.agent.navigation.models import PlayerPositionCalibrator
+from nekomaapetit.agent.navigation.positioning import (
     PositionCalibrationMode,
     get_position_calibrator,
     list_position_calibrators,
     query_player_position,
     resolve_position_calibration_mode,
 )
-from maapetit.agent.navigation.terrain_cost import TERRAIN_CLIFF_1, TERRAIN_FLAT, TERRAIN_WATER_DEEP
-from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_CLIFF_1, TERRAIN_FLAT, TERRAIN_WATER_DEEP
+from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+from nekomaapetit.agent.task_control import TaskStopped
 
 
 # ---------------------------------------------------------------------------
@@ -823,8 +823,8 @@ def test_reversible_action_guard_exceptions_do_not_blindly_rollback() -> None:
 
 
 def test_grid_diff_calibrator_forwards_horizontal_scale_to_locate_map_player(monkeypatch: pytest.MonkeyPatch) -> None:
-    import maapetit.agent.navigation.grid_diff_localizer as gdl
-    from maapetit.agent.navigation.map_player_locator import (
+    import nekomaapetit.agent.navigation.grid_diff_localizer as gdl
+    from nekomaapetit.agent.navigation.map_player_locator import (
         MapPlayerLocateFrameResult,
         MapPlayerLocateState,
         MapPlayerLocateSummary,
@@ -906,9 +906,9 @@ def test_ultrawide_aspect_projection_and_reprobe_grid_diff_forwarding(monkeypatc
         rel_tol=1e-6,
     )
 
-    from maapetit.agent.navigation.models import PlayerPosition3D
-    from maapetit.agent.navigation.pose_fusion import reprobe_player_on_map
-    from maapetit.agent.navigation.positioning import get_position_calibrator
+    from nekomaapetit.agent.navigation.models import PlayerPosition3D
+    from nekomaapetit.agent.navigation.pose_fusion import reprobe_player_on_map
+    from nekomaapetit.agent.navigation.positioning import get_position_calibrator
 
     captured: dict[str, Any] = {}
     cal = get_position_calibrator("grid_diff")
@@ -957,7 +957,7 @@ def test_zero_atlas_phase_lock_without_pano_and_ultrawide(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """磁盘无 pano.png 仅有缓存地图（meta.json + grid.npz）时，16×16 绿线相位锁在 16:9 与 21:9 均 <7cm 精度。"""
-    import maapetit.agent.navigation.grid_diff_localizer as gdl
+    import nekomaapetit.agent.navigation.grid_diff_localizer as gdl
 
     monkeypatch.setattr(gdl, "horizontal_scale_of", lambda _rt: horizontal_scale)
     wg = WorldGrid(gx_min=320, gz_min=128, width=208, height=192, meters_per_cell=0.6)
@@ -1034,7 +1034,7 @@ def test_zero_atlas_phase_lock_without_pano_and_ultrawide(
         )
         tc = np.full((wg.height, wg.width), TERRAIN_FLAT, dtype=np.uint8)
         heights = np.full((wg.height, wg.width), elev_m, dtype=np.float32)
-        from maapetit.agent.navigation.jump_edges import HeightTerrain
+        from nekomaapetit.agent.navigation.jump_edges import HeightTerrain
 
         wgrid = WeightedTraversableGrid(
             cost=np.ones((wg.height, wg.width), dtype=np.float32),
@@ -1070,8 +1070,8 @@ def test_zero_atlas_phase_lock_without_pano_and_ultrawide(
 
 def test_grid_diff_calibrator_returns_none_when_live_player_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
     """在线实时定位找不到角色时严禁拿屏幕中心伪坐标走相位锁返回虚假高置信结果。"""
-    import maapetit.agent.navigation.grid_diff_localizer as gdl
-    from maapetit.agent.navigation.map_player_locator import (
+    import nekomaapetit.agent.navigation.grid_diff_localizer as gdl
+    from nekomaapetit.agent.navigation.map_player_locator import (
         MapPlayerLocateFrameResult,
         MapPlayerLocateState,
         MapPlayerLocateSummary,
@@ -1122,8 +1122,8 @@ def test_grid_diff_calibrator_returns_none_when_live_player_not_found(monkeypatc
 
 def test_16x10_normalized_frame_projection_phase_lock_and_calibrator() -> None:
     """16:10 归一化帧（vertical_scale=0.90）下默认投影、绿线相位锁、单尺度底图配准与按钮点击坐标均保持高精度。"""
-    from maapetit.agent.game_view import DisplayProfile, parse_game_frame
-    from maapetit.agent.navigation.grid_diff_localizer import (
+    from nekomaapetit.agent.game_view import DisplayProfile, parse_game_frame
+    from nekomaapetit.agent.navigation.grid_diff_localizer import (
         extract_green_grid_perspective_fit,
         resolve_phase_lock_without_atlas,
     )

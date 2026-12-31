@@ -12,23 +12,23 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.daily import runtime as runtime_module
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent.game_keys import GameKeys
-from maapetit.agent.mac import pointer, window
-from maapetit.agent.mac.controller import MacController
-from maapetit.agent.mac.input import MacForegroundInput
-from maapetit.agent.navigation.controller import LinuxForegroundInput
-from maapetit.agent.layers.l1 import runtime_adapter
-from maapetit.agent.layers.l1.ops import Sent
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
-from maapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
-from maapetit.agent.cooking.ingredients.l2.stack_list import StackList
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.daily import runtime as runtime_module
+from nekomaapetit.agent.daily.runtime import Runtime
+from nekomaapetit.agent.game_keys import GameKeys
+from nekomaapetit.agent.mac import pointer, window
+from nekomaapetit.agent.mac.controller import MacController
+from nekomaapetit.agent.mac.input import MacForegroundInput
+from nekomaapetit.agent.navigation.controller import LinuxForegroundInput
+from nekomaapetit.agent.layers.l1 import runtime_adapter
+from nekomaapetit.agent.layers.l1.ops import Sent
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.cooking.recipes.l2.recipe_list import RecipeListVision
+from nekomaapetit.agent.cooking.ingredients.l2.ingredient_list import IngredientListVision
+from nekomaapetit.agent.cooking.ingredients.l2.stack_list import StackList
+from nekomaapetit.agent.task_control import TaskStopped
 
 FRAME = np.zeros((720, 1280, 3), np.uint8)
-INVENTORY = "maapetit.agent.cooking.ingredients.l2.ingredient_list"
+INVENTORY = "nekomaapetit.agent.cooking.ingredients.l2.ingredient_list"
 
 
 class Job:

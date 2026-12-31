@@ -599,7 +599,7 @@ def test_songs_that_go_wrong_one_after_the_other_leave_room_for_the_reports_of_o
 
 
 def test_the_keys_come_up_also_when_the_sound_cannot_be_closed(monkeypatch):
-    monkeypatch.setattr("maapetit.agent.rhythm_audio_runtime.RhythmAudioRuntime.stop", Mock(side_effect=RuntimeError("gone")))
+    monkeypatch.setattr("nekomaapetit.agent.rhythm_audio_runtime.RhythmAudioRuntime.stop", Mock(side_effect=RuntimeError("gone")))
     assert [note.what for note in play("Rhythm", WORLD, until=1).notes[-2:]] == ["lets go of all keys", "True"]
 
 

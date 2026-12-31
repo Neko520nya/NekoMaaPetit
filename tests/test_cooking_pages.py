@@ -6,15 +6,15 @@ Only L1 is made up (``Game``), over drawn pictures; all of the kitchen above it 
 
 import pytest
 
-from maapetit.agent.cooking.free.l3.free_units import FreeSlot
-from maapetit.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, WAYS, CookingPages, Page
-from maapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST, FREE_LIST, SLOT_LIST, TRACK_X, thumb_step
-from maapetit.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR
-from maapetit.agent.cooking.wiring import kitchen as cooking
-from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking.free.l3.free_units import FreeSlot
+from nekomaapetit.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, WAYS, CookingPages, Page
+from nekomaapetit.agent.cooking.vision.ingredient_grid import EXPLORE_LIST, FREE_LIST, SLOT_LIST, TRACK_X, thumb_step
+from nekomaapetit.agent.cooking.vision.slots import SLOT_SWATCH_NORMAL_BGR
+from nekomaapetit.agent.cooking.wiring import kitchen as cooking
+from nekomaapetit.agent.cooking.stove.l2.stove import CookingStoveVision
+from nekomaapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
+from nekomaapetit.agent.layers.l3.failure import MacroFailed
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.cooking_stock_parts import free_dish, on_record, slot_choice
 from tests.cooking_stove_screens import StoveScreens
 from tests.drawn_lists.stacks import StackTable

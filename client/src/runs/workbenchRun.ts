@@ -82,7 +82,7 @@ export function createWorkbenchRun(instanceId: string, show: (state: RunState) =
     active = new AbortController();
     const { signal } = active;
     const page = typeof document === 'undefined' ? null : document;
-    page?.addEventListener('mxu-stop-tasks', stop);
+    page?.addEventListener('neko-stop-tasks', stop);
     show({ active, stopping: false });
     try {
       await work({
@@ -97,7 +97,7 @@ export function createWorkbenchRun(instanceId: string, show: (state: RunState) =
         hostRuns,
       });
     } finally {
-      page?.removeEventListener('mxu-stop-tasks', stop);
+      page?.removeEventListener('neko-stop-tasks', stop);
       active = null;
       show({ active, stopping: false });
     }

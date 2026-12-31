@@ -6,19 +6,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.recipe_facts import Recipes
-from maapetit.agent.cooking.vision.batch import Batch
-from maapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
-from maapetit.agent.cooking.stock.units import StackKey, Used
-from maapetit.agent.cooking.stove.l3.cook import CookRun
-from maapetit.agent.cooking.stove.l4.stove import RoundSpending
-from maapetit.agent.cooking.free.l3.free_cook import FreeCookResult
-from maapetit.agent.cooking.dish.l4.account import Account, Spending
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.plans.l4.limits import KEEP_ALL, Limits, Reserve
-from maapetit.agent.cooking.stove.l4.slot_guard import guard_slots
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking import record
+from nekomaapetit.agent.cooking.recipe_facts import Recipes
+from nekomaapetit.agent.cooking.vision.batch import Batch
+from nekomaapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
+from nekomaapetit.agent.cooking.stock.units import StackKey, Used
+from nekomaapetit.agent.cooking.stove.l3.cook import CookRun
+from nekomaapetit.agent.cooking.stove.l4.stove import RoundSpending
+from nekomaapetit.agent.cooking.free.l3.free_cook import FreeCookResult
+from nekomaapetit.agent.cooking.dish.l4.account import Account, Spending
+from nekomaapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from nekomaapetit.agent.cooking.plans.l4.limits import KEEP_ALL, Limits, Reserve
+from nekomaapetit.agent.cooking.stove.l4.slot_guard import guard_slots
+from nekomaapetit.agent.task_control import TaskStopped
 from tests import test_cooking_stove as steps
 from tests.backpack_file import put_stock
 from tests.cooking_stock_parts import survey
@@ -32,7 +32,7 @@ KEEP = Limits({SALMON: Reserve((0, KEEP_ALL, KEEP_ALL, KEEP_ALL))})
 @pytest.fixture
 def account(tmp_path, monkeypatch):
     """An account with 10 草鱼 on record, 5 of 1★ and 5 of 2★, and 3 青鱼, that a whole scan saw."""
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("nekomaapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
     put_stock("default", {CARP_ID: [5, 5, 0], BLACK_CARP_ID: [3, 0, 0]})
     return Account(SimpleNamespace(account_key=lambda: None))  # type: ignore[arg-type]
 
