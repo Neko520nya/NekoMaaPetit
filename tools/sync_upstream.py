@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,6 +36,7 @@ from rebrand_upstream import rebrand_tree  # noqa: E402
 DELTA_DIR = ROOT / "tools" / "fork-delta"
 BRANCH = "neko"
 UPSTREAM_BRANCH = "upstream-renamed"
+WORKTREE = ROOT.parent / "_sync_upstream"
 
 
 def run(cmd, cwd=None, check=True, env=None, shell=False):
@@ -117,21 +119,37 @@ def apply_fork_delta():
     return applied, removed
 
 
+def build_renamed_branch(upstream_sha):
+    """在独立 worktree 里给上游树改名，避免工作区里残留的同名目录把改名套娃。"""
+    if WORKTREE.exists():
+        git("worktree", "remove", "--force", str(WORKTREE), check=False)
+        shutil.rmtree(WORKTREE, ignore_errors=True)
+    git("worktree", "prune", check=False)
+    git("worktree", "add", "--force", "-B", UPSTREAM_BRANCH, str(WORKTREE), "upstream/main")
+    files, occ, renamed = rebrand_tree(str(WORKTREE))
+    run(["git", "-C", str(WORKTREE), "add", "-A"])
+    if run(["git", "-C", str(WORKTREE), "status", "--porcelain"]).stdout.strip():
+        run(["git", "-C", str(WORKTREE), "commit", "-q", "-m",
+             "pre-merge: rename upstream tree to our naming (NekoMaaPetit / neko) [%s]" % upstream_sha[:8]])
+        print("renamed: files=%d occ=%d paths=%d" % (files, occ, renamed))
+    else:
+        print("上游树已经是改名状态，跳过改名提交")
+
+
+def drop_worktree():
+    if WORKTREE.exists():
+        git("worktree", "remove", "--force", str(WORKTREE), check=False)
+        shutil.rmtree(WORKTREE, ignore_errors=True)
+
+
 def cmd_sync(args):
     ensure_clean()
     if not args.no_fetch:
         git("fetch", "upstream", "--tags")
     upstream_sha = git("rev-parse", "upstream/main").stdout.strip()
 
-    # 1. 预改名分支
-    git("checkout", "-B", UPSTREAM_BRANCH, "upstream/main")
-    files, occ, renamed = rebrand_tree(str(ROOT))
-    git("add", "-A")
-    if git("status", "--porcelain").stdout.strip():
-        git("commit", "-q", "-m", "pre-merge: rename upstream tree to our naming (NekoMaaPetit / neko) [%s]" % upstream_sha[:8])
-        print("renamed: files=%d occ=%d paths=%d" % (files, occ, renamed))
-    else:
-        print("上游树已经是改名状态，跳过改名提交")
+    # 1. 预改名分支（独立 worktree）
+    build_renamed_branch(upstream_sha)
 
     # 2. 合并进我们的分支
     git("checkout", BRANCH)
@@ -139,6 +157,7 @@ def cmd_sync(args):
     handled = resolve_merge_conflicts()
     print("merge conflicts auto-resolved: %d" % handled)
     git("commit", "-q", "-m", "merge upstream MaaPetit main (%s) with pre-renamed tree; keep our removals" % upstream_sha[:8])
+    drop_worktree()
 
     # 3. 重新套用我方改动
     applied, removed = apply_fork_delta()
