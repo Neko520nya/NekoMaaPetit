@@ -10,7 +10,7 @@
   },
   "name": "NekoMaaPetit",
   "label": "NekoMaaPetit",
-  "version": "0.3.0-beta.6",
+  "version": "0.3.0-beta.7",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",

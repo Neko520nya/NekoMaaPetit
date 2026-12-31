@@ -32,7 +32,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 > - 移除默认开启且不可关闭的强制自动更新，改为在「设置 → 更新」里手动检查、手动下载、手动安装；
 > - 更新源指向本分支仓库的 GitHub Releases，只推送正式版本，每日随机构建不参与更新；
 > - 移除遥测端点配置（Sentry DSN 与上传地址），本构建不上报诊断数据；
-> - 重命名程序与品牌标识（MaaPetit → NekoMaaPetit、MXU → NEKO 等），清理模型文件里残留的本地路径字符串；
+> - 重命名程序与品牌标识（MaaPetit → NekoMaaPetit 等），清理模型文件里残留的本地路径字符串；保留对 MaaFramework 与 MXU 的署名；
 > - 新增每天一次的随机构建：每次生成随机种子写入二进制，并给可执行文件追加随机数据，使每次产物哈希、大小都不同。
 >
 > **不保证防封。** 上述改动只降低静态特征被直接匹配的可能，无法保证游戏侧不检测、不封号；使用本分支的一切风险由使用者自行承担。
@@ -49,6 +49,10 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 
 ## 本分支更新日志
 
+### 0.3.0-beta.7 · 2026-12-31
+
+- 网页端（浏览器界面）的便携更新同样接受预发布版本，与桌面端一致：只有一个通道，不再需要 `channel: beta` 才能看到本仓库的版本。
+
 ### 0.3.0-beta.6 · 2026-12-31
 
 - 合并上游 MaaPetit 0.3.0-beta.5 之后的 164 个提交，保留本分支的全部改动。
@@ -56,7 +60,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [MXU](https:
 - 移除默认开启且不可关闭的强制自动更新：不再自动检查、自动下载、自动安装或自动重启，更新改为在「设置 → 更新」里手动检查、手动下载、手动安装。
 - 只保留一个更新通道（稳定版）；更新来源为本仓库的 GitHub Releases，只有正式版本会作为更新推送，每日随机构建不参与更新；更新说明读取 GitHub Release 正文（来自 CHANGELOG.md）。
 - 新增「从原版 MaaPetit 导入数据」：首次启动向导与「设置 → 关于」里都能选择旧版安装目录导入配置、运行记录与统计数据。
-- 重命名程序与品牌标识（MaaPetit → NekoMaaPetit、MXU → NEKO 等），清理模型文件里残留的本地路径字符串。
+- 重命名程序与品牌标识（MaaPetit → NekoMaaPetit 等），清理模型文件里残留的本地路径字符串；保留对 MaaFramework 与 MXU 的署名。
 - 每天一次的随机构建（nightly）继续提供，产物带随机种子与随机附加数据，不参与更新。
 
 
