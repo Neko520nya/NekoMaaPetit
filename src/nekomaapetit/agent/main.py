@@ -48,6 +48,7 @@ import nekomaapetit.agent.action.minimap_goto
 import nekomaapetit.agent.action.motion_calibrate_action
 import nekomaapetit.agent.action.music_play
 import nekomaapetit.agent.action.npc_chat
+import nekomaapetit.agent.action.npc_visit
 import nekomaapetit.agent.action.open_meteors
 import nekomaapetit.agent.action.recipe_explore
 import nekomaapetit.agent.action.recipe_hint

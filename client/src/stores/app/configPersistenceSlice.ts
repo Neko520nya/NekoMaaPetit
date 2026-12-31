@@ -14,7 +14,7 @@ import {
 } from '@/stores/credentials';
 import { applyTheme, resolveThemeMode } from '@/themes';
 import type { ExternalNotificationConfig, MirrorChyanSettings, NekoConfig, SavedTask } from '@/types/config';
-import { defaultMirrorChyanSettings } from '@/types/config';
+import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { preparePasswordOptionValues, cacheTaskEnabledForController } from '@/tasks';
@@ -370,7 +370,12 @@ export function createConfigPersistence(getState: AppStore['getState']) {
         schedulePolicies: inst.schedulePolicies,
         preActions: inst.preActions ?? (hosts ? [] : undefined),
       })),
-      settings: writeSettings(state, { hosts: hosts?.settings, lockedSecrets: state.lockedSecrets, withOldCredentials }),
+      settings: (() => {
+        const written = writeSettings(state, { hosts: hosts?.settings, lockedSecrets: state.lockedSecrets, withOldCredentials });
+        if (state.publicOriginConfigured) written.publicOrigin = state.publicOrigin.trim();
+        else delete written.publicOrigin;
+        return written;
+      })(),
       customAccents: hosts?.customAccents ?? state.customAccents,
       globalOptionValues: persistOptionValues(state.globalOptionValues, pi),
       recentlyClosed: state.recentlyClosed.map((rc) => ({
@@ -619,6 +624,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
           globalOptionValues: state.globalOptionValues,
           ...(!browser && { activeInstanceId: state.activeInstanceId, customAccents: state.customAccents }),
           ...worthSaving(state, browser),
+          publicOriginConfigured: state.publicOriginConfigured,
           // 这两个一改就马上存，见下面
           fertilizer: state.explorationSettings.AssistFertilizerReminder,
           automatic: state.externalNotification.delivery.enable,

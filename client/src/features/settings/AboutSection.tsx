@@ -345,13 +345,13 @@ export function AboutSection() {
         </a>
         {' & '}
         <a
-          href="https://github.com/MistEO/MXU"
+          href="https://github.com/MistEO/NEKO"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/MXU')}
+          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/NEKO')}
           className="text-accent font-medium hover:underline"
         >
-          MXU
+          NEKO
         </a>
       </footer>
 

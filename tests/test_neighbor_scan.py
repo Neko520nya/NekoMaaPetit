@@ -35,6 +35,7 @@ from nekomaapetit.agent.shared import current_account
 from nekomaapetit.agent.shared.world_hud import NAMES_ROI
 from nekomaapetit.agent.stats_accounts import compute_uid_ocr_roi
 from nekomaapetit.agent.task_control import TaskStopped
+from tests.blank import blank
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = "0123456789abcdef" * 2
@@ -140,7 +141,7 @@ class Stars:
 
     def capture(self):
         width, height = self.size
-        image = np.full((height, width, 3), GROUND, np.uint8)
+        image = blank(height, width, GROUND)
         if self.coming:
             self.where = self.coming.pop(0)
         self.sliding = max(0, self.sliding - 1)

@@ -1,10 +1,9 @@
 import { isTauri } from '@/utils/paths';
 import { loggers } from '@/utils/logger';
 
-/** GitHub folder that hosts the Markdown documentation (this fork publishes no docs website). */
-export const DOCS_SITE_ORIGIN = 'https://github.com/neko520nya/NekoMaaPetit/blob/main/docs';
+export const DOCS_SITE_ORIGIN = 'https://nekomaapetit.com';
 
-/** Documentation pages that exist in both docs/zh-cn and docs/en-us. */
+/** Verified live routes under https://nekomaapetit.com/docs/ (and /en/docs/). */
 export type DocsPagePath =
   | ''
   | 'manual/'
@@ -47,8 +46,8 @@ function isChineseLanguage(language?: string): boolean {
 }
 
 /**
- * Build a GitHub URL for the localized Markdown documentation.
- * Chinese locales read docs/zh-cn; all other locales read docs/en-us.
+ * Build a localized documentation URL for the official NekoMaaPetit docs site.
+ * Chinese locales route to `/docs/...`; all other locales route to `/en/docs/...`.
  */
 export function buildDocsUrl(path: DocsPagePath = '', language?: string): string {
   const localeDir = isChineseLanguage(language) ? 'zh-cn' : 'en-us';
@@ -87,6 +86,7 @@ export function getTaskDocsPath(taskName?: string | null): DocsPagePath {
     name.startsWith('claim_') ||
     name === 'crop_market_check' ||
     name === 'npc_chat' ||
+    name === 'npc_visit' ||
     name === 'star_visit' ||
     name === 'redeem_codes' ||
     name === 'open_meteors' ||

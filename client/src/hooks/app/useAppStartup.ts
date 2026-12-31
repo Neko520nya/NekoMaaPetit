@@ -36,6 +36,7 @@ import {
   persistRuntimeLogs,
 } from '@/utils/runtimeLogPersistence';
 import { isTauri, isValidWindowSize, setWindowSize, setWindowPosition, showWindow } from '@/utils/windowUtils';
+import { syncNativeWindowAppearance } from '@/utils/nativeAppearance';
 import { resolveRestoredWindowBounds } from '@/utils/windowBounds';
 import { loadLastPage } from '@/components/shell/pageMemory';
 import {
@@ -176,7 +177,7 @@ export function useAppStartup(
           enabled: config.settings.helpImproveSoftware ?? true,
           routeTelemetryEnabled: false,
           release: `NEKO@${nekoVersion}+${appName}@${appVersion}`,
-          environment: sentryCfg.environment ?? 'production',
+          environment: sentryCfg.environment ?? channel,
           tracing: sentryCfg.tracing ?? true,
           tracesSampleRate: sentryCfg.traces_sample_rate ?? 1.0,
           nodeTraceSampleRate: sentryCfg.node_trace_sample_rate ?? 1.0,
@@ -608,6 +609,11 @@ export function useAppStartup(
     const { theme: initialTheme, accentColor: initialAccent } = useAppStore.getState();
     const mode = resolveThemeMode(initialTheme);
     applyTheme(mode, initialAccent);
+    // 建窗时已开启 macOS 毛玻璃；首帧前就把原生外观对齐，避免窗口显示后闪一下系统外观。
+    // 这里用的是 store 当前值：持久化配置要等 loadConfig 之后才写回 store，此时同步一次
+    // 可能仍是默认浅色。配置落地后会再走一次同步（useWindowPreferences 监听 theme），
+    // 窗口此时通常还没显示（showWindow 在路径检查之后），因此不会看到错误外观。
+    void syncNativeWindowAppearance(initialTheme === 'system' ? null : mode);
 
     // 先检查程序路径，有问题就弹窗不继续加载
     const initApp = async () => {

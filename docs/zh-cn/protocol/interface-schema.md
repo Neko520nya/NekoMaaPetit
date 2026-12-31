@@ -268,10 +268,13 @@ NekoMaaPetit 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Lin
 | 选项键名 | 中文标签 | 类型 | 默认值 | 可选 `cases` 或 `inputs` 字段 |
 | --- | --- | --- | --- | --- |
 | `AssistDialogue` | 自动对话 | `switch` | `"Yes"` | `Yes`, `No` |
+| `AssistPlanetGift` | 自动赠礼 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistPickup` | 自动拾取 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistFishing` | 自动提竿 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistAutoEat` | 自动吃食物 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistAutoJump` | 自动跳跃 | `switch` | `"No"` | `Yes`, `No` |
+| `AssistItemLabels` | 物品名浮窗 | `switch` | `"No"` | `Yes`, `No` |
+| `AssistFlowerPairs` | 花卉杂交助手 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistAutoSprint` | 自动疾跑 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistAutoCatch` | 自动赶海 | `switch` | `"No"` | `Yes`, `No` |
 | `AssistAutoBug` | 自动捕虫 | `switch` | `"No"` | `Yes`, `No` |
@@ -314,6 +317,7 @@ NekoMaaPetit 在 `interface.json` 中声明 1 个 Windows 控制器与 2 个 Lin
 | --- | --- | --- | --- | --- | --- |
 | `start_game_macos` | 启动游戏 | `tasks/StartGame.json` | pretask | `NekoMaaPetit_StartGame` | `StartGameProgram`, `StartGameTimeout` |
 | `npc_chat` | 自动找友邻聊天 | `tasks/Routine.json` | task | `NekoMaaPetit_NpcChat` | `NpcChat_Target`, `NpcChat_CustomName`, `NpcChat_Rounds`, `NpcChat_CustomRounds`, `NpcChat_NavMode` |
+| `npc_visit` | 友邻任务 | `tasks/Routine.json` | task | `NekoMaaPetit_NpcVisit` | `NpcVisit_Travel`, `NpcVisit_AcceptRequests`, `NpcVisit_Unknown`, `NpcVisit_EditMatrix` |
 | `star_visit` | 星空码拜访 | `tasks/Routine.json` | task | `NekoMaaPetit_StarVisit` | `StarVisit_Code` |
 | `fishing_inland_lake` | 鱼塘自动钓鱼 | `tasks/Fishing.json` | task | `NekoMaaPetit_InlandLakeFishing` | `InlandLakeFishing_MaxCatches`, `InlandLakeFishing_CustomStop`, `InlandLakeFishing_IntervalNotify`, `SharedFishing_NoCatchNotify`, `InlandLakeFishing_NoCatchStop`, `InlandLakeFishing_TargetQuality`, `InlandLakeFishing_PatrolStrategy`, `InlandLakeFishing_CastStrategy`, `InlandLakeFishing_LineModel`, `InlandLakeFishing_RouteEndMode`, `InlandLakeFishing_EnableSprint`, `InlandLakeFishing_SunHours`, `InlandLakeFishing_AutoEat`, `InlandLakeFishing_RecordHarvest`, `InlandLakeFishing_AutoRadiantScreenshot`, `InlandLakeFishing_AutoClaimFootprints`, `InlandLakeFishing_KnockSound`, `InlandLakeFishing_AutoAcceptVisit` |
 | `pier_bypass_test` | 木码头往返绕行测试（不钓鱼） | `tasks/Fishing.json` | task | `NekoMaaPetit_PierBypassTest` | `PierBypassTest_Mode`, `PierBypassTest_PostPassDistance` |

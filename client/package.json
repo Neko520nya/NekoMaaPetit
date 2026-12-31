@@ -1,7 +1,7 @@
 {
   "name": "nekomaapetit-client",
   "private": true,
-  "version": "2.7.1-nekomaapetit.38",
+  "version": "2.7.1-nekomaapetit.36",
   "type": "module",
   "scripts": {
     "dev": "vite",

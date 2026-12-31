@@ -17,6 +17,8 @@ fn only_fishing_tasks_can_raise_alerts() {
         ("NekoMaaPetit_CoastalFishing", Some(Coast)),
         ("NekoMaaPetit_InlandLakeFishing", Some(Pond)),
         ("NekoMaaPetit_BazaarBridgeFishing", Some(Bazaar)),
+        ("NekoMaaPetit_SixFishing", Some(SixPond)),
+        ("NekoMaaPetit_SixCalibration", None),
         ("NekoMaaPetit_CoastalPatrolTest", None),
         ("NekoMaaPetit_Exploration", None),
         ("", None),

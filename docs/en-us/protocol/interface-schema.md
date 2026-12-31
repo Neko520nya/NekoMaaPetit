@@ -229,10 +229,13 @@ Resident Assist items are `switch` options (`Yes` / `No`), each overriding its `
 | Option Key | English Label | Default | Target Override Node |
 | --- | --- | --- | --- |
 | `AssistDialogue` | Auto-Dialogue | `"Yes"` | `NekoMaaPetit_Assist_Dialogue` |
+| `AssistPlanetGift` | Auto gift | `"No"` | `NekoMaaPetit_Assist_PlanetGift` |
 | `AssistPickup` | Auto-Pickup | `"No"` | `NekoMaaPetit_Assist_Pickup` |
 | `AssistFishing` | Auto-Reel Fishing | `"No"` | `NekoMaaPetit_Assist_Fishing` |
 | `AssistAutoEat` | Auto-Eat Food | `"No"` | `NekoMaaPetit_Assist_AutoEat` |
 | `AssistAutoJump` | Auto-Jump | `"No"` | `NekoMaaPetit_Assist_AutoJump` |
+| `AssistItemLabels` | Item labels | `"No"` | `NekoMaaPetit_Assist_ItemLabels` |
+| `AssistFlowerPairs` | Flower pairs | `"No"` | `NekoMaaPetit_Assist_FlowerPairs` |
 | `AssistAutoSprint` | Auto-Sprint | `"No"` | `NekoMaaPetit_Assist_AutoSprint` |
 | `AssistAutoCatch` | Auto-Clamming | `"No"` | `NekoMaaPetit_Assist_AutoCatch` |
 | `AssistAutoBug` | Auto-Bug Catching | `"No"` | `NekoMaaPetit_Assist_AutoBug` |
@@ -325,6 +328,7 @@ These 10 options belong to the `[daily]` placeholder tasks (`daily_routine`, `cr
 | --- | --- | --- | --- | --- | --- |
 | `start_game_macos` | Launch Game | `tasks/StartGame.json` | pretask | `NekoMaaPetit_StartGame` | `StartGameProgram`, `StartGameTimeout` |
 | `npc_chat` | Auto-Chat with Neighbor | `tasks/Routine.json` | task | `NekoMaaPetit_NpcChat` | `NpcChat_Target`, `NpcChat_CustomName`, `NpcChat_Rounds`, `NpcChat_CustomRounds`, `NpcChat_NavMode` |
+| `npc_visit` | Neighbor visit | `tasks/Routine.json` | task | `NekoMaaPetit_NpcVisit` | `NpcVisit_Travel`, `NpcVisit_AcceptRequests`, `NpcVisit_Unknown`, `NpcVisit_EditMatrix` |
 | `star_visit` | Visit by Star Code | `tasks/Routine.json` | task | `NekoMaaPetit_StarVisit` | `StarVisit_Code` |
 | `fishing_inland_lake` | Pond Auto-Fishing | `tasks/Fishing.json` | task | `NekoMaaPetit_InlandLakeFishing` | `InlandLakeFishing_MaxCatches`, `InlandLakeFishing_CustomStop`, `InlandLakeFishing_IntervalNotify`, `SharedFishing_NoCatchNotify`, `InlandLakeFishing_NoCatchStop`, `InlandLakeFishing_TargetQuality`, `InlandLakeFishing_PatrolStrategy`, `InlandLakeFishing_CastStrategy`, `InlandLakeFishing_LineModel`, `InlandLakeFishing_RouteEndMode`, `InlandLakeFishing_EnableSprint`, `InlandLakeFishing_SunHours`, `InlandLakeFishing_AutoEat`, `InlandLakeFishing_RecordHarvest`, `InlandLakeFishing_AutoRadiantScreenshot`, `InlandLakeFishing_AutoClaimFootprints`, `InlandLakeFishing_KnockSound`, `InlandLakeFishing_AutoAcceptVisit` |
 | `pier_bypass_test` | Wooden Pier Round-Trip Test (No Fishing) | `tasks/Fishing.json` | task | `NekoMaaPetit_PierBypassTest` | `PierBypassTest_Mode`, `PierBypassTest_PostPassDistance` |

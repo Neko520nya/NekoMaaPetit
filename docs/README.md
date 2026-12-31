@@ -1,5 +1,7 @@
 # NekoMaaPetit 文档目录 / Documentation Index
 
+在线文档站 / Official Website: [https://nekomaapetit.com](https://nekomaapetit.com)
+
 ## 语言入口 / Languages
 
 - **简体中文**：[中文文档中心](zh-cn/README.md)

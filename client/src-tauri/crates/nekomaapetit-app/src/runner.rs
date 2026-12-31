@@ -143,6 +143,14 @@ impl Runner {
                     return None;
                 }
             }
+            ProgressKind::Fishing(FishingScene::SixPond) => {
+                // Gate the timer as well as dispatch. A rejected change to route_only
+                // must not accrue time or produce the no-statistics fallback.
+                let current = group.progress_guard(key, Some(native_id?), FishingScene::SixPond.entry());
+                if !current() {
+                    return None;
+                }
+            }
             ProgressKind::Fishing(FishingScene::Bazaar) if native_id.is_none() => return None,
             _ => {}
         }
@@ -217,6 +225,10 @@ impl Runner {
         if maa::is_running(&self.maa, id)? {
             return Err("实例正在运行".into());
         }
+        nekomaapetit_core::integrity::trigger_fast_recheck_async(
+            self.events.clone(),
+            maa::is_update_installing(&self.maa),
+        );
         let group = maa::TaskGroup::submit(permit, self.events.clone(), plan.first).await?;
         Ok((group, plan.continuation))
     }
@@ -392,7 +404,7 @@ impl Runner {
                     if group.expected() == ids.len() {
                         let entries = FishingScene::ALL.map(FishingScene::entry);
                         match group.ids_for_entries(&entries) {
-                            Some(found) => evidence.fishing_tasks.extend(found),
+                            Some(found) => evidence.fishing_tasks.extend(group.with_six_fishing(found)),
                             None => evidence.fishing_complete = false,
                         }
                     } else {
@@ -422,7 +434,7 @@ impl Runner {
                         || start_game_failed
                         || aborted_early
                     {
-                        evidence.expected += remaining_tasks;
+                        evidence.skip_continuations(remaining_tasks);
                         if !evidence.stopped {
                             evidence.failed = true;
                         }
@@ -432,7 +444,7 @@ impl Runner {
                     }
 
                     let Some((reconnect, template)) = reconnect_and_template.as_ref() else {
-                        evidence.expected += remaining_tasks;
+                        evidence.skip_continuations(remaining_tasks);
                         evidence.failed = true;
                         permit.finalize_incomplete(
                             next_seg.launch.selected_task_id.as_deref(),
@@ -453,7 +465,7 @@ impl Runner {
                             log::error!("Mid-run segment reset failed for {id}: {err}");
                             evidence.failed = true;
                         }
-                        evidence.expected += remaining_tasks;
+                        evidence.skip_continuations(remaining_tasks);
                         permit.finalize_incomplete(
                             next_seg.launch.selected_task_id.as_deref().filter(|_| !stopped),
                             stopped,
@@ -488,7 +500,7 @@ impl Runner {
                             log::error!("Mid-run start_game launch/reconnect failed for {id}: {err}");
                             evidence.failed = true;
                         }
-                        evidence.expected += remaining_tasks;
+                        evidence.skip_continuations(remaining_tasks);
                         permit.finalize_incomplete(
                             next_seg.launch.selected_task_id.as_deref().filter(|_| !stopped),
                             stopped,
@@ -510,16 +522,14 @@ impl Runner {
                             group = next_group;
                         }
                         Err((permit, err)) => {
-                            let stopped = permit.signal().requested()
-                                || self.maa.runs.is_closed()
-                                || err == "NEKO_PRE_ACTION_CANCELLED";
-                            if stopped {
-                                evidence.stopped = true;
-                            } else {
-                                log::error!("Mid-run segment submit failed for {id}: {err}");
-                                evidence.failed = true;
+                            evidence.record_submission_error(
+                                remaining_tasks,
+                                &err,
+                                permit.signal().requested() || self.maa.runs.is_closed(),
+                            );
+                            if let maa::SubmissionError::Failed(message) = err {
+                                log::error!("Mid-run segment submit failed for {id}: {message}");
                             }
-                            evidence.expected += remaining_tasks;
                             active_reservation = Some(permit);
                             break;
                         }
@@ -790,6 +800,10 @@ async fn begin_preparation<F: std::future::Future<Output = ()> + Send + 'static>
                     .extra
                     .and_then(|extra| extra.downcast::<ContinuationPlan>().ok())
                     .map(|boxed| *boxed);
+                nekomaapetit_core::integrity::trigger_fast_recheck_async(
+                    runner.events.clone(),
+                    maa::is_update_installing(&runner.maa),
+                );
                 let result =
                     maa::TaskGroup::submit(permit, runner.events.clone(), prepared.request).await;
                 let _ = prepared.reply.send(
@@ -995,11 +1009,7 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn fishing_restarts_after_edits_even_if_the_period_was_restored_between_polls() {
-        for mode in [
-            FishingScene::Coast,
-            FishingScene::Pond,
-            FishingScene::Bazaar,
-        ] {
+        for mode in FishingScene::ALL {
             let mut timer = None;
             let mut tick = |revision, seconds| {
                 let interval = ProgressInterval {

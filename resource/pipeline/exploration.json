@@ -19,6 +19,13 @@
       "blacklist": ""
     }
   },
+  "NekoMaaPetit_Assist_PlanetGift": {
+    "action": "Custom",
+    "custom_action": "nekomaapetit.feature_settings",
+    "custom_action_param": {
+      "value": false
+    }
+  },
   "NekoMaaPetit_Assist_Pickup": {
     "action": "Custom",
     "custom_action": "nekomaapetit.feature_settings",
@@ -131,6 +138,20 @@
     }
   },
   "NekoMaaPetit_Assist_Encyclopedia": {
+    "action": "Custom",
+    "custom_action": "nekomaapetit.feature_settings",
+    "custom_action_param": {
+      "value": false
+    }
+  },
+  "NekoMaaPetit_Assist_ItemLabels": {
+    "action": "Custom",
+    "custom_action": "nekomaapetit.feature_settings",
+    "custom_action_param": {
+      "value": false
+    }
+  },
+  "NekoMaaPetit_Assist_FlowerPairs": {
     "action": "Custom",
     "custom_action": "nekomaapetit.feature_settings",
     "custom_action_param": {
