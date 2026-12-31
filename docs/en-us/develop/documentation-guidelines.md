@@ -1,5 +1,8 @@
 # Documentation Guidelines
 
+> [!NOTE]
+> This fork publishes no standalone documentation site and no official website: the docs are read on GitHub, and in-app links point at the Markdown files there. The website builder mentioned below belongs to the upstream repository and is not used here.
+
 NekoMaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, in-app links that open the Markdown guides on GitHub, and the local AI setup tool `read_manual` in `src/nekomaapetit/mcp/`.
 
 ## Three-Tier Directory Layout
