@@ -70,13 +70,13 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-nekomaapetit.40"
+version = "2.7.1-nekomaapetit.37"
 
 [package]
 name = "neko"
 version.workspace = true
-description = "NekoMaaPetit desktop client for Petit Planet automation, based on MXU"
-authors = ["NekoMaaPetit contributors", "MaaPetit contributors"]
+description = "NekoMaaPetit desktop client for Petit Planet automation, based on NEKO"
+authors = ["NekoMaaPetit contributors"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

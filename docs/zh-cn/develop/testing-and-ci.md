@@ -91,7 +91,7 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions 工作流一览
 
-本分支只保留两个工作流；上游的 `ci.yml`、`build-windows.yml`、`build-linux.yml`、`build-macos.yml`、`architecture.yml`、`pr-frontend-screenshot.yml`、`antispam-guard.yml`、`issue-triage-commands.yml`、`tracking-issue-sync.yml`、`sync-update-mirrors.yml`、`mirrorchyan_release.yml`、`mirrorchyan_release_note.yml` 均已移除。
+工作流定义见 [`.github/workflows/`](https://github.com/neko520nya/NekoMaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
 
 | 工作流文件 | 触发条件 | 用途 |
 | --- | --- | --- |
