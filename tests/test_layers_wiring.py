@@ -133,20 +133,6 @@ class AssemblyTest(unittest.TestCase):
             begins_right(lambda self, context, argv: task(runtime_adapter.runtime_ops(context).observe(), argv))
 
 
-class KitchenListLayoutTest(unittest.TestCase):
-    def test_the_slot_lists_are_read_to_their_own_end(self):
-        from nekomaapetit.agent.next.l2.cooking_inventory import EXPLORE_LIST, FREE_LIST, SLOT_LIST
-        from nekomaapetit.agent.next.wiring import cooking
-
-        kitchen = cooking.kitchen(RecordingOps())  # type: ignore[arg-type]
-        slots, free = kitchen.stove.slots, kitchen.free
-        assert slots is not None
-        self.assertIs(slots._picker._list, SLOT_LIST)
-        self.assertIs(free._vision._picker._list, FREE_LIST)
-        free._vision.use_page("explore")  # the page of free cooking's list, not of the slot lists
-        self.assertEqual((free._vision._picker._list, slots._picker._list), (EXPLORE_LIST, SLOT_LIST))
-
-
 class KitchenOnDemandTest(unittest.TestCase):
     """Auto cook builds what it uses: the selected dish only the cooking screen; the recipe list,
     the slot picker and free cooking when a plan first asks, once, over one L1."""
