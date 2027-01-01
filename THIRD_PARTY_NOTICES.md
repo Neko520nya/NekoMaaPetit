@@ -14,7 +14,7 @@
 
 自动音乐（地砖/乐器）的旋律与节奏转谱参考 [听谱（xingbugudi-music-tool）v2.1.0](https://github.com/Yun-19999/xingbugudi-music-tool/releases/tag/v2.1.0) 的设计思路，并按本项目的 TypeScript 架构重写适配；[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/) 的曲谱经其公开接口按需读取并转换为游戏内演奏序列，曲谱及曲目元数据归原作者与各编谱者所有。听谱项目中基于 [ROSVOT](https://github.com/RickyL-2000/ROSVOT) 的模型代码适用其仓库中的 `LICENSE-ROSVOT.txt`（MIT）；本项目未打包听谱的源代码、模型权重或该项目的依赖。
 
-桌面客户端基于 [MistEO/NEKO](https://github.com/MistEO/NEKO) v2.7.1，许可证见 `licenses/NEKO-AGPL-3.0.txt`。分发修改后的客户端须遵守 AGPL-3.0 并提供对应源码。
+桌面客户端基于 [MistEO/MXU](https://github.com/MistEO/MXU) v2.7.1，许可证见 `licenses/MXU-AGPL-3.0.txt`。分发修改后的客户端须遵守 AGPL-3.0 并提供对应源码。
 
 项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
 

@@ -1,6 +1,9 @@
 # 文档编写规范
 
-NekoMaaPetit 的 `docs/` 目录同时服务于四处消费端：GitHub 仓库网页阅读、随便携运行包分发的本地离线文档、`src/nekomaapetit/mcp/` 的 `read_manual` 工具查询，以及官方网站（`https://nekomaapetit.com`）的多页静态文档站。
+> [!NOTE]
+> 本分支不发布独立文档站，也没有官方网站：文档只在 GitHub 仓库里阅读，应用内链接指向 GitHub 上的 Markdown。下文提到的「官网」与文档站构建器属于上游仓库，本分支未使用。
+
+NekoMaaPetit 的 `docs/` 目录同时服务于四处消费端：GitHub 仓库网页阅读、随便携运行包分发的本地离线文档、`src/nekomaapetit/mcp/` 的 `read_manual` 工具查询，以及应用内跳转到 GitHub 上 Markdown 文档的链接。
 
 为确保同一套 Markdown 源文件在四处都能零报错渲染且不存在死链，编写或更新文档时须遵守以下规范。
 
