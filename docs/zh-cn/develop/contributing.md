@@ -71,7 +71,7 @@
 
 - 文件命名格式为 `changelog.d/<简短英文标识>.<feat|opt|fix|refactor|docs>.md`，后缀决定最终汇总的分类（`.feat.md` 对应 `### ✨ 新功能`、`.opt.md` 对应 `### 🚀 优化`、`.fix.md` 对应 `### 🐛 Bug 修复`、`.refactor.md` 对应 `### ♻️ 重构`、`.docs.md` 对应 `### 📚 文档`）。
 - 文件内只写单级 `- ` 列表项（不要写版本号或 `###` 标题），用面向玩家的自然语言写清可见变化并附 `@你的GitHubID`，例如：`- (运行日志) 修复清空单个标签页日志时被防抖缓冲覆盖导致重启后复现的问题。 @your-id`。
-- 维护者触发发版工作流时，`scripts/publish_release.py prepare` 会自动把 `changelog.d/` 下的碎片与历史 `## [待发布]` 条目按分类合并进 `CHANGELOG.md` 并清理已发布的碎片。
+- 本分支手工发版：把条目直接写进 `CHANGELOG.md` 顶部的新版本段落（流程见 [测试、CI 与发布](testing-and-ci.md)）。`changelog.d/` 碎片可留作草稿，不会被自动合并。
 
 ## 开源许可与社区交流
 

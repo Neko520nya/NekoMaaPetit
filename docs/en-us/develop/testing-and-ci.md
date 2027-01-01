@@ -85,47 +85,29 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions Workflows (`.github/workflows/`)
 
-| Workflow File | Trigger | Runner(s) | Purpose |
-| --- | --- | --- | --- |
-| `ci.yml` | `push` & `pull_request` on `main` | `ubuntu-24.04`, `windows-2022` | Runs `preflight`, path-filtered `python-checks` / `client-checks` / `rust-checks`, and aggregates them into the single required `CI Gate` check |
-| `antispam-guard.yml` | `issue_comment` or `pull_request_review_comment` created or edited | `ubuntu-24.04` | Checks and removes malicious comments |
-| `build-linux.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Builds a portable `.tar.gz`; attaches it to the GitHub Release with `release_tag`, otherwise keeps it as a workflow artifact |
-| `pr-frontend-screenshot.yml` | `pull_request` on `main` (including body edits & labels) | `ubuntu-24.04` | Runs `.github/scripts/pr_frontend_screenshot_check.py` with read-only permissions to verify non-draft PRs touching `client/src/` or `client/index.html` include UI screenshots in the PR description (excludes test-only files; supports `no-ui-change: <reason>` or the `no-screenshot-needed` label) |
-| `tracking-issue-sync.yml` | `issues` events, `push` on `main`, or `workflow_dispatch` | `ubuntu-24.04` | Runs `.github/scripts/tracking_issue_sync.py` to keep tracking issue checklists and native sub-issues synchronized without `pull_request_target` |
-| `issue-triage-commands.yml` | `issue_comment` created on non-PR issues | `ubuntu-24.04` | Handles `/close` and `/reopen` triage commands from allowlisted maintainers on issues |
-| `build-windows.yml` | `workflow_dispatch` on `main` or `release/*` | `ubuntu-24.04`, `windows-2022` | Finalizes `CHANGELOG.md` & versions (`prepare`), builds Windows x64 packages (`build`), creates tag/delta patches/GitHub Release (`publish`), and calls Linux packaging and conditional mirror sync |
-| `sync-update-mirrors.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Uploads full zip, `.patch.zip` files, checksums, and `releases.json` to SourceForge when `sourceforge_project` is configured |
-| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `NekoMaaPetit-v*-win-x86_64.zip` to MirrorChyan (`rid: NekoMaaPetit`) on `neko520nya/NekoMaaPetit` |
-| `mirrorchyan_release_note.yml` | Automatically on release edits (`release: edited`) or via `workflow_dispatch` (by `publish` or manually) | `ubuntu-24.04` | Syncs release notes for the published tag to MirrorChyan |
+This fork keeps only two workflows; upstream's `ci.yml`, `build-windows.yml`, `build-linux.yml`, `build-macos.yml`, `architecture.yml`, `pr-frontend-screenshot.yml`, `antispam-guard.yml`, `issue-triage-commands.yml`, `tracking-issue-sync.yml`, `sync-update-mirrors.yml`, `mirrorchyan_release.yml` and `mirrorchyan_release_note.yml` were removed.
+
+| Workflow File | Trigger | Purpose |
+| --- | --- | --- |
+| `nightly-random.yml` | Daily at 18:00 UTC (02:00 Beijing time), or `workflow_dispatch` (optional `seed`) | Builds the Windows x64 runtime and source archives on `windows-2022` and replaces `NekoMaaPetit-nightly-*` on the `nightly` prerelease. `nightly` never takes part in client updates. |
+| `release.yml` | Push of a tag such as `v0.3.0-beta.9`, or `workflow_dispatch` | Verifies the tag matches `interface.json`'s `version`, runs `scripts/build.ps1 -Action Build` and `scripts/release.py package --installer skip` on `windows-2022`, then creates the GitHub Release from `ubuntu-24.04` with the matching `CHANGELOG.md` section as its body. Versions containing `-` are marked prerelease. |
+
+There is no CI workflow that runs the test suite in this fork; run the commands from "Local Verification Commands" before committing.
 
 ## Release Automation & `CHANGELOG.md`
 
-Once publication is confirmed, `publish` invokes `gh workflow run` twice with the same tag to dispatch the MirrorChyan package and release-note workflows. The downstream `linux` job automatically calls `build-linux.yml` to attach the Linux `.tar.gz` built from the prepared commit. The `mirrors` job automatically calls `sync-update-mirrors.yml` only when `prepare` detects a configured `sourceforge_project`.
+Ordinary commits and merges never start a build. A release is cut by hand:
 
-Ordinary commits and pull requests run CI but never build release installers. During day-to-day development, record user-facing changes as individual fragment files under `changelog.d/` (existing entries under `## [待发布]` in `CHANGELOG.md` remain supported and are merged automatically).
+1. `python tools/sync_upstream.py bump --version <project version> --client <client version>` updates `interface.json`, `client/package.json`, `client/src-tauri/Cargo.toml` and `client/src-tauri/Cargo.lock` together;
+2. add a `## [<project version>] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (this is what the client reads for update notes);
+3. update "Changelog of this fork" in `README.md`;
+4. commit, then `git tag v<project version>`, `git push origin <branch>:main` and `git push origin v<project version>`; `release.yml` builds and publishes the release.
 
-When ready to cut a release on `main` or a stabilization `release/*` branch (so `main` can continue accepting feature PRs during beta soak testing), trigger `Build Windows x64`:
-
-```powershell
-gh workflow run build-windows.yml --ref main
-# Optional: cut or promote a stable release on a dedicated release/* branch
-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
-```
-
-### How `scripts/publish_release.py` Manages Versions
-
-1. **No-op guard**: If `changelog.d/` has no fragments, `CHANGELOG.md` has no entries under `## [待发布]`, and the top versioned heading is already published on GitHub Releases, `prepare` sets `should_build=false` and skips compilation.
-2. **Fragment assembly & automatic version bump**: When `changelog.d/` fragments or `## [待发布]` entries exist, `prepare` merges them by category into `CHANGELOG.md` (inserting a new `## [<version>] - YYYY-MM-DD` section above the latest published version when needed), deletes consumed fragments, increments the patch version in `interface.json` (for example `0.9.5` -> `0.9.6`), bumps the three client version files (`client/package.json`, `client/src-tauri/Cargo.toml`, `client/src-tauri/tauri.conf.json`) if `client/` or compile-time embedded manifests changed since the latest published ancestor tag, and commits and pushes to the active release branch (`main` or `release/*`).
-3. **Beta-to-stable promotion rollup**: When targeting a stable version (such as `-f version=0.2.5`, without a `-beta`/`-rc` suffix) and `CHANGELOG.md` starts with contiguous prerelease sections for that version (such as `0.2.5-beta.2` and `0.2.5-beta.1`), `prepare` automatically rolls up those prerelease sections together with any new pending fragments into the new `## [0.2.5]` section (preserving historical beta sections below), enabling one-click promotion even with zero new fragments.
-4. **Retry merging**: If a previous run finalized a version heading on the release branch but failed during compilation or upload, the next run merges any new `changelog.d/` fragments or `## [待发布]` bullets by category into that unpublished version heading instead of creating duplicate version numbers.
-5. **Major/minor releases**: Either rename the top `CHANGELOG.md` heading to `## [0.10.0]` beforehand or pass `-f version=minor` / `-f version=0.10.0` to `workflow_dispatch`.
-6. **Tagging & integrity verification**: After `build` succeeds on `windows-2022`, `publish` creates tag `v{version}` pointing to the exact prepared commit SHA, rewrites relative `docs/...` links in release notes to GitHub blob URLs, uploads all archives and SHA-256 manifests, verifies remote asset hashes on GitHub, and marks the release as a pre-release.
-7. **Failure safety**: If `publish` fails midway, the incomplete GitHub Release stays in **draft** state. You can re-run the failed `publish` job on the same workflow run to resume uploading from the identical commit. If an existing tag or draft belongs to a different commit SHA, `publish` halts rather than moving tags or mixing artifacts across commits.
-8. **Keeping what this version saves**: `prepare` runs `scripts/saved_files.py`, which copies whatever is written in a new way since the last release from the shared cases into `tests/fixtures/saved/v<version>/`. Players have such files from then on, and the tests of every later version have to read them with nothing lost. The folder is only ever added to: CI reports a changed file of an earlier release. For a release without the workflow, run `python scripts/saved_files.py v<version>` by hand and commit it with the version numbers.
+Releases publish no incremental patches (`*.patch.zip`); the client always downloads the full archive. `scripts/publish_release.py` and `scripts/incremental.py` remain in the tree but are not called by any workflow here. Saved-file fixtures for a version are still added by hand with `python scripts/saved_files.py v<version>`.
 
 ## Incremental Delta Updates (`scripts/incremental.py`)
 
-During `publish`, `scripts/incremental.py` hashes every individual file inside `NekoMaaPetit-v{version}-win-x86_64.zip` and emits:
+This fork publishes no delta archives and the client always downloads the full runtime zip; the following describes `scripts/incremental.py` when invoked by hand:
 
 - `NekoMaaPetit-v{version}-update.json`: per-file SHA-256 manifest retaining file inventories for the **10 most recent baseline versions** (bootstrapped from the previous version's full runtime zip on first adoption, then chained forward from the prior manifest).
 - `NekoMaaPetit-v{target}-from-v{base}.patch.zip`: direct delta archive from each retained baseline version to `{target}`. If a delta archive is greater than or equal to the full runtime zip in size, only the full zip is published.
@@ -154,11 +136,11 @@ Mirror configuration lives in `build/update-mirrors.json` (embedded into the Rus
 
 ### Configuring SourceForge Mirror Sync
 
-When `build/update-mirrors.json` sets `"sourceforge_project"` to a non-null project slug, `sync-update-mirrors.yml` runs `scripts/sync_update_mirrors.py sourceforge` over SSH to mirror the full runtime zip, delta `.patch.zip` files, and checksums, writing root `releases.json` only after every binary asset upload succeeds (source archives and per-file `update.json` manifests stay on GitHub):
+This fork runs no mirror workflow. When `build/update-mirrors.json` sets `"sourceforge_project"` to a non-null project slug, run `python scripts/sync_update_mirrors.py sourceforge --tag v{version}` by hand to mirror the full runtime zip and checksums over SSH, writing root `releases.json` only after every binary asset upload succeeds (source archives and per-file `update.json` manifests stay on GitHub):
 
-1. Create the SourceForge project, register an upload SSH public key, and configure repository variable `SOURCEFORGE_USERNAME` plus secrets `SOURCEFORGE_SSH_KEY` and `SOURCEFORGE_KNOWN_HOSTS` (verified against official `frs.sourceforge.net` host key fingerprints).
+1. Create the SourceForge project, register an upload SSH public key, and set local environment variables `SOURCEFORGE_USERNAME`, `SOURCEFORGE_SSH_KEY` and `SOURCEFORGE_KNOWN_HOSTS` (verified against official `frs.sourceforge.net` host key fingerprints).
 2. Before shipping a client with `"sourceforge_project"` enabled, seed the current release manually with `python scripts/sync_update_mirrors.py sourceforge --tag v{version}` and verify public `releases.json` and asset downloads.
-3. If mirror upload fails after a GitHub Release succeeds, re-run `Sync update mirrors` independently without rebuilding binaries. Older historical folders on SourceForge can be pruned as needed while keeping the current version directory and root `releases.json`.
+3. If a mirror upload fails after a GitHub Release succeeds, re-run the script without rebuilding binaries. Older historical folders on SourceForge can be pruned as needed while keeping the current version directory and root `releases.json`.
 
 ### Windows native island comparison
 

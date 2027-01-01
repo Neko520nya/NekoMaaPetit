@@ -39,7 +39,7 @@ NekoMaaPetit/
 ├── licenses/               # Upstream license texts (including MaaFramework LGPL-3.0)
 ├── options/                # Global option definitions (GameKeys.json, Runtime.json)
 ├── resource/               # MaaFramework bundle: pipeline/*.json, model/, image/, i18n/
-├── scripts/                # build.ps1, release.py, publish_release.py, incremental.py, mirror sync
+├── scripts/                # build.ps1, release.py and packaging helpers
 ├── tasks/                  # Modular task & preset schemas imported by interface.json
 ├── tests/                  # Python pytest unit test suite
 ├── interface.json          # ProjectInterface v2 root manifest
@@ -52,7 +52,7 @@ NekoMaaPetit/
 
 | Component | Pinned Version | Source of Truth |
 | --- | --- | --- |
-| Target OS | Windows 10 / 11 x64 · Linux x86_64 (experimental) | `build/runtime.lock.json`, `scripts/package_linux.py` |
+| Target OS | Windows 10 / 11 x64 | `build/runtime.lock.json` |
 | Node.js | `24.13.0` | `.node-version` |
 | pnpm | `10.28.0` | `client/package.json` (`packageManager`) |
 | Rust (MSVC) | `1.99.0` | `rust-toolchain.toml` (`Cargo.lock`, `--locked`) |

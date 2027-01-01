@@ -91,59 +91,29 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions 工作流一览
 
-工作流定义见 [`.github/workflows/`](https://github.com/neko520nya/NekoMaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
+本分支只保留两个工作流；上游的 `ci.yml`、`build-windows.yml`、`build-linux.yml`、`build-macos.yml`、`architecture.yml`、`pr-frontend-screenshot.yml`、`antispam-guard.yml`、`issue-triage-commands.yml`、`tracking-issue-sync.yml`、`sync-update-mirrors.yml`、`mirrorchyan_release.yml`、`mirrorchyan_release_note.yml` 均已移除。
 
-| 工作流文件 | 触发条件 | 用途与对 PR 的影响 |
+| 工作流文件 | 触发条件 | 用途 |
 | --- | --- | --- |
-| `ci.yml` | 向 `main` 提 PR 或推送 | `CI Gate` 汇总路径检测、预检和按路径选中的测试。必跑作业失败或跳过都会使门禁失败。 |
-| `architecture.yml` | 向 `main` 提 PR、推送或手动运行 | 独立运行 `deslop-please` 和 Ruff。发现问题只报告，扫描失败或报告格式异常会使 Architecture 失败。 |
-| `pr-frontend-screenshot.yml` | 面向 `main` 的 PR，且改动命中 `client/src/**`、`client/index.html`、本工作流或 `.github/scripts/pr_frontend_screenshot_check.py`；事件包括新建、编辑、重新打开、转为待评审、更新提交或增删标签 | 独立检查前端截图。缺少截图且无豁免时检查失败。`__tests__`、`__mocks__`、测试文件和 `*.d.ts` 不计入界面改动。草稿 PR 与无 UI 变更由检查脚本返回 `PASS`。 |
-| `antispam-guard.yml` | 新建或编辑 Issue 评论、PR 会话评论或行内评审评论 | 检测并移除恶意评论，不参与合并检查。 |
-| `issue-triage-commands.yml` | 新建 Issue 评论，排除 PR | 执行白名单维护者的 `/close`、`/reopen`，不参与合并检查。 |
-| `tracking-issue-sync.yml` | Issue 新建、编辑（跳过机器人编辑）、关闭或重开，推送到 `main` 或手动运行 | 同步追踪帖、子议题与复选框，不参与合并检查。 |
-| `build-windows.yml` | 在默认分支、`main` 或 `release/*` 手动运行 | 定稿版本、构建 Windows x64 包并发布，非 PR 检查。 |
-| `build-linux.yml` | 由其他工作流调用或手动运行 | 构建 Linux x86_64 便携包，可追加到指定 Release，非 PR 检查。 |
-| `build-macos.yml` | 由其他工作流调用或手动运行 | 构建 macOS ARM64 的 `.dmg` 和 `.zip`，支持备用运行器和延迟重试，非 PR 检查。 |
-| `sync-update-mirrors.yml` | 由其他工作流调用或手动运行 | 启用 SourceForge 时同步附件与版本索引，非 PR 检查。 |
-| `mirrorchyan_release.yml` | 发版流程派发或手动运行 | 将 Windows x64 运行包上传至 Mirror酱，非 PR 检查。 |
-| `mirrorchyan_release_note.yml` | 工作流派发、手动运行或编辑标签以 `v` 开头的 Release | 同步 Mirror酱更新说明，非 PR 检查。 |
+| `nightly-random.yml` | 每天 UTC 18:00（北京时间 02:00）定时，或手动 `workflow_dispatch`（可传 `seed`） | 在 `windows-2022` 构建 Windows x64 运行包与源码包，产物以 `NekoMaaPetit-nightly-*` 覆盖上传到 `nightly` 预发布。`nightly` 不参与客户端更新。 |
+| `release.yml` | 推送形如 `v0.3.0-beta.9` 的 tag，或手动 `workflow_dispatch` | 校验 tag 与 `interface.json` 的 `version` 一致；在 `windows-2022` 执行 `scripts/build.ps1 -Action Build` 与 `scripts/release.py package --installer skip`；由 `ubuntu-24.04` 用 `CHANGELOG.md` 里该版本的段落作为正文创建 GitHub Release。版本号带 `-` 时标为预发布。 |
 
-`ci.yml` 的 `changes` 根据路径选择作业。`preflight` 始终校验源码清单，按需检查 `.github/` 下的 YAML 和文档与 MCP 契约。未命中路径的 Python、前端和 Rust 作业允许跳过。Architecture 和截图检查独立于 `CI Gate`。
-
-`Python & Manifest Checks` 在常规 `ty check` 通过后另报两类警告。Actions 摘要按规则计数，展开「Report Python condition warnings」可查文件和行号。警告本身不影响门禁，类型错误或命令失败仍会使作业失败。
-
-- `redundant-condition-strict` 提示条件可能恒真或恒假。截图期间用户可能停止任务，应保留截图后的 `runtime.stopped` 检查。
-- `truthiness-test-of-none-union` 提示判断可能混淆 `None` 与其他假值。若超时值 `0` 表示立即超时，`None` 表示采用默认值，应显式判断 `is None`。
-
-按文件复现命令和架构报告处理方法见[贡献指南](contributing.md#设计约定与架构报告)。
+本分支没有自动跑测试的 CI 工作流，提交前请在本地执行「本地测试与校验命令」一节列出的命令。
 
 ## GitHub 发布流程与版本定稿规则
 
-`prepare` 定稿并确认需要构建后，Windows 和 macOS 并行构建。`publish` 确认发布后派发 Mirror酱工作流，`linux` 开始构建 Linux 包，`macos-publish` 将构建成功的 macOS 包追加到同一 Release。配置了 `sourceforge_project` 时，`mirrors` 在 `publish` 成功后调用 `sync-update-mirrors.yml`。
+日常开发提交与合并不触发构建。发版按下面的顺序手工完成：
 
-日常开发提交与合并只同步源码，不自动发版。开发者将用户可见的改动作为独立碎片文件累积在 `changelog.d/` 目录下（同时兼容历史上已写入 `CHANGELOG.md` 顶部 `## [待发布]` 的条目）。需要发布新版本时，可在 `main` 或独立的 `release/*` 分支（例如 `release/0.2.5`，便于公测封版期间 `main` 继续合入新 PR）手动触发 `Build Windows x64` 工作流：
+1. `python tools/sync_upstream.py bump --version <项目版本> --client <客户端版本>`：同时改 `interface.json`、`client/package.json`、`client/src-tauri/Cargo.toml` 与 `client/src-tauri/Cargo.lock`；
+2. 在 `CHANGELOG.md` 顶部写 `## [<项目版本>] - YYYY-MM-DD` 段落（客户端更新时读的就是它）；
+3. 同步更新 `README.md` 的「本分支更新日志」；
+4. 提交后 `git tag v<项目版本>`，`git push origin <分支>:main` 与 `git push origin v<项目版本>`，`release.yml` 会构建并创建 Release。
 
-```powershell
-# 在 main 自动按小版本号递增（如 0.9.5 -> 0.9.6）
-gh workflow run build-windows.yml --ref main
-
-# 或在独立发布分支上发公测 / 正式版（如从 v0.2.5-beta.1 切出 release/0.2.5 并挑选修复）
-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
-```
-
-若希望发布大版本（如 `0.10.0`），除了传 `-f version=...` 外，也可以提前把 `CHANGELOG.md` 顶部的章节标题改为 `## [0.10.0]`。`scripts/publish_release.py` 按以下规则处理版本与异常恢复：
-
-1. **空发版短路**：若 `changelog.d/` 无待发布碎片、`CHANGELOG.md` 没有 `## [待发布]` 内容且顶部版本已在 GitHub Releases 公开，`prepare` 任务直接输出 `should_build=false` 并跳过后续构建。
-2. **碎片汇总与双轨版本号联动递增**：存在 `changelog.d/` 碎片或 `## [待发布]` 内容时，`prepare` 自动将碎片按分类汇总进 `CHANGELOG.md`（若原顶部已有已发布版本则自动插入新版本章节）并删除已消费的碎片文件，自动递增 `interface.json` 的项目版本号；同时检查自最近已发布的祖先版本标签以来 `client/`（及编译期内嵌清单）是否有变更，若有变更则同步递增 `client/package.json`、`client/src-tauri/Cargo.toml` 和 `client/src-tauri/tauri.conf.json` 的客户端版本号，提交并推送到当前触发的发布分支（`main` 或 `release/*`）。
-3. **公测版转正式版自动汇总**：当目标版本为正式版（如 `-f version=0.2.5`，不含 `-beta`/`-rc` 后缀）且 `CHANGELOG.md` 顶部紧邻同系列预发布章节（如 `0.2.5-beta.1`、`0.2.5-beta.2`）时，`prepare` 会自动把这些预发布章节与新增碎片按分类去重合并进新的正式版章节（同时保留历史预发布章节），即使没有新增碎片也可一键转正。
-4. **未公开版本续接**：若上一次运行已完成版本定稿提交，但后续 Windows 编译或上传失败导致该版本尚未公开，下次触发工作流时会把新补充的 `changelog.d/` 碎片或 `## [待发布]` 条目按分类并入该未公开版本，不会在 `CHANGELOG.md` 中产生重复的版本标题。
-5. **哈希核验与草稿保护**：`publish` 阶段将更新说明里的 `docs/...` 相对路径重写为 GitHub blob 绝对链接，创建指向本次构建提交的 `v<版本号>` 标签，上传所有产物到草稿 Release，逐个比对 GitHub 远端附件哈希无误后才将 Release 公开（默认标为预发布）。
-6. **失败重跑边界**：若上传中途网络中断，附件不完整的 Release 会保留为草稿（Draft），维护者可直接在原工作流运行页重跑失败的 `publish` 任务以同一提交恢复上传。若同名标签或草稿已归属其他提交，发布脚本会立即拒绝覆盖，防止移动已存在的标签或混拼不同提交的二进制附件；此时应重跑原构建或递增版本号发布新提交。同一版本已公开时保留原有标签与附件。
-7. **留下这一版存的文件**：`prepare` 用 `scripts/saved_files.py` 把存档里这一版才有的写法，从用例抄进 `tests/fixtures/saved/v<版本号>/`。玩家手里从此有这样的存档，以后每一版的测试都要把它们读出来，一样不少。这个目录只增不改，改了已有版本的文件 CI 会报。不经工作流发版时，手动运行 `python scripts/saved_files.py v<版本号>`，和版本号一起提交。
+发版不生成增量补丁包（`*.patch.zip`），客户端始终下载完整运行包。`scripts/publish_release.py`、`scripts/incremental.py` 仍留在仓库中，但本分支的工作流不再调用它们。存档用例的版本目录用 `python scripts/saved_files.py v<版本号>` 手工补充并提交。
 
 ## 增量补丁机制（`scripts/incremental.py`）
 
-为减少用户在线更新的下载体积，发布任务调用 `scripts/incremental.py` 基于完整运行包生成文件级差分补丁：
+本分支不发布增量补丁，客户端每次下载完整运行包；下面说明的是 `scripts/incremental.py` 被手动调用时的行为：
 
 - **生成产物**：随 Release 额外发布逐文件快照清单 `NekoMaaPetit-v<版本>-update.json` 与直达增量包 `NekoMaaPetit-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
 - **最近 10 版单跳直达**：版本清单保留最近 `HISTORY_LIMIT = 10` 个历史版本的文件 SHA-256 快照，分别为每个起始版本打包一步直达当前版的 `.patch.zip`（内含变更/新增文件以及 `changes.json` 删除清单）。首次接入时从上一版完整运行包建立基准，后续直接复用上一版的 `-update.json`。若某个起始版本算出的增量包体积不小于完整运行包，则自动舍弃该增量包，仅保留完整包。
@@ -161,12 +131,12 @@ gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
 
 ### SourceForge 镜像配置与同步流程
 
-GitHub Release 公开后，可通过独立的 `Sync update mirrors` 工作流（`sync-update-mirrors.yml`）将完整运行包、增量补丁包和 `SHA256SUMS.txt` 同步至 SourceForge，所有二进制附件全部上传成功后才最后更新根目录的 `releases.json`（源码包 `*-source.zip` 与逐文件快照 `*-update.json` 仅保留在 GitHub）。同步中途失败时可单独重跑该工作流。
+本分支不运行镜像同步工作流；GitHub Release 公开后，需要时手动执行 `python scripts/sync_update_mirrors.py sourceforge --tag v<版本>`，把完整运行包与 `SHA256SUMS.txt` 同步至 SourceForge，所有二进制附件全部上传成功后才最后更新根目录的 `releases.json`（源码包 `*-source.zip` 与逐文件快照 `*-update.json` 仅保留在 GitHub）。
 
 维护者在仓库启用 SourceForge 镜像的标准步骤：
 
 1. 在 SourceForge 创建项目并登记上传专用 SSH 公钥，将项目标识填入 `build/update-mirrors.json` 的 `sourceforge_project` 字段（尚未开通镜像时保持为 `null`，工作流会自动跳过）。
-2. 在 GitHub 仓库 Settings 中配置变量 `SOURCEFORGE_USERNAME`（保存上传用户名），并配置两个 Actions Secrets：`SOURCEFORGE_SSH_KEY`（SSH 私钥）与 `SOURCEFORGE_KNOWN_HOSTS`（核对过官方指纹的 `frs.sourceforge.net` 主机密钥）。
+2. 在本地环境变量里配置 `SOURCEFORGE_USERNAME`（上传用户名）、`SOURCEFORGE_SSH_KEY`（SSH 私钥）与 `SOURCEFORGE_KNOWN_HOSTS`（核对过官方指纹的 `frs.sourceforge.net` 主机密钥）。
 3. 首次启用时，先在本地或工作流运行 `python scripts/sync_update_mirrors.py sourceforge --tag v<当前版本>` 完成存量版本附件同步，核对公开可访问的 `releases.json` 与附件哈希无误后，再发布内嵌了新 `build/update-mirrors.json` 的新版客户端。托管端的历史旧版本目录可按需清理，只需保留当前活跃版本目录和根目录的 `releases.json`。
 
 ### Windows 原生灵动岛对照

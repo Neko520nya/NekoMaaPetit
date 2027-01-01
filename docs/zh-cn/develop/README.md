@@ -43,7 +43,7 @@ NekoMaaPetit/
 |           `-- system/                 # HDR 截图、鼠标守护、凭据库、读写文件
 |-- ai/                       # 用户首次配置引导技能（skills/nekomaapetit-setup/）与弃用 mcp_server.py 垫片
 |-- build/                    # 运行时依赖锁、OCR 模型哈希锁与在线更新镜像配置
-|-- scripts/                  # PowerShell 构建入口、源码校验、增量补丁与发布同步脚本
+|-- scripts/                  # PowerShell 构建入口、打包与校验脚本
 |-- tests/                    # Python pytest 单元测试套件
 |-- docs/                     # 双语文档树（zh-cn/、en-us/）、共享截图（images/）与 nav.json
 `-- licenses/                 # 上游开源组件许可证原文
@@ -55,7 +55,7 @@ NekoMaaPetit/
 
 | 组件 | 锁定版本 | 锁定位置 | 说明 |
 | --- | --- | --- | --- |
-| 目标平台 | Windows 10 / 11 x64 · Linux x86_64（实验性支持） | `build/runtime.lock.json`、`scripts/package_linux.py` | Win32 控制器、WGC 截图与 `WH_MOUSE_LL` 钩子依赖 Windows API |
+| 目标平台 | Windows 10 / 11 x64 | `build/runtime.lock.json` | Win32 控制器、WGC 截图与 `WH_MOUSE_LL` 钩子依赖 Windows API |
 | Node.js | `24.13.0` | `.node-version` | `scripts/build.ps1` 构建前端前强制核对主次补丁版本 |
 | pnpm | `10.28.0` | `client/package.json` (`packageManager`) | CI 使用 `pnpm/action-setup`，本地使用 `pnpm` 并执行 `--frozen-lockfile` |
 | Rust 工具链 | `1.99.0` (MSVC) | `rust-toolchain.toml` | Tauri 桌面端构建启用 `Cargo.lock` 与 `--locked` |

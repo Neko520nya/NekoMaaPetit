@@ -44,7 +44,7 @@
 
 ## 架构检查
 
-面向 main 的 PR 和 main 上的推送都会运行 [Architecture 工作流](.github/workflows/architecture.yml)。检查结果暂不阻塞合并，扫描失败或报告格式异常会让任务失败。Actions 摘要按规则统计，完整 JSON 报告可从 architecture 构件下载。
+本分支不运行架构检查工作流；需要时在本地跑 `tests/test_layers.py` 等分层测试。
 
 ### Python 函数复杂度
 
