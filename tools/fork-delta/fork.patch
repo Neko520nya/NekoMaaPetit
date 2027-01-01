@@ -363,12 +363,26 @@ index 00000000..0258b9b1
 +            --notes-file release-notes.md \
 +            "${EXTRA[@]}"
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 5af1dcc4..dc3feb23 100644
+index 5af1dcc4..296fdccc 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,5 +1,31 @@
+@@ -1,5 +1,45 @@
  # 更新日志
  
++## [0.3.0-beta.9] - 2027-01-01
++
++新年快乐！
++
++### ✨ 新功能
++
++- 合并上游 MaaPetit 0.3.0-beta.6 的 6 个提交（至 32071e6d）：设置里新增 Windows 鼠标残影的可选兼容截图模式；导航识别越南语地图，返海定位失败时安全关闭地图；友邻送礼按家具分类调整低成本赠礼的滚动上限，并补充判定说明、区分「不喜欢」造成的阻塞；发版公告卡改为双栏高密度版本。
++
++### 🐛 修复
++
++- 移除与上游重复的钓鱼统计辅助函数，修复导航与统计模块之间的循环依赖。
++- 删除合并时遗留的过期测试（引用了上游已删除的 `agent.next` 模块）。
++- 文档改为当前分支的真实情况：只保留每日构建与正式发版两个工作流，发版按 `CHANGELOG.md` 段落创建 Release，不发布增量补丁包与 Linux 包。
++
 +## [0.3.0-beta.8] - 2026-12-31
 +
 +### ✨ 新功能
@@ -434,10 +448,10 @@ index 00000000..3113d960
 +The modified work remains licensed under AGPL-3.0-only; see `LICENSE`.
 +Corresponding source: https://github.com/neko520nya/NekoMaaPetit
 diff --git a/README.en.md b/README.en.md
-index 088eb71d..fe98dc04 100644
+index 088eb71d..ae795bae 100644
 --- a/README.en.md
 +++ b/README.en.md
-@@ -17,15 +17,58 @@
+@@ -17,15 +17,65 @@
  
  Built on MaaFramework and local vision models for *Petit Planet*: daily reward claims, 3D beacon navigation, multi-scenario auto-fishing, safe auto-cooking, 12 resident exploration helpers, Windows HDR tone-mapped capture, and a six-in-one offline handbook & planning suite covering crops & compost, flower hybridizing, cooking recipes, neighbors, creatures, and Starsea islands.
  
@@ -475,6 +489,13 @@ index 088eb71d..fe98dc04 100644
 +
 +## Changelog of this fork
 +
++### 0.3.0-beta.9 · 2027-01-01
++
++Happy New Year!
++
++- Merged upstream MaaPetit 0.3.0-beta.6 (6 commits): an optional compatibility capture mode for Windows mouse ghosting in Settings, Vietnamese map detection in navigation, adjusted low-cost gifting scroll limits and clearer gifting rules for neighbors, and a denser two-column release announcement card.
++- Removed duplicated code and stale tests left over from the merge; the docs now describe this fork's two workflows and manual release flow.
++
 +### 0.3.0-beta.8 · 2026-12-31
 +
 +- Merged the 21 upstream MaaPetit commits from 2026-12-31: daily checklist page, auto gifting in the resident assist, item name labels and inventory hints, trusted public Origin reverse proxy for the web UI, wishlist, gift recommendations, handbook grouping, cooking mastery, flower collection state and more; every change of this fork is kept.
@@ -499,7 +520,7 @@ index 088eb71d..fe98dc04 100644
  
  ## ⚠️ Disclaimer & Risk Notice
  
-@@ -37,7 +80,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +87,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **Intended Use**: This project (NekoMaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
  2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
@@ -508,7 +529,7 @@ index 088eb71d..fe98dc04 100644
  4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
  
  > [!CAUTION]
-@@ -54,17 +97,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
+@@ -54,17 +104,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
  
  | Platform | Download | Notes |
  | --- | --- | --- |
@@ -529,7 +550,7 @@ index 088eb71d..fe98dc04 100644
  
  ## Features at a Glance
  
-@@ -127,7 +170,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
+@@ -127,7 +177,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
  
  ## Documentation
  
@@ -538,7 +559,7 @@ index 088eb71d..fe98dc04 100644
  
  [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
  
-@@ -218,8 +261,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
+@@ -218,8 +268,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
  **Special thanks to [Bugu Tunes / Tingpu (xingbugudi-music-tool)](https://github.com/Yun-19999/xingbugudi-music-tool).** The Auto Music (tiles/instruments) workbench draws on the lead-melody tracking, key inference, and rhythm transcription ideas in Tingpu v2.1.0, and integrates the [Bugu Tunes public song catalog](https://bugu-tunes.yixiaojiu.top/): players can search public scores in-app by title, instrument, and difficulty and import them with one click. Thank you to the Bugu Tunes and Tingpu authors, and to every community member who has contributed a score!
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
@@ -549,10 +570,10 @@ index 088eb71d..fe98dc04 100644
  - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
  
 diff --git a/README.md b/README.md
-index 98f66c3f..aff767e9 100644
+index 98f66c3f..ff7ef847 100644
 --- a/README.md
 +++ b/README.md
-@@ -17,15 +17,62 @@
+@@ -17,15 +17,69 @@
  
  基于图像识别与 MaaFramework 构建，覆盖《星布谷地》日常领奖、3D 自动寻路、多场景自动钓鱼、常驻探索辅助，以及农作物、花朵杂交、料理食谱、友邻、生物与星海六合一离线手册与规划工作台。
  
@@ -590,6 +611,13 @@ index 98f66c3f..aff767e9 100644
 +
 +## 本分支更新日志
 +
++### 0.3.0-beta.9 · 2027-01-01
++
++新年快乐！
++
++- 合并上游 MaaPetit 0.3.0-beta.6 的 6 个提交：设置里新增 Windows 鼠标残影的兼容截图模式，导航支持越南语地图，友邻送礼的低成本赠礼上限与判定说明调整，发版公告卡改为双栏高密度。
++- 清理合并遗留的重复代码与过期测试；文档改为本分支实际的工作流与发版流程。
++
 +### 0.3.0-beta.8 · 2026-12-31
 +
 +- 合并上游 MaaPetit 在 2026-12-31 的 21 个提交：每日清单页、常驻辅助自动赠礼、常驻辅助物品名标签与库存提示、网页端可信公共 Origin 反向代理、愿望单、礼物推荐、图鉴分组、烹饪熟练度、花朵收集状态等；本分支的改动全部保留。
@@ -618,7 +646,7 @@ index 98f66c3f..aff767e9 100644
  
  ## ⚠️ 免责声明与风险提示
  
-@@ -37,7 +84,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +91,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **用途声明**：本项目（NekoMaaPetit）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
  2. **版权归属**：本项目所涉及的游戏画面、文本、图标及相关素材的著作权均归游戏开发商与运营商所有。本项目为第三方开源项目，与《星布谷地》官方运营团队没有任何关联。
@@ -627,7 +655,7 @@ index 98f66c3f..aff767e9 100644
  4. **风险自担**：请合理使用辅助工具，并遵守《星布谷地》相关用户协议与法律法规。由于使用本项目可能导致的任何风险（包括但不限于账号异常、功能限制、收益追缴、游戏封禁、误操作损耗物品或设备问题等），均需由使用者自行评估并承担，本项目开发者及贡献者不承担任何形式的责任。
  
  > [!CAUTION]
-@@ -54,17 +101,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -54,17 +108,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  | 系统 | 下载 | 说明 |
  | --- | --- | --- |
@@ -648,7 +676,7 @@ index 98f66c3f..aff767e9 100644
  
  ## 功能一览
  
-@@ -126,7 +171,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -126,7 +178,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  ## 文档导航
  
@@ -657,7 +685,7 @@ index 98f66c3f..aff767e9 100644
  
  - **使用文档**：[手册导览](docs/zh-cn/manual/README.md) · [快速开始](docs/zh-cn/manual/quick-start.md) · [连接与 HDR](docs/zh-cn/manual/connection.md) · [日常与寻路](docs/zh-cn/manual/features/daily.md) · [自动钓鱼](docs/zh-cn/manual/features/fishing.md) · [自动做菜](docs/zh-cn/manual/features/cooking.md) · [常驻辅助](docs/zh-cn/manual/features/resident-assist.md) · [规划工作台](docs/zh-cn/manual/features/workbenches.md) · [设置与更新](docs/zh-cn/manual/settings.md) · [AI 助手](docs/zh-cn/manual/ai-assistant.md) · [常见问题](docs/zh-cn/manual/faq.md)
  - **协议规范**：[协议总览](docs/zh-cn/protocol/README.md)（`interface.json` 任务配置、Pipeline 节点与模型约定、本地 stdio MCP 工具协议）
-@@ -219,8 +264,7 @@ flowchart LR
+@@ -219,8 +271,7 @@ flowchart LR
  **特别致谢：[布谷小调 / 听谱（xingbugudi-music-tool）](https://github.com/Yun-19999/xingbugudi-music-tool)**。本项目的自动音乐（地砖/乐器）工作台参考了听谱 v2.1.0 的主旋律跟踪、调性拟合与节奏转谱思路，并接入[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/)：玩家可以在应用内按曲名、乐器和难度搜索，并一键导入公开曲谱。感谢布谷小调与听谱的作者，以及每一位为曲库贡献乐谱的编谱者！
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
@@ -689,7 +717,7 @@ index b3918584..ea786923 100644
  项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
  
 diff --git a/client/package.json b/client/package.json
-index b68da2a6..915b3b15 100644
+index b68da2a6..42d71cd3 100644
 --- a/client/package.json
 +++ b/client/package.json
 @@ -1,7 +1,7 @@
@@ -697,12 +725,12 @@ index b68da2a6..915b3b15 100644
    "name": "nekomaapetit-client",
    "private": true,
 -  "version": "2.7.1-nekomaapetit.37",
-+  "version": "2.7.1-nekomaapetit.39",
++  "version": "2.7.1-nekomaapetit.40",
    "type": "module",
    "scripts": {
      "dev": "vite",
 diff --git a/client/src-tauri/Cargo.lock b/client/src-tauri/Cargo.lock
-index 092dd9d7..aec343d1 100644
+index 092dd9d7..bc9e8353 100644
 --- a/client/src-tauri/Cargo.lock
 +++ b/client/src-tauri/Cargo.lock
 @@ -3068,7 +3068,7 @@ dependencies = [
@@ -710,7 +738,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-account"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "chrono",
   "log",
@@ -719,7 +747,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-aggregator"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "axum",
   "chrono",
@@ -728,7 +756,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-app"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "axum",
   "chrono",
@@ -737,7 +765,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-assets"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "image",
   "sha2",
@@ -746,7 +774,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-config"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -755,7 +783,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-core"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -764,7 +792,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-credentials"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "security-framework 3.5.1",
   "windows 0.61.3",
@@ -773,7 +801,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-daemon"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "chrono",
   "clap",
@@ -782,7 +810,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-game-time"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "chrono",
  ]
@@ -790,7 +818,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-hdr"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "libloading 0.8.9",
   "log",
@@ -799,7 +827,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-island"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "chrono",
   "nekomaapetit-game-time",
@@ -808,7 +836,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-maa"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -817,7 +845,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-notification"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -826,7 +854,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-platform"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "log",
   "winsafe",
@@ -835,7 +863,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-routes"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "nekomaapetit-storage",
   "serde_json",
@@ -844,7 +872,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-storage"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "serde_json",
  ]
@@ -852,7 +880,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-telemetry"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "image",
   "log",
@@ -861,7 +889,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-update"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "bytes",
   "flate2",
@@ -870,7 +898,7 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "nekomaapetit-web"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "axum",
   "base64 0.22.1",
@@ -879,23 +907,31 @@ index 092dd9d7..aec343d1 100644
  [[package]]
  name = "neko"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  dependencies = [
   "base64 0.22.1",
   "chrono",
 diff --git a/client/src-tauri/Cargo.toml b/client/src-tauri/Cargo.toml
-index 90d5c304..3570f87b 100644
+index 90d5c304..d06821c0 100644
 --- a/client/src-tauri/Cargo.toml
 +++ b/client/src-tauri/Cargo.toml
-@@ -70,7 +70,7 @@ winsafe = "0.0.28"
+@@ -70,13 +70,13 @@ winsafe = "0.0.28"
  zip = "7.2.0"
  
  [workspace.package]
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.39"
++version = "2.7.1-nekomaapetit.40"
  
  [package]
  name = "neko"
+ version.workspace = true
+-description = "NekoMaaPetit desktop client for Petit Planet automation, based on NEKO"
+-authors = ["NekoMaaPetit contributors"]
++description = "NekoMaaPetit desktop client for Petit Planet automation, based on MXU"
++authors = ["NekoMaaPetit contributors", "MaaPetit contributors"]
+ edition = "2021"
+ 
+ # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 diff --git a/client/src-tauri/build.rs b/client/src-tauri/build.rs
 index 2e0e409c..8a01beeb 100644
 --- a/client/src-tauri/build.rs
@@ -5428,7 +5464,7 @@ index 30b6fc0e..4624ef88 100644
  3. 您主动勾选本协议并点击确认后，本协议对您与开发组生效，作为您使用官方发行包中的自动化操作功能及开发组配套服务的使用条件。如有疑问，可以在确认前要求开发组说明。您可以拒绝并退出本次引导；仅接收或运行未修改开源代码的权利适用第二条。**阅读隐私政策、确认风险或同意本协议，均不构成对可选遥测及数据上传的授权。**
  4. 您应具备与使用行为相适应的民事行为能力。未成年人请与监护人共同阅读，并在依法需要时取得监护人同意。涉及不满十四周岁未成年人个人信息的，适用隐私政策第七条及依法制定的专门保护规则。
 diff --git a/interface.json b/interface.json
-index 3ad4933b..509cc0d4 100644
+index 3ad4933b..cbe3997c 100644
 --- a/interface.json
 +++ b/interface.json
 @@ -10,26 +10,12 @@
@@ -5436,7 +5472,7 @@ index 3ad4933b..509cc0d4 100644
    "name": "NekoMaaPetit",
    "label": "NekoMaaPetit",
 -  "version": "0.3.0-beta.6",
-+  "version": "0.3.0-beta.8",
++  "version": "0.3.0-beta.9",
    "welcome": "$interface.welcome",
    "description": "$interface.description",
    "contact": "$interface.contact",
@@ -6645,127 +6681,6 @@ index 6b251988..4fa76a5f 100644
  
  @cache
  def tracked() -> tuple[str, ...]:
-diff --git a/tests/test_cooking_auto_cook.py b/tests/test_cooking_auto_cook.py
-index 3cfd25a3..5ffddc56 100644
---- a/tests/test_cooking_auto_cook.py
-+++ b/tests/test_cooking_auto_cook.py
-@@ -2559,6 +2559,116 @@ class RefilledByTheGameTest(unittest.TestCase):
-         self.assertEqual(self.fills[0], 1)
- 
- 
-+class RefilledByTheGameTest(unittest.TestCase):
-+    """What the game fills a slot with again after a round, and when its list has to be opened."""
-+
-+    def test_a_round_is_taken_off_the_fullest_stack_of_the_level(self):
-+        from nekomaapetit.agent.next.l3.cooking_slots import Survey
-+
-+        # 彩石鳑鲏 on the recording: 11:08:39 and, 6 rounds of the game's own refill later, 11:09:30.
-+        reading = Survey(3, ((3, 2, 11), (2, 2, 41), (1, 2, 35), (1, 2, 84), (1, 2, 84), (1, 2, 79)))
-+        for _ in range(6):
-+            reading = reading.after(1, 2, 5)
-+        self.assertCountEqual(reading.stacks, [(3, 2, 11), (2, 2, 41), (1, 2, 35), (1, 2, 74), (1, 2, 74), (1, 2, 69)])
-+        # Less than a round in each: it goes on in the next.
-+        reading = Survey(3, ((1, 2, 4), (1, 2, 4), (1, 2, 4), (2, 2, 41))).after(1, 2, 5)
-+        self.assertCountEqual(reading.stacks, [(1, 2, 3), (1, 2, 4), (2, 2, 41)])
-+
-+    def cook(self, *salmon, other="黄脚立", portions=38, names=None, reserve=Reserve(), unread=None, read=False):
-+        """鲑鱼 in the first slot, from ``salmon`` stacks (stars, owned). The number of the 1★ ones does not
-+        read from round ``unread`` on. ``read``: the list is read before the cook, as for a plan."""
-+        fish = {(68 * column, 196): ("鲑鱼", stars, 0, owned) for column, (stars, owned) in enumerate(salmon, 3)}
-+        perch = (204, 265)
-+        kitchen = RefillingKitchen({**fish, perch: ("黄脚立", 1, 0, 99)}, [next(iter(fish))] * 5, [perch] * 5)
-+        choice = dataclasses.replace(ChooseIngredientTest.CHOICE, reserve=reserve)
-+        names = names or [choice.candidates] * 2
-+        kitchen.takes = dict(zip((kitchen.SLOT, kitchen.OTHER), names))
-+        choices = [choice]
-+        if other:
-+            choices.append(dataclasses.replace(choice, index=1, name=other,
-+                                               reserve=reserve if other == choice.name else Reserve()))
-+        if unread is not None:
-+            cells = kitchen.cells
-+            kitchen.cells = lambda *args, **kwargs: [
-+                dataclasses.replace(cell, count=None) if cell.name == "鲑鱼" and cell.stars == 1 and kitchen.starts >= unread
-+                else cell for cell in cells(*args, **kwargs)]
-+        selected = SlotMacros(kitchen, kitchen).survey_selected(choices, {"鲑鱼"}) if read else None
-+        run = KitchenMacros(kitchen).cook(max_portions=portions, wait_for_menu=False, choices=choices, slot_names=names,
-+                                          selected=selected)
-+        self.assertEqual((run.stop_reason, run.portions), ("portions_reached", portions), kitchen.logs)
-+        self.logs = kitchen.logs
-+        self.fills = [sum(line == f"正在为第 {slot} 格选择「{name}」。" for line in kitchen.logs)
-+                      for slot, name in ((1, "鲑鱼"), (2, other))]
-+        return [owned for name, stars, _, owned in kitchen.stacks.values() if name == "鲑鱼"]
-+
-+    def test_the_slot_is_let_be_from_stack_to_stack(self):
-+        left = self.cook((1, 13), (1, 11), (1, 19), (2, 30))
-+        self.assertEqual((sum(left[:3]), left[3]), (5, 30))
-+        self.assertEqual(self.fills, [1, 1])
-+
-+    def test_the_level_running_out_is_filled_by_hand(self):
-+        """38 of 38: the last round needs 3, and the game has put 2★ ones on top of them."""
-+        self.assertEqual(self.cook((1, 13), (1, 6), (1, 19), (2, 30)), [0, 0, 0, 30])
-+        self.assertEqual(self.fills, [2, 1])
-+
-+    def test_a_higher_level_is_filled_by_hand_every_round_while_there_is_a_lower_one(self):
-+        """花鳅 on the recording: 25 2★ ones were to be used, and 20 1★ ones went instead."""
-+        for reserve in (Reserve(stars=(2,)), Reserve(keep=(0, -1, 0, 0)), Reserve(keep=(0, 186, 0, 0))):
-+            with self.subTest(reserve=reserve):
-+                self.assertEqual(self.cook((3, 9), (2, 25), (1, 87), (1, 99), portions=25, reserve=reserve), [9, 0, 87, 99])
-+                self.assertEqual(self.fills, [5, 1])
-+                self.assertEqual(sum("游戏续料会先拿它们，所以每轮都要重新放一次 2★ 的" in line for line in self.logs), 1)
-+        self.assertEqual(self.cook((3, 9), (2, 25), portions=25, reserve=Reserve(stars=(2,))), [9, 0])
-+        self.assertEqual(self.fills, [1, 1])  # none lower: let be
-+        for lower in ((1, 87), (2, 25)):  # 3★ just the same, over 1★ and over 2★ ones
-+            with self.subTest(lower=lower):
-+                self.assertEqual(self.cook((3, 14), lower, portions=14, reserve=Reserve(stars=(3,))), [0, lower[1]])
-+                self.assertEqual(self.fills, [3, 1])
-+
-+    def test_a_lower_level_is_there_whether_its_number_reads_or_not(self):
-+        for unread, read in ((0, False), (0, True), (2, False)):  # from the start, or in a later round only
-+            with self.subTest(unread=unread, read=read):
-+                self.assertEqual(self.cook((3, 9), (2, 25), (1, 87), (1, 99), portions=25, reserve=Reserve(stars=(2,)),
-+                                           unread=unread, read=read), [9, 0, 87, 99])
-+                self.assertEqual(self.fills, [5, 1])
-+
-+    def test_a_level_that_runs_out_on_the_books_is_looked_for_again(self):
-+        """Nobody sees which units go from a slot that holds two star levels, so both are charged with them. With
-+        that the last 1★ one was off the reading made for the plan while it was still there: the 2★ ones passed
-+        for the lowest level, the slot was left to the game, and the one that was to be left went first."""
-+        for salmon, keep, left in ((((2, 60), (1, 3)), (0, 1, 0, 0), [32, 1]),
-+                                   (((3, 60), (1, 4), (2, 4)), (0, 1, 1, 0), [36, 1, 1])):
-+            with self.subTest(salmon=salmon):
-+                self.assertEqual(self.cook(*salmon, portions=30, reserve=Reserve(keep=keep), read=True), left)
-+                self.assertEqual(self.fills, [6, 1])
-+
-+    def test_a_reading_says_how_much_there_is_at_least(self):
-+        from nekomaapetit.agent.next.l3.cooking_slots import Survey, take_off
-+
-+        for count in (None, 0):  # it did not read, or the list leaves out what a slot holds
-+            reading = Survey(3, ((1, 2, count), (2, 2, 25))).after(2, 2, 5)
-+            self.assertEqual((reading.stacks, reading.lowest, reading.complete), (((1, 2, count), (2, 2, 20)), 1, True))
-+        readings = {"花鳅": Survey(3, ((1, 2, 5), (1, 2, 5), (2, 2, 25)))}
-+        take_off(readings, "花鳅", 1, 2, 5)
-+        self.assertEqual(readings["花鳅"].stacks, ((1, 2, 5), (2, 2, 25)))
-+        take_off(readings, "花鳅", 1, 2, 5)  # the last 1★ ones as far as the books go: the list is read again
-+        self.assertEqual(readings, {})
-+
-+    def test_a_reserve_of_the_lowest_level_is_not_touched_once_it_is_down_to_it(self):
-+        self.assertEqual(self.cook((1, 10), (2, 25), portions=20, reserve=Reserve(keep=(0, 4, 0, 0))), [4, 11])
-+
-+    def test_two_slots_of_a_higher_level_leave_the_lower_one(self):
-+        self.assertEqual(self.cook((1, 40), (2, 26), other="鲑鱼", portions=13, reserve=Reserve(stars=(2,))), [40, 0])
-+
-+    def test_a_slot_that_may_draw_on_it_too_keeps_to_one_stack(self):
-+        """The game may put 鲑鱼 into the second slot as well: then the count of the level says nothing."""
-+        self.assertEqual(sum(self.cook((1, 13), (1, 11), (1, 19), other="")), 43 - 38)
-+        self.assertGreater(self.fills[0], 1)
-+        names = [ChooseIngredientTest.CHOICE.candidates, ("黄脚立",)]  # one that does not take it is no matter
-+        self.assertEqual(sum(self.cook((1, 13), (1, 11), (1, 19), other="", names=names)), 43 - 38)
-+        self.assertEqual(self.fills[0], 1)
-+
-+
- class LaterRoundsTest(unittest.TestCase):
-     """Rounds after the first, when the slots already hold the chosen ingredient again (the game
-     refills them from the same stacks). The list may show every unit of a stack, or only what no
 diff --git a/tests/test_installer_packaging.py b/tests/test_installer_packaging.py
 index 4347febe..05280e1d 100644
 --- a/tests/test_installer_packaging.py
@@ -6797,31 +6712,6 @@ index 4347febe..05280e1d 100644
          for wf_path, expected_group in expected_groups.items():
              text = wf_path.read_text(encoding="utf-8")
              self.assertIn("refresh-notes --tag \"$RELEASE_TAG\" --best-effort", text, str(wf_path))
-diff --git a/tests/test_layers_wiring.py b/tests/test_layers_wiring.py
-index 86251b66..7983cd46 100644
---- a/tests/test_layers_wiring.py
-+++ b/tests/test_layers_wiring.py
-@@ -133,6 +133,20 @@ class AssemblyTest(unittest.TestCase):
-             begins_right(lambda self, context, argv: task(runtime_adapter.runtime_ops(context).observe(), argv))
- 
- 
-+class KitchenListLayoutTest(unittest.TestCase):
-+    def test_the_slot_lists_are_read_to_their_own_end(self):
-+        from nekomaapetit.agent.next.l2.cooking_inventory import EXPLORE_LIST, FREE_LIST, SLOT_LIST
-+        from nekomaapetit.agent.next.wiring import cooking
-+
-+        kitchen = cooking.kitchen(RecordingOps())  # type: ignore[arg-type]
-+        slots, free = kitchen.stove.slots, kitchen.free
-+        assert slots is not None
-+        self.assertIs(slots._picker._list, SLOT_LIST)
-+        self.assertIs(free._vision._picker._list, FREE_LIST)
-+        free._vision.use_page("explore")  # the page of free cooking's list, not of the slot lists
-+        self.assertEqual((free._vision._picker._list, slots._picker._list), (EXPLORE_LIST, SLOT_LIST))
-+
-+
- class KitchenOnDemandTest(unittest.TestCase):
-     """Auto cook builds what it uses: the selected dish only the cooking screen; the recipe list,
-     the slot picker and free cooking when a plan first asks, once, over one L1."""
 diff --git a/tests/test_macos_packaging.py b/tests/test_macos_packaging.py
 index 52b5b460..b46f12fd 100644
 --- a/tests/test_macos_packaging.py
