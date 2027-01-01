@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from maapetit.agent.cooking.catalog import is_material_allowed_for_appliance, load_catalog, parse_catalog, parse_unlock
+from nekomaapetit.agent.cooking.catalog import is_material_allowed_for_appliance, load_catalog, parse_catalog, parse_unlock
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "resource/data"
@@ -159,8 +159,8 @@ class ParseTests(unittest.TestCase):
 
     def test_module_stays_pure(self):
         """目录是领域库：不碰画面、输入和账号记录，也不导入任何智能体模块。它用的材料表也一样。"""
-        for module, uses in (("cooking/catalog", {"maapetit.agent.shared.materials"}), ("shared/materials", set())):
-            tree = ast.parse((ROOT / f"src/maapetit/agent/{module}.py").read_text(encoding="utf-8"))
+        for module, uses in (("cooking/catalog", {"nekomaapetit.agent.shared.materials"}), ("shared/materials", set())):
+            tree = ast.parse((ROOT / f"src/nekomaapetit/agent/{module}.py").read_text(encoding="utf-8"))
             imported: set[str] = set()
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -169,7 +169,7 @@ class ParseTests(unittest.TestCase):
                     self.assertEqual(node.level, 0)
                     imported.add(node.module or "")
             self.assertTrue({name.split(".")[0] for name in imported}.isdisjoint({"cv2", "numpy", "maa"}))
-            self.assertEqual({name for name in imported if name.startswith("maapetit.agent")}, uses)
+            self.assertEqual({name for name in imported if name.startswith("nekomaapetit.agent")}, uses)
 
 
 class BundledDataTests(unittest.TestCase):

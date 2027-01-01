@@ -8,17 +8,17 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent.action import pond_six as six
-from maapetit.agent.action.pond_fishing import PondFishing, pond_stop_policy
-from maapetit.agent.action.pond_route import Lost
-from maapetit.agent.fishing_stop import FishingStopController
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.action import pond_six as six
+from nekomaapetit.agent.action.pond_fishing import PondFishing, pond_stop_policy
+from nekomaapetit.agent.action.pond_route import Lost
+from nekomaapetit.agent.fishing_stop import FishingStopController
+from nekomaapetit.agent.task_control import TaskStopped
 
 
 ROOT = Path(__file__).resolve().parents[1]
 UI = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())
 DEFAULTS = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())[
-    "MaaPetit_SixFishing"
+    "NekoMaaPetit_SixFishing"
 ]["custom_action_param"]
 
 
@@ -138,13 +138,13 @@ def test_visit_options_whitelist_only_when_enabled():
     assert "SixFishing_AutoAcceptVisit" in UI["task"][0]["option"]
     assert "SixFishing_VisitWhitelist" not in UI["task"][0]["option"]
     for case in switch["cases"]:
-        params = case["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]
+        params = case["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]
         enabled = case["name"] == "Yes"
         assert params["auto_accept_visit"] is enabled
         assert case.get("option", []) == (["SixFishing_VisitWhitelist"] if enabled else [])
     child = UI["option"]["SixFishing_VisitWhitelist"]
     assert child["inputs"][0]["default"] == ""
-    assert child["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"] == {
+    assert child["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"] == {
         "visit_whitelist": "{keywords}"
     }
     assert not {"auto_accept_visit", "visit_whitelist"}.intersection(DEFAULTS)
@@ -216,13 +216,13 @@ def test_knock_setting_defaults_to_visual_and_limits_wait_input():
     assert switch["default_case"] == "No"
     assert "SixFishing_KnockSound" in UI["task"][0]["option"]
     for case in switch["cases"]:
-        params = case["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]
+        params = case["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]
         enabled = case["name"] == "Yes"
         assert params["knock_sound_gate"] is enabled
         assert case.get("option", []) == (["SixFishing_KnockSoundWait"] if enabled else [])
     wait = UI["option"]["SixFishing_KnockSoundWait"]
     assert wait["inputs"][0]["default"] == "8"
-    assert wait["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"] == {
+    assert wait["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"] == {
         "knock_silence_seconds": "{seconds}"
     }
     pattern = wait["inputs"][0]["verify"]
@@ -272,9 +272,9 @@ def test_knock_monitor_stops_and_releases_inputs_on_interruption(session_factory
 
 
 def test_no_knock_recast_arms_both_casts_without_turning(session_factory, monkeypatch):
-    from maapetit.agent.action.inland.cast import _fish_confirmed_target
-    from maapetit.agent.coastal.models import AimResult, FishShadow
-    from maapetit.agent.fishing_shared import CastMiss
+    from nekomaapetit.agent.action.inland.cast import _fish_confirmed_target
+    from nekomaapetit.agent.coastal.models import AimResult, FishShadow
+    from nekomaapetit.agent.fishing_shared import CastMiss
 
     s = session_factory(knock_sound_gate=True)
     s.pond = "B1"
@@ -371,7 +371,7 @@ def test_limit_during_last_pond_recheck_prevents_departure(session_factory):
 
 
 def test_stop_during_visit_confirmation_prevents_cast(session_factory, monkeypatch):
-    from maapetit.agent.coastal.models import FishShadow
+    from nekomaapetit.agent.coastal.models import FishShadow
 
     s = session_factory(auto_accept_visit=True, visit_whitelist="River")
     fish = FishShadow(630, 255, 500, 35.0, (615, 245, 30, 20), 155)
@@ -393,9 +393,9 @@ def test_stop_during_visit_confirmation_prevents_cast(session_factory, monkeypat
 
 
 def test_final_catch_is_recorded_before_skipping_footprints_and_hud(session_factory, monkeypatch):
-    from maapetit.agent.action.inland.cast import _fish_confirmed_target
-    from maapetit.agent.coastal.models import AimResult, FishShadow
-    from maapetit.agent.fishing_shared import CastCaught
+    from nekomaapetit.agent.action.inland.cast import _fish_confirmed_target
+    from nekomaapetit.agent.coastal.models import AimResult, FishShadow
+    from nekomaapetit.agent.fishing_shared import CastCaught
 
     s = session_factory(auto_claim_footprints=True, max_catches=1)
     s.stop = FishingStopController(pond_stop_policy(s.route.params))
@@ -429,9 +429,9 @@ def test_final_catch_is_recorded_before_skipping_footprints_and_hud(session_fact
 
 @pytest.mark.parametrize("outcome", ["normal", "stopped", "deadline"])
 def test_visit_click_after_catch_invalidates_footprints_frame(session_factory, monkeypatch, outcome):
-    from maapetit.agent.action.inland.cast import _fish_confirmed_target
-    from maapetit.agent.coastal.models import AimResult, FishShadow
-    from maapetit.agent.fishing_shared import CastCaught
+    from nekomaapetit.agent.action.inland.cast import _fish_confirmed_target
+    from nekomaapetit.agent.coastal.models import AimResult, FishShadow
+    from nekomaapetit.agent.fishing_shared import CastCaught
 
     s = session_factory(auto_claim_footprints=True, auto_accept_visit=True, visit_whitelist="River")
     s.adaptive = Mock()

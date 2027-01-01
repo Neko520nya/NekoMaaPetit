@@ -30,7 +30,7 @@ export function NeighborReport({ today, monthKey, day, onDayChange, refresh, onT
   const [conflict, setConflict] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [scanRevision, refreshScan] = useState(0);
-  const [scan] = useState(() => createWorkbenchRun('maapetit-neighbor-daily-sync', ({ active }) => {
+  const [scan] = useState(() => createWorkbenchRun('nekomaapetit-neighbor-daily-sync', ({ active }) => {
     setSyncing(active !== null);
   }));
   useEffect(() => scan.stop, [scan]);
@@ -77,7 +77,7 @@ export function NeighborReport({ today, monthKey, day, onDayChange, refresh, onT
           writesRecords: true,
           taskName: 'neighbor_daily_scan',
           label: tr('sync'),
-          entry: 'MaaPetit_NpcVisit',
+          entry: 'NekoMaaPetit_NpcVisit',
           params: { target_mode: 'sync_daily' },
           allowWeb: true,
           failureDetail: async () => tr('syncPartial'),

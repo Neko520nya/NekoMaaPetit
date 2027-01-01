@@ -18,9 +18,9 @@ import zlib
 import cv2
 import numpy as np
 
-from maapetit.agent.cooking.ingredients.l2.stack_list import StackList
-from maapetit.agent.cooking.recipes.l2.card_list import THUMB_OFF, THUMB_TRACK, CardList
-from maapetit.agent.cooking.vision.ingredient_grid import (
+from nekomaapetit.agent.cooking.ingredients.l2.stack_list import StackList
+from nekomaapetit.agent.cooking.recipes.l2.card_list import THUMB_OFF, THUMB_TRACK, CardList
+from nekomaapetit.agent.cooking.vision.ingredient_grid import (
     COLUMN_X,
     FIRST_ROW_Y,
     FREE_LIST,
@@ -31,10 +31,10 @@ from maapetit.agent.cooking.vision.ingredient_grid import (
     ListLayout,
     StackRow,
 )
-from maapetit.agent.cooking.vision.recipe_cards import CARD_ROW_PITCH, CardRow
-from maapetit.agent.cooking.vision.recipe_cards import FIRST_ROW_Y as CARDS_FIRST
-from maapetit.agent.layers.l1 import Command, Observation, Sent
-from maapetit.agent.layers.l2.paging import part_of_track
+from nekomaapetit.agent.cooking.vision.recipe_cards import CARD_ROW_PITCH, CardRow
+from nekomaapetit.agent.cooking.vision.recipe_cards import FIRST_ROW_Y as CARDS_FIRST
+from nekomaapetit.agent.layers.l1 import Command, Observation, Sent
+from nekomaapetit.agent.layers.l2.paging import part_of_track
 
 LOST = 14  # px at the start of a drag by hand, on which nothing moves
 Thumb = tuple[int, int]

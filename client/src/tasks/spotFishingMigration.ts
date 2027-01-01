@@ -3,7 +3,7 @@ import { isTaskCompatible } from './scope';
 import type { SavedInstance } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { isPretaskName } from './pretasks';
-import { isMxuSpecialTask } from './specialTasks';
+import { isNekoSpecialTask } from './specialTasks';
 import { isTaskAvailable } from './developerTasks';
 import { isStartGameTaskName } from './startGameTask';
 
@@ -17,7 +17,7 @@ type Context = {
 function isHelper(name: string) {
   return (
     isPretaskName(name) ||
-    isMxuSpecialTask(name) ||
+    isNekoSpecialTask(name) ||
     isStartGameTaskName(name) ||
     name === 'close_game'
   );
@@ -26,7 +26,7 @@ function isHelper(name: string) {
 /** Keep the original object when no migration was necessary. Never auto-select pond fishing. */
 export function migrateSpotFlow<T extends Flow>(flow: T, context: Context): T {
   const { projectInterface: pi, globalOptionValues, devMode } = context;
-  if (pi?.name !== 'MaaPetit' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
+  if (pi?.name !== 'NekoMaaPetit' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
   if (!flow.tasks.some((task) => task.taskName === 'fishing_spot')) return flow;
 
   // 迁移早于常规导入的勾选恢复。最近关闭和分享导入也需要保留本次判断所用的勾选值。

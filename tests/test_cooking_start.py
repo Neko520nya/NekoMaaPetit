@@ -12,24 +12,24 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from maapetit.agent.cooking.free.l2.free import FreeCookingVision
-from maapetit.agent.cooking.free.l3.free import FreeCookMacros
-from maapetit.agent.cooking.free.l3.free_units import FreeSlot
-from maapetit.agent.cooking.stock.ledger import Ledger
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.screen.l2.cooking_page import CookingPages
-from maapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
-from maapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
-from maapetit.agent.cooking.slots.l3.slots import SlotMacros
-from maapetit.agent.cooking.start.l3.start import Start
-from maapetit.agent.cooking.stove.l2.stove import CookingStoveVision
-from maapetit.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules
-from maapetit.agent.cooking.stove.l3.stove import StoveMacros
-from maapetit.agent.cooking.vision import CookStartButton, HighQualityWarningHit
-from maapetit.agent.cooking.vision.dish_pictures import DishGuess
-from maapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking.free.l2.free import FreeCookingVision
+from nekomaapetit.agent.cooking.free.l3.free import FreeCookMacros
+from nekomaapetit.agent.cooking.free.l3.free_units import FreeSlot
+from nekomaapetit.agent.cooking.stock.ledger import Ledger
+from nekomaapetit.agent.cooking.stock.units import StackKey
+from nekomaapetit.agent.cooking.screen.l2.cooking_page import CookingPages
+from nekomaapetit.agent.cooking.slots.l2.picker import ListCell, SlotIcon
+from nekomaapetit.agent.cooking.slots.l3.chosen_slot import SlotShown
+from nekomaapetit.agent.cooking.slots.l3.slots import SlotMacros
+from nekomaapetit.agent.cooking.start.l3.start import Start
+from nekomaapetit.agent.cooking.stove.l2.stove import CookingStoveVision
+from nekomaapetit.agent.cooking.stove.l3.cook import CookListener, CookOrder, CookRules
+from nekomaapetit.agent.cooking.stove.l3.stove import StoveMacros
+from nekomaapetit.agent.cooking.vision import CookStartButton, HighQualityWarningHit
+from nekomaapetit.agent.cooking.vision.dish_pictures import DishGuess
+from nekomaapetit.agent.layers.l1 import STALE, Command, Observation, Sent, TextHit
+from nekomaapetit.agent.layers.l3.failure import MacroFailed
+from nekomaapetit.agent.task_control import TaskStopped
 from tests._stove_list import KitchenList, distinct
 from tests.cooking_stock_parts import free_dish, on_record
 

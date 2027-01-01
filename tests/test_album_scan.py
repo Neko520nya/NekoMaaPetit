@@ -1,4 +1,4 @@
-"""The refactored 万象收藏 scan (``maapetit.next.album_scan``), from the parameters to the report.
+"""The refactored 万象收藏 scan (``nekomaapetit.next.album_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the album's pages, answers clicks and drags,
 and "reads" text by finding which drawn name a picture shows. Real recordings and the real OCR
@@ -15,23 +15,23 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.album.l2 import album
-from maapetit.agent.album.l2.album import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision
-from maapetit.agent.album.l3.album import AlbumMacros
-from maapetit.agent.album.l4 import album_scan
-from maapetit.agent.album.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.shared import current_account, kept_pictures
-from maapetit.agent.shared.kept_pictures import load_pictures, pictures_for
-from maapetit.agent.shared.l4 import reading
-from maapetit.agent.stats_accounts import compute_uid_ocr_roi
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.album.l2 import album
+from nekomaapetit.agent.album.l2.album import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision
+from nekomaapetit.agent.album.l3.album import AlbumMacros
+from nekomaapetit.agent.album.l4 import album_scan
+from nekomaapetit.agent.album.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.layers.l1 import Observation
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l2.closed_loop import DetectionFailed
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.navigation.models import GameWindowClosed
+from nekomaapetit.agent.shared import current_account, kept_pictures
+from nekomaapetit.agent.shared.kept_pictures import load_pictures, pictures_for
+from nekomaapetit.agent.shared.l4 import reading
+from nekomaapetit.agent.stats_accounts import compute_uid_ocr_roi
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.blank import blank
 
 SESSION = "0123456789abcdef" * 2

@@ -2,13 +2,13 @@
 
 import json
 
-from maapetit.agent import fishing_stats
-from maapetit.agent.action.pond_fishing import PondFishing
-from maapetit.agent.action.pond_six import SixFishing
+from nekomaapetit.agent import fishing_stats
+from nekomaapetit.agent.action.pond_fishing import PondFishing
+from nekomaapetit.agent.action.pond_six import SixFishing
 
 
 def test_same_day_pond_and_six_ponds_keep_separate_mode_totals(tmp_path, monkeypatch):
-    monkeypatch.setenv("PI_MAAPETIT_FISHING_STATS", "1")
+    monkeypatch.setenv("PI_NEKOMAAPETIT_FISHING_STATS", "1")
     assert PondFishing.stats_mode == "inland_lake"
     assert SixFishing.stats_mode == "six_ponds"
     # The first row represents a historical six-pond session under the old mode.

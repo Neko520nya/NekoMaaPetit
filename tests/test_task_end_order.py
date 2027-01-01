@@ -1,11 +1,11 @@
 """What a task found is in the records before the next task of the queue starts, and before a page hears of the end.
 
-The host puts it there when the framework tells it that the task has ended (``on_task_ended`` in ``maapetit-maa``,
-``scan_reports.rs`` in ``maapetit-account``). That is early enough only because the framework goes on with nothing until
+The host puts it there when the framework tells it that the task has ended (``on_task_ended`` in ``nekomaapetit-maa``,
+``scan_reports.rs`` in ``nekomaapetit-account``). That is early enough only because the framework goes on with nothing until
 the listener has returned. It does not promise that anywhere, so this asks the version that is installed.
 
 A task out of the queue has the session under which it reports from the host, which sees in its node that it takes one
-(``session.rs`` in ``maapetit-maa``): how the framework gives a node is asked here as well.
+(``session.rs`` in ``nekomaapetit-maa``): how the framework gives a node is asked here as well.
 """
 
 import json

@@ -6,9 +6,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, GetCapture, ReleaseCapture, SetCapture, VK_LBUTTON,
 };
 
-pub(super) use maapetit_island::input::{hit, Action};
+pub(super) use nekomaapetit_island::input::{hit, Action};
 
-use maapetit_island::data::Selection as Analysis;
+use nekomaapetit_island::data::Selection as Analysis;
 
 type TraceSnapshot = (Vec<std::sync::Arc<serde_json::Value>>, u64);
 
@@ -260,7 +260,7 @@ impl Input {
                 let modes = if self.scene == "beachcombing" {
                     3
                 } else {
-                    maapetit_island::data::FISHING_FILTERS.len() as u8
+                    nekomaapetit_island::data::FISHING_FILTERS.len() as u8
                 };
                 self.analysis.change_for(i, modes);
                 self.offset = 0;
@@ -613,7 +613,7 @@ fn analysis_coalesces_clicks_without_losing_window_actions() {
     assert_eq!(input.pending, Some(Action::Lock));
     assert!(input.analysis.today);
     assert_eq!(input.analysis.b, 2);
-    for _ in maapetit_island::data::FISHING_FILTERS {
+    for _ in nekomaapetit_island::data::FISHING_FILTERS {
         input.update(Action::Analysis(4));
     }
     assert_eq!((input.analysis.mode, input.analysis.b), (0, 0));

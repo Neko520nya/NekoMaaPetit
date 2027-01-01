@@ -190,9 +190,9 @@ describe('the tasks of the cooking workbench', () => {
     await scanDishes();
     await startInventoryScan();
     expect(host.run).toHaveBeenCalledOnce();
-    expect(host.run).toHaveBeenCalledWith(expect.objectContaining({ instanceId: 'maapetit-cuisine-scan', taskName: 'auto_cook', entry: 'MaaPetit_AutoCook' }));
+    expect(host.run).toHaveBeenCalledWith(expect.objectContaining({ instanceId: 'nekomaapetit-cuisine-scan', taskName: 'auto_cook', entry: 'NekoMaaPetit_AutoCook' }));
     expect(useCookingRun.getState()).toMatchObject({ kind: 'autoCook', messageKind: 'autoCook' });
-    document.dispatchEvent(new Event('mxu-stop-tasks'));
+    document.dispatchEvent(new Event('neko-stop-tasks'));
     expect(task.signal?.aborted).toBe(true);
     task.release?.();
     await running;

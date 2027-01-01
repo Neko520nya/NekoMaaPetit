@@ -35,7 +35,7 @@ vi.mock('@/utils/hostClient', async (original) => ({
 }));
 vi.mock('../src/services/maaService', () => ({
   maaService: {
-    getAllStates: async () => ({ instances: { 'maapetit-neighbor-scan': { isRunning: host.underWay-- > 0, activeRun: { id: 'run-1' }, session: 'of the scan' } } }),
+    getAllStates: async () => ({ instances: { 'nekomaapetit-neighbor-scan': { isRunning: host.underWay-- > 0, activeRun: { id: 'run-1' }, session: 'of the scan' } } }),
     stopTask: async (_instance: string, run: string) => { host.stopped.push(run); },
   },
 }));

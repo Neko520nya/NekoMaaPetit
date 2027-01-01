@@ -8,7 +8,7 @@ import type {
   ActionConfig,
 } from '@/types/interface';
 import type {
-  MxuConfig,
+  NekoConfig,
   WindowSize,
   WindowPosition,
   UpdateChannel,
@@ -229,7 +229,7 @@ export interface AppState extends Settings {
   projectInterface: ProjectInterface | null;
   interfaceTranslations: Record<string, Record<string, string>>;
   basePath: string; // exe 所在目录（资源路径）
-  dataPath: string; // 数据目录（macOS: ~/Library/Application Support/MXU/，其他平台同 basePath）
+  dataPath: string; // 数据目录（macOS: ~/Library/Application Support/NEKO/，其他平台同 basePath）
   setProjectInterface: (pi: ProjectInterface) => void;
   setInterfaceTranslations: (lang: string, translations: Record<string, string>) => void;
   setBasePath: (path: string) => void;
@@ -265,8 +265,8 @@ export interface AppState extends Settings {
   presetInitialized: boolean;
   nikkiPresetVersion: number;
   setPresetInitialized: (value: boolean) => void;
-  /** 添加 MXU 特殊任务到实例 */
-  addMxuSpecialTask: (
+  /** 添加 NEKO 特殊任务到实例 */
+  addNekoSpecialTask: (
     instanceId: string,
     taskName: string,
     initialValues?: Record<string, string>,
@@ -334,7 +334,7 @@ export interface AppState extends Settings {
   resolveI18nText: (text: string | undefined, lang: string) => string;
 
   // 配置导入
-  importConfig: (config: MxuConfig, options?: ImportConfigOptions) => string[];
+  importConfig: (config: NekoConfig, options?: ImportConfigOptions) => string[];
 
   // MaaFramework 状态
   maaInitialized: boolean;

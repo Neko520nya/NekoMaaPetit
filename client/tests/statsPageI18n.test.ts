@@ -517,11 +517,11 @@ describe('TaskStatsPage navigation', () => {
       await vi.dynamicImportSettled();
     });
     expect(runWorkbenchTask).toHaveBeenCalledWith(expect.objectContaining({
-      instanceId: 'maapetit-neighbor-daily-sync', taskName: 'neighbor_daily_scan',
-      entry: 'MaaPetit_NpcVisit', params: { target_mode: 'sync_daily' },
+      instanceId: 'nekomaapetit-neighbor-daily-sync', taskName: 'neighbor_daily_scan',
+      entry: 'NekoMaaPetit_NpcVisit', params: { target_mode: 'sync_daily' },
     }));
     expect(buttonByText(dom, '停止同步')).toBeTruthy();
-    await React.act(async () => { dom.document.dispatchEvent(new WorkbenchEvent('mxu-stop-tasks')); });
+    await React.act(async () => { dom.document.dispatchEvent(new WorkbenchEvent('neko-stop-tasks')); });
     expect(buttonByText(dom, '一键同步')).toBeTruthy();
   });
 
@@ -733,7 +733,7 @@ describe('TaskStatsPage localization', () => {
     invokeMock.mockClear();
     await React.act(async () => buttonByText(dom, 'UID 100***001（2 天）')!.click());
     expect(getSelectedFishingAccountKey()).toBe('CN:100000001');
-    expect(storage.setItem).toHaveBeenCalledWith('maapetit.selectedFishingAccountKey', 'CN:100000001');
+    expect(storage.setItem).toHaveBeenCalledWith('nekomaapetit.selectedFishingAccountKey', 'CN:100000001');
     expect(invokeMock).not.toHaveBeenCalled();
   });
 

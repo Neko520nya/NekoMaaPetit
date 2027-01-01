@@ -212,7 +212,7 @@ it.each([['browser', 'starsea'], ['Windows', undefined]] as const)('after a relo
   await start(platform);
   await visit('flower');
   await follow('onJumpToStarsea');
-  expect(session.get('mxu-last-page')).toBe(page);
+  expect(session.get('neko-last-page')).toBe(page);
 });
 
 it('does not load a page before it is opened', async () => {

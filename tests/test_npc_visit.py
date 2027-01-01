@@ -7,10 +7,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import npc_chat as chat
-from maapetit.agent.action import npc_visit as visit
-from maapetit.agent.action import visit_inventory as inventory
-from maapetit.paths import app_root
+from nekomaapetit.agent.action import npc_chat as chat
+from nekomaapetit.agent.action import npc_visit as visit
+from nekomaapetit.agent.action import visit_inventory as inventory
+from nekomaapetit.paths import app_root
 
 
 def test_map_filters_exclusions_and_deduplicates_aliases(monkeypatch):
@@ -162,7 +162,7 @@ def test_combined_chat_leaves_menu_for_gift(monkeypatch):
 def test_visit_options_are_opt_in():
     import json
 
-    from maapetit.agent.action.visit_dialogue_data import RESIDENT_ADDRESS
+    from nekomaapetit.agent.action.visit_dialogue_data import RESIDENT_ADDRESS
 
     root = app_root()
     data = json.loads((root / "tasks/Routine.json").read_text("utf8"))
@@ -173,7 +173,7 @@ def test_visit_options_are_opt_in():
     assert data["option"]["NpcVisit_Chat"]["default_case"] == "Yes"
     choices = data["option"]["NpcVisit_Target"]["cases"]
     names = {
-        c["pipeline_override"]["MaaPetit_NpcVisit"]["custom_action_param"]["target_mode"] for c in choices
+        c["pipeline_override"]["NekoMaaPetit_NpcVisit"]["custom_action_param"]["target_mode"] for c in choices
     }
     options = data["option"]
     assert len(choices) == len(names) == 10
@@ -189,7 +189,7 @@ def test_visit_options_are_opt_in():
         name, alias = (zh[c["label"].removeprefix("$")] for c in (real_name, nickname))
         assert RESIDENT_ADDRESS[name][0] == alias
         for entry, expected in ((real_name, name), (nickname, alias)):
-            params = entry["pipeline_override"]["MaaPetit_NpcVisit"]["custom_action_param"]
+            params = entry["pipeline_override"]["NekoMaaPetit_NpcVisit"]["custom_action_param"]
             assert params["visit_call_names"] == {case["name"]: expected}
         row = options["NpcVisit_Row_" + case["name"]]
         available = any(c["name"] == "special" for c in row["cases"])
@@ -197,7 +197,7 @@ def test_visit_options_are_opt_in():
         assert ("NpcVisit_NoAbility" in case["option"]) != available
     assert {"NpcVisit_TableAction", "NpcVisit_RunAfterSave"}.isdisjoint(options)
     table = next(c for c in options["NpcVisit_EditMatrix"]["cases"] if c["name"] == "Yes")
-    assert table["pipeline_override"]["MaaPetit_NpcVisit"]["custom_action_param"]["target_mode"] == "inline"
+    assert table["pipeline_override"]["NekoMaaPetit_NpcVisit"]["custom_action_param"]["target_mode"] == "inline"
     assert all("NpcVisit_Nicknames" in case["option"] for case in options["NpcVisit_EditMatrix"]["cases"])
     assert [field["name"] for field in options["NpcVisit_Nicknames"]["inputs"]] == [c["name"] for c in choices]
     assert table["option"] == ["NpcVisit_Nicknames"] + [
@@ -359,7 +359,7 @@ def test_nearby_table_preserves_order_and_never_opens_map(monkeypatch, mode):
 
 @pytest.mark.parametrize("digit", ["0", "1", "2", "3"])
 def test_stone_counter_excludes_hammer_and_uid(digit):
-    from maapetit.agent.action import visit_stones as stones
+    from nekomaapetit.agent.action import visit_stones as stones
 
     runtime = Mock(capture_vertical_scale=1., capture_horizontal_scale=1.)
     merged = NS(text="13", box=(1132, 657, 66, 43))
@@ -396,7 +396,7 @@ def test_rightmost_portrait_on_offset_page():
 
 
 def test_rebeier_empty_inventory_reply(monkeypatch):
-    from maapetit.agent.action import visit_stones as stones
+    from nekomaapetit.agent.action import visit_stones as stones
 
     runtime = Mock(stopped=False, capture_vertical_scale=1.0, capture_horizontal_scale=1.0)
     runtime.capture.return_value = NS(shape=(720, 1280, 3))

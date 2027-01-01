@@ -1,4 +1,4 @@
-// MXU 配置文件结构 (mxu.json)
+// NEKO 配置文件结构 (neko.json)
 
 import type { ActionConfig, OptionValue } from './interface';
 import type { AccentColor, CustomAccent } from '@/themes/types';
@@ -672,7 +672,7 @@ export interface AppSettings {
   autoStartInstanceId?: string; // 启动后自动执行的实例 ID（为空或 undefined 表示不自动执行）
   autoRunOnLaunch?: boolean; // 非开机自启动的手动启动场景下，是否也自动执行选定的实例（默认 false）
   autoStartRemovedInstanceName?: string; // 被删除的自动执行配置名称（用于提示用户）
-  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 mxu.json 修改） */
+  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 neko.json 修改） */
   preActionConnectDelaySec?: number;
   /** 是否开启错误与崩溃诊断上报（帮助改进软件），默认 true；调试 / 开发版本强制关闭 */
   helpImproveSoftware?: boolean;
@@ -698,8 +698,8 @@ export interface AppSettings {
   gameServer?: GameServer;
 }
 
-// MXU 配置文件完整结构
-export interface MxuConfig {
+// NEKO 配置文件完整结构
+export interface NekoConfig {
   version: string;
   instances: SavedInstance[];
   settings: AppSettings;
@@ -714,7 +714,7 @@ export interface MxuConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** MaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
+  /** NekoMaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 
@@ -764,23 +764,23 @@ export const defaultHotkeySettings: HotkeySettings = {
 };
 
 // 默认配置。没写的设置算什么，见 stores/settings.ts
-export const defaultConfig: MxuConfig = {
+export const defaultConfig: NekoConfig = {
   version: '1.0',
   instances: [],
   settings: { theme: 'system', language: 'system', mirrorChyan: defaultMirrorChyanSettings },
 };
 
 /**
- * 判断任意值是否是结构上可用的 MxuConfig。
+ * 判断任意值是否是结构上可用的 NekoConfig。
  *
  * `parseJsonc` 解析失败时不抛异常而是返回 undefined，若不校验就会把 undefined
  * 当成配置一路传下去，直到访问 `config.instances` 时才炸。所有读盘路径都必须先过这里。
  */
-export function isValidMxuConfig(value: unknown): value is MxuConfig {
+export function isValidNekoConfig(value: unknown): value is NekoConfig {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
-  const candidate = value as Partial<MxuConfig>;
+  const candidate = value as Partial<NekoConfig>;
   return (
     typeof candidate.version === 'string' &&
     Array.isArray(candidate.instances) &&
