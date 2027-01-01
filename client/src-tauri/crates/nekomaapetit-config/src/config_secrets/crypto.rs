@@ -69,11 +69,25 @@ pub(crate) fn decrypt_legacy_secret(encrypted: &str, key: &str) -> Result<String
     String::from_utf8(plain).map_err(|_| "旧版 CDK/PAT 解密结果不是合法 UTF-8".to_string())
 }
 
+/// 旧版 `enc:v1:` 密文的品牌前缀与项目名在改名前后不同：改名前的密文用 `MXU-*` + `MaaPetit`。
+/// 这类密文只读不写（新写入走 `enc:v2:` + 系统凭据库），密钥必须保持改名前的原样，
+/// 否则旧配置里的通知地址、输入项与凭据都解不开。
+const LEGACY_PREFIX: &str = "MXU";
+const LEGACY_PROJECT_ALIASES: [(&str, &str); 2] = [("NekoMaaPetit", "MaaPetit"), ("Neko520nya", "MaaPetit")];
+
 pub(super) fn legacy_key(prefix: &str, project: &str) -> String {
+    // 传入的 prefix 形如 `NEKO-INPUT` / `NEKO-NOTIFICATION` / `NEKO-CDK`：只取后缀
+    let suffix = prefix.strip_prefix("NEKO").unwrap_or(prefix);
+    let base = format!("{LEGACY_PREFIX}{suffix}");
+    let project = LEGACY_PROJECT_ALIASES
+        .iter()
+        .find(|(now, _)| *now == project)
+        .map(|(_, old)| *old)
+        .unwrap_or(project);
     if project.is_empty() {
-        prefix.to_owned()
+        base
     } else {
-        format!("{prefix}-{project}")
+        format!("{base}-{project}")
     }
 }
 

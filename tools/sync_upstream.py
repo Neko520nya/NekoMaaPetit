@@ -110,13 +110,32 @@ def apply_fork_delta():
                 removed += 1
     applied = False
     if patch_file.exists() and patch_file.stat().st_size > 0:
-        r = git("apply", "--3way", "--whitespace=nowarn", str(patch_file), check=False)
+        # core.autocrlf=true 时 git apply 会把 LF 写成 CRLF，工作区行尾就和 .gitattributes 不一致，
+        # 依赖 LF 解析 Rust 源码的前端测试会失败，所以这里关掉自动转换
+        r = git("-c", "core.autocrlf=false", "apply", "--3way", "--whitespace=nowarn", str(patch_file), check=False)
         if r.returncode != 0:
             unmerged = git("diff", "--name-only", "--diff-filter=U").stdout.strip()
             sys.stderr.write("fork delta 应用失败，冲突文件：\n" + (unmerged or r.stderr) + "\n")
             return False, removed
         applied = True
     return applied, removed
+
+
+def normalize_lf():
+    """把 .gitattributes 要求 eol=lf、但工作区仍是 CRLF 的文件改回 LF。"""
+    fixed = 0
+    for line in git("ls-files", "--eol").stdout.splitlines():
+        if "w/crlf" not in line or "eol=lf" not in line or "\t" not in line:
+            continue
+        path = line.split("\t", 1)[1]
+        p = ROOT / path
+        if not p.is_file():
+            continue
+        data = p.read_bytes()
+        if b"\r\n" in data:
+            p.write_bytes(data.replace(b"\r\n", b"\n"))
+            fixed += 1
+    return fixed
 
 
 def build_renamed_branch(upstream_sha):
@@ -165,6 +184,7 @@ def cmd_sync(args):
     if not applied:
         sys.stderr.write("请手工解决冲突后： git add -A && git commit，然后运行 python tools/sync_upstream.py delta\n")
         raise SystemExit(1)
+    print("line endings normalised: %d" % normalize_lf())
     git("add", "-A")
     if git("status", "--porcelain").stdout.strip():
         git("commit", "-q", "-m", "re-apply fork delta (single update channel, no integrity/telemetry, legacy import, MXU attribution)")

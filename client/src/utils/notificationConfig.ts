@@ -4,7 +4,7 @@ import type {
   ExternalNotificationSettings,
 } from '@/types/config';
 import { defaultExternalNotificationSettings } from '@/types/config';
-import { decryptSecret } from '@/utils/secretCrypto';
+import { buildNotificationSecretKey, decryptSecret } from '@/utils/secretCrypto';
 import { explicitChannelId, makeLegacyChannelId, parseLegacyChannelIndex, storedChannelId, type LockedSecretEntry } from '@/utils/lockedSecrets';
 
 /**
@@ -17,19 +17,14 @@ import { explicitChannelId, makeLegacyChannelId, parseLegacyChannelIndex, stored
  *   看到并修复，同时记警告日志。
  */
 const ENC_PREFIX = 'enc:v1:';
-const BASE_KEY = 'NEKO-NOTIFICATION';
 
 export const MAX_NOTIFICATION_CHANNELS = 64;
-
-function buildKey(projectName?: string): string {
-  return projectName ? `${BASE_KEY}-${projectName}` : BASE_KEY;
-}
 
 function decryptField(stored: string, projectName?: string): string {
   if (!stored) return '';
   if (!stored.startsWith(ENC_PREFIX)) return stored;
   const payload = stored.slice(ENC_PREFIX.length);
-  const decrypted = decryptSecret(payload, buildKey(projectName));
+  const decrypted = decryptSecret(payload, buildNotificationSecretKey(projectName));
   if (!decrypted && payload) {
     // 解密失败（多为配置损坏或手改错误）：保留原始串，不静默清空用户配置
     console.warn('[notification] 敏感字段解密失败，已保留原始值，请在通知设置中检查该渠道配置');

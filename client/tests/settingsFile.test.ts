@@ -78,7 +78,7 @@ const CHANGED = {
       detailLevel: 'compact', includeFishingStats: false,
     },
     configs: [
-      { id: 'web', enabled: true, type: 'customWebhook', url: 'https://example.com/hook', headers: 'X-From: NekoMaaPetit', body: '{"text":"{{message}}"}' },
+      { id: 'web', enabled: true, type: 'customWebhook', url: 'https://example.com/hook', headers: 'X-From: MaaPetit', body: '{"text":"{{message}}"}' },
       { id: 'qq', enabled: true, type: 'qqBot', format: 'markdown', appId: '1', appSecret: 'secret of the app', userOpenid: 'openid' },
       { id: 'chat', enabled: false, type: 'serverChanMax', sendKey: 'key to send' },
       { id: 'telegram', type: 'telegram', enabled: true, botToken: 'token of the bot', chatId: '2', messageThreadId: '3' },
