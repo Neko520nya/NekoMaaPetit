@@ -363,10 +363,10 @@ index 00000000..0258b9b1
 +            --notes-file release-notes.md \
 +            "${EXTRA[@]}"
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index ec13ae07..72da361e 100644
+index 5af1dcc4..dc3feb23 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,5 +1,32 @@
+@@ -1,5 +1,31 @@
  # 更新日志
  
 +## [0.3.0-beta.8] - 2026-12-31
@@ -395,10 +395,22 @@ index ec13ae07..72da361e 100644
 +- 更新改为手动：不再自动检查、自动下载、自动安装或自动重启，全部由「设置 → 更新」里的按钮触发。
 +- 移除完整性校验（integrity manifest / 签名校验）的代码、界面与构建步骤；移除遥测端点配置，本构建不上报诊断数据。
 +- 重命名程序与品牌标识（MaaPetit → NekoMaaPetit 等），清理模型文件里残留的本地路径字符串；保留对 MaaFramework 与 MXU 的署名。
-+
- ## [0.3.0-beta.5] - 2026-12-23
+ ## [0.3.0-beta.6] - 2026-12-31
  
  ### ✨ 新功能
+diff --git a/DESIGN.md b/DESIGN.md
+index d082521e..3b7588c2 100644
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@ -44,7 +44,7 @@
+ 
+ ## 架构检查
+ 
+-面向 main 的 PR 和 main 上的推送都会运行 [Architecture 工作流](.github/workflows/architecture.yml)。检查结果暂不阻塞合并，扫描失败或报告格式异常会让任务失败。Actions 摘要按规则统计，完整 JSON 报告可从 architecture 构件下载。
++本分支不运行架构检查工作流；需要时在本地跑 `tests/test_layers.py` 等分层测试。
+ 
+ ### Python 函数复杂度
+ 
 diff --git a/NOTICE.md b/NOTICE.md
 new file mode 100644
 index 00000000..3113d960
@@ -677,27 +689,27 @@ index b3918584..ea786923 100644
  项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
  
 diff --git a/client/package.json b/client/package.json
-index 43713d85..915b3b15 100644
+index b68da2a6..915b3b15 100644
 --- a/client/package.json
 +++ b/client/package.json
 @@ -1,7 +1,7 @@
  {
    "name": "nekomaapetit-client",
    "private": true,
--  "version": "2.7.1-nekomaapetit.36",
+-  "version": "2.7.1-nekomaapetit.37",
 +  "version": "2.7.1-nekomaapetit.39",
    "type": "module",
    "scripts": {
      "dev": "vite",
 diff --git a/client/src-tauri/Cargo.lock b/client/src-tauri/Cargo.lock
-index 490d71ae..aec343d1 100644
+index 092dd9d7..aec343d1 100644
 --- a/client/src-tauri/Cargo.lock
 +++ b/client/src-tauri/Cargo.lock
 @@ -3068,7 +3068,7 @@ dependencies = [
  
  [[package]]
  name = "nekomaapetit-account"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
@@ -706,7 +718,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-aggregator"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
@@ -715,7 +727,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-app"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
@@ -724,7 +736,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-assets"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "image",
@@ -733,7 +745,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-config"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "aes-gcm",
@@ -742,7 +754,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-core"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
@@ -751,7 +763,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-credentials"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "security-framework 3.5.1",
@@ -760,7 +772,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-daemon"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
@@ -769,7 +781,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-game-time"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
@@ -777,7 +789,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-hdr"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "libloading 0.8.9",
@@ -786,7 +798,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-island"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "chrono",
@@ -795,7 +807,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-maa"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
@@ -804,7 +816,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-notification"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "aes-gcm",
@@ -813,7 +825,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-platform"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "log",
@@ -822,7 +834,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-routes"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "nekomaapetit-storage",
@@ -831,7 +843,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-storage"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "serde_json",
@@ -839,7 +851,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-telemetry"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "image",
@@ -848,7 +860,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-update"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "bytes",
@@ -857,7 +869,7 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "nekomaapetit-web"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "axum",
@@ -866,20 +878,20 @@ index 490d71ae..aec343d1 100644
  
  [[package]]
  name = "neko"
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  dependencies = [
   "base64 0.22.1",
   "chrono",
 diff --git a/client/src-tauri/Cargo.toml b/client/src-tauri/Cargo.toml
-index 469fd317..3570f87b 100644
+index 90d5c304..3570f87b 100644
 --- a/client/src-tauri/Cargo.toml
 +++ b/client/src-tauri/Cargo.toml
 @@ -70,7 +70,7 @@ winsafe = "0.0.28"
  zip = "7.2.0"
  
  [workspace.package]
--version = "2.7.1-nekomaapetit.36"
+-version = "2.7.1-nekomaapetit.37"
 +version = "2.7.1-nekomaapetit.39"
  
  [package]
@@ -904,82 +916,6 @@ index 2e0e409c..8a01beeb 100644
      // Rebuild embedded Windows resources when the application icons or client version change.
      println!("cargo:rerun-if-changed=icons/icon.ico");
      println!("cargo:rerun-if-changed=icons/icon.png");
-diff --git a/client/src-tauri/crates/nekomaapetit-account/src/bot_stats.rs b/client/src-tauri/crates/nekomaapetit-account/src/bot_stats.rs
-index d4dc5d40..bf90b4da 100644
---- a/client/src-tauri/crates/nekomaapetit-account/src/bot_stats.rs
-+++ b/client/src-tauri/crates/nekomaapetit-account/src/bot_stats.rs
-@@ -186,6 +186,71 @@ impl BotStatsAccount {
-     }
- }
- 
-+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-+pub enum TodayFishingSummary {
-+    /// Confirmed catch total across all sessions recorded on the requested game day.
-+    Count(u64),
-+    /// Resolved account has no fishing sessions recorded on the requested game day.
-+    NoRecords,
-+    /// Multiple accounts exist without an active or selected account.
-+    MultipleAccounts,
-+    /// No account or fishing ledger exists yet.
-+    NoAccount,
-+    /// Failed to read or validate the account index or fishing ledger.
-+    Unavailable,
-+}
-+
-+/// Read-only summary of today's fishing catches for Bot `/status`, reusing the
-+/// same account resolution and ledger validation rules as `/summary`.
-+pub fn read_today_fishing_summary(
-+    root: &Path,
-+    selected: Option<&str>,
-+    game_day: &str,
-+) -> TodayFishingSummary {
-+    let Ok(account) = resolve(root, selected) else {
-+        return TodayFishingSummary::Unavailable;
-+    };
-+    let key = match (account.source, account.account_key.as_deref()) {
-+        (Source::Multiple, _) => return TodayFishingSummary::MultipleAccounts,
-+        (Source::Missing, _) => return TodayFishingSummary::NoAccount,
-+        (_, Some(key)) => key,
-+        (_, None) => return TodayFishingSummary::Unavailable,
-+    };
-+    let Ok(response) = crate::fishing_stats::read_scoped_stats(root, key, Some(&account)) else {
-+        return TodayFishingSummary::Unavailable;
-+    };
-+    if response["accounts"]
-+        .as_array()
-+        .is_none_or(|accounts| accounts.is_empty())
-+    {
-+        return TodayFishingSummary::Unavailable;
-+    }
-+    let Some(days) = response["stats"]["days"].as_object() else {
-+        return TodayFishingSummary::NoRecords;
-+    };
-+    let Some(sessions) = days
-+        .get(game_day)
-+        .and_then(|day| day.get("sessions"))
-+        .and_then(serde_json::Value::as_array)
-+    else {
-+        return TodayFishingSummary::NoRecords;
-+    };
-+    if sessions.is_empty() {
-+        return TodayFishingSummary::NoRecords;
-+    }
-+    let mut total = 0u64;
-+    for session in sessions {
-+        let Some(catches) = session.get("catches").and_then(serde_json::Value::as_u64) else {
-+            return TodayFishingSummary::Unavailable;
-+        };
-+        let Some(sum) = total.checked_add(catches) else {
-+            return TodayFishingSummary::Unavailable;
-+        };
-+        total = sum;
-+    }
-+    TodayFishingSummary::Count(total)
-+}
-+
- pub async fn resolve_bot_stats_account(
-     selected: Option<String>,
- ) -> Result<BotStatsAccount, String> {
 diff --git a/client/src-tauri/crates/nekomaapetit-app/src/runner.rs b/client/src-tauri/crates/nekomaapetit-app/src/runner.rs
 index a32b8f9b..4d9d78de 100644
 --- a/client/src-tauri/crates/nekomaapetit-app/src/runner.rs
@@ -2585,7 +2521,7 @@ index 46e348c3..d3f0c885 100644
          <div className="mp-card p-3 text-reading leading-5">
            <strong className={failure.startedAt ? 'text-text-primary' : 'text-warning'}>
 diff --git a/client/src/features/settings/SettingsSearch.tsx b/client/src/features/settings/SettingsSearch.tsx
-index fbb1c418..0078e357 100644
+index c64ef1c3..08633268 100644
 --- a/client/src/features/settings/SettingsSearch.tsx
 +++ b/client/src/features/settings/SettingsSearch.tsx
 @@ -87,7 +87,7 @@ function settingsKeys(desktop: boolean, windows: boolean, inSeason: boolean): Re
@@ -2942,10 +2878,10 @@ index cfae02dd..02f23cb9 100644
  }
  
 diff --git a/client/src/i18n/locales/en-US.ts b/client/src/i18n/locales/en-US.ts
-index acb83798..1eb24fc4 100644
+index a9482390..da2e9bce 100644
 --- a/client/src/i18n/locales/en-US.ts
 +++ b/client/src/i18n/locales/en-US.ts
-@@ -625,16 +625,13 @@ export default {
+@@ -627,16 +627,13 @@ export default {
        "redownload": "Download update again",
        "retryInstall": "Retry installation",
        "recheck": "Check again",
@@ -2966,7 +2902,7 @@ index acb83798..1eb24fc4 100644
        "settings": "Open update settings",
        "updated": "Updated to {{version}}",
        "gotIt": "Got it"
-@@ -2441,7 +2438,6 @@ export default {
+@@ -2445,7 +2442,6 @@ export default {
      githubTokenGuideGotIt: 'Got it',
      openFolder: 'Open Folder',
      retry: 'Retry',
@@ -2974,7 +2910,7 @@ index acb83798..1eb24fc4 100644
      downloadFromGitHub: 'Download from GitHub',
      downloadFromMirrorChyan: 'Download via MirrorChyan CDN',
      // Update installation
-@@ -5221,41 +5217,6 @@ export default {
+@@ -5225,41 +5221,6 @@ export default {
      modeSpot: "Spot",
      modeAssist: "Assist",
    },
@@ -3016,7 +2952,7 @@ index acb83798..1eb24fc4 100644
    giftPlan: {
      tabs: { browse: 'Neighbors', gifts: 'Gift ideas' },
      first: 'Discover something new first, then',
-@@ -5890,4 +5851,13 @@ export default {
+@@ -5894,4 +5855,13 @@ export default {
        audioTip: 'Tip: Audio recognition listens to in-game sound for higher precision—keep the game unmuted, or turn off Audio Recognition above to fall back to visual cues.',
      },
    },
@@ -3031,10 +2967,10 @@ index acb83798..1eb24fc4 100644
 +  },
  };
 diff --git a/client/src/i18n/locales/ja-JP.ts b/client/src/i18n/locales/ja-JP.ts
-index 5fb74735..eeedf1e8 100644
+index 4175bb64..8557abe1 100644
 --- a/client/src/i18n/locales/ja-JP.ts
 +++ b/client/src/i18n/locales/ja-JP.ts
-@@ -625,16 +625,13 @@ export default {
+@@ -627,16 +627,13 @@ export default {
        "redownload": "アップデートを再ダウンロード",
        "retryInstall": "インストールを再試行",
        "recheck": "再確認",
@@ -3056,7 +2992,7 @@ index 5fb74735..eeedf1e8 100644
        "settings": "更新設定を開く",
        "updated": "{{version}} に更新しました",
        "gotIt": "確認しました"
-@@ -2440,7 +2437,6 @@ export default {
+@@ -2444,7 +2441,6 @@ export default {
      githubTokenGuideGotIt: '了解しました',
      openFolder: 'フォルダを開く',
      retry: '再試行',
@@ -3064,7 +3000,7 @@ index 5fb74735..eeedf1e8 100644
      downloadFromGitHub: 'GitHub からダウンロード',
      downloadFromMirrorChyan: 'Mirror醤 CDN からダウンロード',
      // アップデートインストール
-@@ -5188,41 +5184,6 @@ export default {
+@@ -5192,41 +5188,6 @@ export default {
      modeSpot: "定点",
      modeAssist: "常駐",
    },
@@ -3106,7 +3042,7 @@ index 5fb74735..eeedf1e8 100644
    giftPlan: {
      tabs: { browse: 'ご近所さん図鑑', gifts: '贈り物のおすすめ' },
      first: '新しい好みの発見を優先し、次に',
-@@ -5857,4 +5818,13 @@ export default {
+@@ -5861,4 +5822,13 @@ export default {
        audioTip: 'ヒント：音声認識モードはゲーム音から直接ビートを判定します。ゲームをミュートにしないか、上の「音声認識」をオフにして視覚認識を使用してください。',
      },
    },
@@ -3121,10 +3057,10 @@ index 5fb74735..eeedf1e8 100644
 +  },
  };
 diff --git a/client/src/i18n/locales/ko-KR.ts b/client/src/i18n/locales/ko-KR.ts
-index 3fb280b8..865a5bf9 100644
+index 4cd4252e..9f1c0eab 100644
 --- a/client/src/i18n/locales/ko-KR.ts
 +++ b/client/src/i18n/locales/ko-KR.ts
-@@ -625,16 +625,13 @@ export default {
+@@ -627,16 +627,13 @@ export default {
        "redownload": "업데이트 다시 다운로드",
        "retryInstall": "설치 다시 시도",
        "recheck": "다시 확인",
@@ -3146,7 +3082,7 @@ index 3fb280b8..865a5bf9 100644
        "settings": "업데이트 설정 열기",
        "updated": "{{version}} 업데이트 완료",
        "gotIt": "확인"
-@@ -2431,7 +2428,6 @@ export default {
+@@ -2435,7 +2432,6 @@ export default {
      githubTokenGuideGotIt: '확인',
      openFolder: '폴더 열기',
      retry: '재시도',
@@ -3154,7 +3090,7 @@ index 3fb280b8..865a5bf9 100644
      downloadFromGitHub: 'GitHub에서 다운로드',
      downloadFromMirrorChyan: 'Mirror짱 CDN에서 다운로드',
      // 업데이트 설치
-@@ -5176,41 +5172,6 @@ export default {
+@@ -5180,41 +5176,6 @@ export default {
      modeSpot: "정점",
      modeAssist: "상주",
    },
@@ -3196,7 +3132,7 @@ index 3fb280b8..865a5bf9 100644
    giftPlan: {
      tabs: { browse: '이웃 도감', gifts: '선물 추천' },
      first: '새 취향 발견을 먼저, 그다음',
-@@ -5845,4 +5806,13 @@ export default {
+@@ -5849,4 +5810,13 @@ export default {
        audioTip: '팁: 오디오 인식 모드는 게임 소리를 직접 감지합니다. 게임 음소거를 해제하거나 위의 오디오 인식을 꺼서 시각 인식으로 전환하세요.',
      },
    },
@@ -3211,10 +3147,10 @@ index 3fb280b8..865a5bf9 100644
 +  },
  };
 diff --git a/client/src/i18n/locales/vi-VN.ts b/client/src/i18n/locales/vi-VN.ts
-index 86c521f4..29a0c32b 100644
+index 1320a79c..b0bc1847 100644
 --- a/client/src/i18n/locales/vi-VN.ts
 +++ b/client/src/i18n/locales/vi-VN.ts
-@@ -501,16 +501,13 @@ export default {
+@@ -503,16 +503,13 @@ export default {
        "redownload": "Tải lại bản cập nhật",
        "retryInstall": "Thử cài đặt lại",
        "recheck": "Kiểm tra lại",
@@ -3235,7 +3171,7 @@ index 86c521f4..29a0c32b 100644
        "settings": "Mở cài đặt cập nhật",
        "updated": "Đã cập nhật lên {{version}}",
        "gotIt": "Đã hiểu"
-@@ -2316,7 +2313,6 @@ export default {
+@@ -2320,7 +2317,6 @@ export default {
      githubTokenGuideGotIt: 'Đã hiểu',
      openFolder: 'Mở thư mục',
      retry: 'Thử lại',
@@ -3243,7 +3179,7 @@ index 86c521f4..29a0c32b 100644
      downloadFromGitHub: 'Tải từ GitHub',
      downloadFromMirrorChyan: 'Tải qua CDN MirrorChyan',
      // Update installation
-@@ -5097,41 +5093,6 @@ export default {
+@@ -5101,41 +5097,6 @@ export default {
      modeSpot: "Cố định",
      modeAssist: "Thường trú",
    },
@@ -3285,7 +3221,7 @@ index 86c521f4..29a0c32b 100644
    giftPlan: {
      tabs: { browse: 'Sổ tay hàng xóm', gifts: 'Gợi ý quà' },
      first: 'Ưu tiên khám phá sở thích mới, rồi',
-@@ -5512,4 +5473,13 @@ export default {
+@@ -5516,4 +5477,13 @@ export default {
        audioTip: 'Mẹo: Chế độ nhận diện âm thanh nghe trực tiếp tiếng game để đạt độ chính xác cao hơn; hãy giữ tiếng game bật hoặc tắt Nhận diện âm thanh để dùng hình ảnh.',
      },
    },
@@ -3300,10 +3236,10 @@ index 86c521f4..29a0c32b 100644
 +  },
  };
 diff --git a/client/src/i18n/locales/zh-CN.ts b/client/src/i18n/locales/zh-CN.ts
-index 317f8e57..0f321c40 100644
+index 72ea3dbc..c0bfacbb 100644
 --- a/client/src/i18n/locales/zh-CN.ts
 +++ b/client/src/i18n/locales/zh-CN.ts
-@@ -625,16 +625,13 @@ export default {
+@@ -627,16 +627,13 @@ export default {
        "redownload": "重新下载更新",
        "retryInstall": "重试安装",
        "recheck": "重新检查",
@@ -3325,7 +3261,7 @@ index 317f8e57..0f321c40 100644
        "settings": "打开更新设置",
        "updated": "已更新至 {{version}}",
        "gotIt": "知道了"
-@@ -2403,7 +2400,6 @@ export default {
+@@ -2407,7 +2404,6 @@ export default {
      githubTokenGuideGotIt: '知道了',
      openFolder: '打开目录',
      retry: '重试',
@@ -3333,7 +3269,7 @@ index 317f8e57..0f321c40 100644
      downloadFromGitHub: '通过 海外渠道（GitHub）下载',
      downloadFromMirrorChyan: '通过 Mirror酱 CDN 下载',
      // 更新安装
-@@ -5157,41 +5153,6 @@ export default {
+@@ -5161,41 +5157,6 @@ export default {
      modeSpot: "定点",
      modeAssist: "常驻",
    },
@@ -3375,7 +3311,7 @@ index 317f8e57..0f321c40 100644
    giftPlan: {
      tabs: { browse: '友邻图鉴', gifts: '礼物推荐' },
      first: '先发现新喜好，再选',
-@@ -5826,4 +5787,13 @@ export default {
+@@ -5830,4 +5791,13 @@ export default {
        audioTip: '提示：音频识别模式会直接采集游戏音频节拍，请保持游戏未静音；若设备未开启声音，可关闭上方「音频识别」改用视觉识别。',
      },
    },
@@ -3390,10 +3326,10 @@ index 317f8e57..0f321c40 100644
 +  },
  };
 diff --git a/client/src/i18n/locales/zh-TW.ts b/client/src/i18n/locales/zh-TW.ts
-index 4c9d0c99..8fdedc74 100644
+index f3b65b31..b671d8a8 100644
 --- a/client/src/i18n/locales/zh-TW.ts
 +++ b/client/src/i18n/locales/zh-TW.ts
-@@ -625,16 +625,13 @@ export default {
+@@ -627,16 +627,13 @@ export default {
        "redownload": "重新下載更新",
        "retryInstall": "重試安裝",
        "recheck": "重新檢查",
@@ -3415,7 +3351,7 @@ index 4c9d0c99..8fdedc74 100644
        "settings": "開啟更新設定",
        "updated": "已更新至 {{version}}",
        "gotIt": "知道了"
-@@ -2404,7 +2401,6 @@ export default {
+@@ -2408,7 +2405,6 @@ export default {
      githubTokenGuideGotIt: '知道了',
      openFolder: '開啟目錄',
      retry: '重試',
@@ -3423,7 +3359,7 @@ index 4c9d0c99..8fdedc74 100644
      downloadFromGitHub: '透過 海外渠道（GitHub）下載',
      downloadFromMirrorChyan: '透過 Mirror醬 CDN 下載',
      // 更新安裝
-@@ -5144,41 +5140,6 @@ export default {
+@@ -5148,41 +5144,6 @@ export default {
      modeSpot: "定點",
      modeAssist: "常駐",
    },
@@ -3465,7 +3401,7 @@ index 4c9d0c99..8fdedc74 100644
    giftPlan: {
      tabs: { browse: '友鄰圖鑑', gifts: '禮物推薦' },
      first: '先發現新喜好，再選',
-@@ -5813,4 +5774,13 @@ export default {
+@@ -5817,4 +5778,13 @@ export default {
        audioTip: '提示：音訊辨識模式會直接擷取遊戲音訊節拍，請保持遊戲未靜音；若未開啟聲音，可關閉上方「音訊辨識」改用視覺辨識。',
      },
    },
@@ -4029,10 +3965,10 @@ index 775c0b79..fced7cce 100644
    } satisfies Partial<AppState>;
  }
 diff --git a/client/src/stores/settings.ts b/client/src/stores/settings.ts
-index 6983b955..f00a6e53 100644
+index 5adf771d..518107ca 100644
 --- a/client/src/stores/settings.ts
 +++ b/client/src/stores/settings.ts
-@@ -231,7 +231,7 @@ export const SAVED_OTHERWISE = {
+@@ -232,7 +232,7 @@ export const SAVED_OTHERWISE = {
      read: ({ saved, withoutCredentials }) => withoutCredentials(saved.mirrorChyan),
      write: (kept, { withOldCredentials }) => ({ mirrorChyan: withOldCredentials(kept) }),
      // How it stands with the credentials the host saves itself
@@ -4079,7 +4015,7 @@ index 52a1c70c..80ea063b 100644
  
    // 最近关闭的实例
 diff --git a/client/src/types/config.ts b/client/src/types/config.ts
-index 9ff82417..0fb21300 100644
+index 5a5c0db1..8858eb4f 100644
 --- a/client/src/types/config.ts
 +++ b/client/src/types/config.ts
 @@ -106,9 +106,6 @@ export interface RecentlyClosedInstance {
@@ -4102,7 +4038,7 @@ index 9ff82417..0fb21300 100644
    /** CDK 是否已写入系统凭据库（只用于 UI 状态展示） */
    cdkConfigured?: boolean;
    /** CDK 末四位（仅用于界面提示，不可还原完整 CDK） */
-@@ -723,16 +717,7 @@ export const defaultWindowSize: WindowSize = {
+@@ -725,16 +719,7 @@ export const defaultWindowSize: WindowSize = {
  };
  
  // 默认 MirrorChyan 设置
@@ -4409,7 +4345,7 @@ index 1df58513..4469c611 100644
        'noopener,noreferrer',
      );
 diff --git a/client/tests/settingsFile.test.ts b/client/tests/settingsFile.test.ts
-index 6b36722a..f826481f 100644
+index c32c42d8..9361e1dc 100644
 --- a/client/tests/settingsFile.test.ts
 +++ b/client/tests/settingsFile.test.ts
 @@ -52,7 +52,7 @@ const CHANGED = {
@@ -5004,10 +4940,41 @@ index a31c00e5..494f2412 100644
  
  This directory holds the English documentation for NekoMaaPetit. Start with the **User Manual** for installation, HDR setup, task configuration, planning workbenches, and troubleshooting. See **Protocols** and **Development** if you are integrating MCP tools, editing task definitions, or contributing code.
  
+diff --git a/docs/en-us/develop/README.md b/docs/en-us/develop/README.md
+index e6b23560..4711e08f 100644
+--- a/docs/en-us/develop/README.md
++++ b/docs/en-us/develop/README.md
+@@ -39,7 +39,7 @@ NekoMaaPetit/
+ ├── licenses/               # Upstream license texts (including MaaFramework LGPL-3.0)
+ ├── options/                # Global option definitions (GameKeys.json, Runtime.json)
+ ├── resource/               # MaaFramework bundle: pipeline/*.json, model/, image/, i18n/
+-├── scripts/                # build.ps1, release.py, publish_release.py, incremental.py, mirror sync
++├── scripts/                # build.ps1, release.py and packaging helpers
+ ├── tasks/                  # Modular task & preset schemas imported by interface.json
+ ├── tests/                  # Python pytest unit test suite
+ ├── interface.json          # ProjectInterface v2 root manifest
+@@ -52,7 +52,7 @@ NekoMaaPetit/
+ 
+ | Component | Pinned Version | Source of Truth |
+ | --- | --- | --- |
+-| Target OS | Windows 10 / 11 x64 · Linux x86_64 (experimental) | `build/runtime.lock.json`, `scripts/package_linux.py` |
++| Target OS | Windows 10 / 11 x64 | `build/runtime.lock.json` |
+ | Node.js | `24.13.0` | `.node-version` |
+ | pnpm | `10.28.0` | `client/package.json` (`packageManager`) |
+ | Rust (MSVC) | `1.99.0` | `rust-toolchain.toml` (`Cargo.lock`, `--locked`) |
 diff --git a/docs/en-us/develop/build.md b/docs/en-us/develop/build.md
-index fa972a0a..7ac55350 100644
+index fa972a0a..f486ec2e 100644
 --- a/docs/en-us/develop/build.md
 +++ b/docs/en-us/develop/build.md
+@@ -88,7 +88,7 @@ pnpm run build:app                                      # release: client/src-ta
+ - **Linux walkthrough for the redesigned UI (#297)** (2026-12-11, Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x):
+   - Verified: `:has()`, `color-mix()`, `backdrop-filter`, `@container`, `dvh`, `light-dark()`, `oklch()`, `accent-color`, `scrollbar-width` all supported; the system dark mode (`gsettings color-scheme prefer-dark`) is picked up by WebKit; CJK glyphs render correctly with no tofu; 850 / 1024 / 1280 window widths show no horizontal overflow (`scrollWidth == innerWidth`); with native decorations `--mp-titlebar-height` stays 0 so onboarding and overlay layers align correctly.
+   - **Not covered**: X11 sessions untested; tray icon visibility on GNOME without the AppIndicator extension untested; the real Portal screen-capture consent dialog untested.
+-- **Linux packages and updates**: After publication, `build-windows.yml` automatically calls `build-linux.yml` to attach `NekoMaaPetit-*-linux-x86_64.tar.gz` from the same commit to that GitHub Release. Extract it and run `./NekoMaaPetit.sh`. In-app update checks still compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
++- **Linux packages and updates**: this fork removed upstream's `build-linux.yml` and publishes no Linux package; build from source if you need one and run `./NekoMaaPetit.sh`. In-app update checks compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
+ - **Global shortcuts are unreliable under Wayland**: the Linux backend of `tauri-plugin-global-shortcut` is an X11 `XGrabKey`, which cannot see Wayland-native windows, registration “succeeds” while nothing fires. The backend injects the session type into `window.__NEKOMAAPETIT_SESSION__` and the settings page warns accordingly, pointing at in-app buttons or the tray menu. Mouse side/middle buttons are Windows-only (`set_mouse_hotkeys` is entirely inside `#[cfg(windows)]`).
+ - For controller selection, wrapping Flatpak launchers in host `gamescope`, and Portal permissions, see [Connection, Display & HDR](../manual/connection.md#linux-gnome-wayland-connection--verification) and [FAQ & Troubleshooting](../manual/faq.md#linux-gnome-wayland-troubleshooting).
+ 
 @@ -178,7 +178,7 @@ uv run python scripts/optimize_onnx_models.py --check
  
  `--check` verifies the Opset floor, FP32 I/O, `Conv.kernel_shape`, Cast coverage for FP16-B, and conversion idempotency; commit the models and `build/resource-models.lock.json` only after every model reports `PASS`. `--validate-runtime` requires a usable ONNX Runtime or `cv2.dnn` backend and fails when neither can produce reference evidence.
@@ -5017,6 +4984,19 @@ index fa972a0a..7ac55350 100644
  
  Release packaging (scripts/release.py, scripts/release_macos.py, scripts/package_linux.py) writes integrity-manifest.json into the staging tree. It records Tier 1 (core files hashed on startup and before task runs), Tier 2 (the remaining static shipped files), and the injection-watching watched_dirs, then signs the manifest with an Ed25519 key as integrity-manifest.sig. The client verifies it offline and only shows a notice; it never blocks startup or tasks.
  
+diff --git a/docs/en-us/develop/contributing.md b/docs/en-us/develop/contributing.md
+index 44d77adf..516f0144 100644
+--- a/docs/en-us/develop/contributing.md
++++ b/docs/en-us/develop/contributing.md
+@@ -18,7 +18,7 @@ Before starting implementation, please coordinate briefly so multiple contributo
+ 
+ ## Version, Lockfile & Localization Rules
+ 
+-- **Do not bump release tags or edit `CHANGELOG.md` directly in feature PRs**: Leave `interface.json` `version`, release tags, and `CHANGELOG.md` untouched in ordinary pull requests to avoid single-line merge conflicts across parallel PRs. Instead, add a standalone fragment file under `changelog.d/<short-slug>.<feat|opt|fix|refactor|docs>.md` (internal refactors may use `.refactor.md` for changelog attribution; pure test or CI/template tweaks do not need one) containing one or more single-level `- ` bullets ending with `@your-github-id` (no markdown headings inside the file; see `changelog.d/README.md`). Automated `workflow_dispatch` release runs assemble fragments into `CHANGELOG.md`, clean up consumed files, and handle version bumping and tag creation.
++- **Do not bump release tags or edit `CHANGELOG.md` directly in feature PRs**: Leave `interface.json` `version`, release tags, and `CHANGELOG.md` untouched in ordinary pull requests to avoid single-line merge conflicts across parallel PRs. Instead, add a standalone fragment file under `changelog.d/<short-slug>.<feat|opt|fix|refactor|docs>.md` (internal refactors may use `.refactor.md` for changelog attribution; pure test or CI/template tweaks do not need one) containing one or more single-level `- ` bullets ending with `@your-github-id` (no markdown headings inside the file; see `changelog.d/README.md`). This fork cuts releases by hand: copy the bullets into a new section at the top of `CHANGELOG.md` (see [Testing, CI & Release](testing-and-ci.md)). Fragments in `changelog.d/` are not merged automatically.
+ - **Three-file client version parity**: Whenever client versions are updated, `client/package.json`, `client/src-tauri/Cargo.toml`, and `client/src-tauri/tauri.conf.json` must match identically (`python scripts/release.py check` enforces this).
+ - **Zero unnecessary runtime bloat**: Do not add heavyweight Python packages (`onnxruntime`, `torch`, `pillow`, etc.) to `[project].dependencies` without maintainer discussion (dev/release-only tooling belongs in `[dependency-groups]`). Use `agent/ort_ctypes.py` against MaaFramework's bundled `onnxruntime_maa.dll` and OpenCV/NumPy primitives already locked in `pyproject.toml` / `uv.lock`. If a dependency or OCR model change is approved, update `pyproject.toml`, `uv.lock`, `.python-version` / `build/runtime.lock.json`, `build/resource-models.lock.json`, and `THIRD_PARTY_NOTICES.md` in the same commit.
+ - **Bilingual parity**:
 diff --git a/docs/en-us/develop/documentation-guidelines.md b/docs/en-us/develop/documentation-guidelines.md
 index 359f4f98..63bccba2 100644
 --- a/docs/en-us/develop/documentation-guidelines.md
@@ -5041,6 +5021,87 @@ index 359f4f98..63bccba2 100644
  2. **Single source of navigation (`docs/nav.json`)**:
     - Adding, renaming, or reordering a page requires updating `docs/nav.json` (`sections[].items`, plus optional nested `children`).
     - Every item defines `slug` (URL path segment under `/docs/` and `/en/docs/`), `file` (relative path inside `docs/zh-cn/` and `docs/en-us/`), bilingual `title`, and bilingual `description`.
+diff --git a/docs/en-us/develop/testing-and-ci.md b/docs/en-us/develop/testing-and-ci.md
+index a795f229..a95a4616 100644
+--- a/docs/en-us/develop/testing-and-ci.md
++++ b/docs/en-us/develop/testing-and-ci.md
+@@ -85,47 +85,29 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
+ 
+ ## GitHub Actions Workflows (`.github/workflows/`)
+ 
+-| Workflow File | Trigger | Runner(s) | Purpose |
+-| --- | --- | --- | --- |
+-| `ci.yml` | `push` & `pull_request` on `main` | `ubuntu-24.04`, `windows-2022` | Runs `preflight`, path-filtered `python-checks` / `client-checks` / `rust-checks`, and aggregates them into the single required `CI Gate` check |
+-| `antispam-guard.yml` | `issue_comment` or `pull_request_review_comment` created or edited | `ubuntu-24.04` | Checks and removes malicious comments |
+-| `build-linux.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Builds a portable `.tar.gz`; attaches it to the GitHub Release with `release_tag`, otherwise keeps it as a workflow artifact |
+-| `pr-frontend-screenshot.yml` | `pull_request` on `main` (including body edits & labels) | `ubuntu-24.04` | Runs `.github/scripts/pr_frontend_screenshot_check.py` with read-only permissions to verify non-draft PRs touching `client/src/` or `client/index.html` include UI screenshots in the PR description (excludes test-only files; supports `no-ui-change: <reason>` or the `no-screenshot-needed` label) |
+-| `tracking-issue-sync.yml` | `issues` events, `push` on `main`, or `workflow_dispatch` | `ubuntu-24.04` | Runs `.github/scripts/tracking_issue_sync.py` to keep tracking issue checklists and native sub-issues synchronized without `pull_request_target` |
+-| `issue-triage-commands.yml` | `issue_comment` created on non-PR issues | `ubuntu-24.04` | Handles `/close` and `/reopen` triage commands from allowlisted maintainers on issues |
+-| `build-windows.yml` | `workflow_dispatch` on `main` or `release/*` | `ubuntu-24.04`, `windows-2022` | Finalizes `CHANGELOG.md` & versions (`prepare`), builds Windows x64 packages (`build`), creates tag/delta patches/GitHub Release (`publish`), and calls Linux packaging and conditional mirror sync |
+-| `sync-update-mirrors.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Uploads full zip, `.patch.zip` files, checksums, and `releases.json` to SourceForge when `sourceforge_project` is configured |
+-| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `NekoMaaPetit-v*-win-x86_64.zip` to MirrorChyan (`rid: NekoMaaPetit`) on `neko520nya/NekoMaaPetit` |
+-| `mirrorchyan_release_note.yml` | Automatically on release edits (`release: edited`) or via `workflow_dispatch` (by `publish` or manually) | `ubuntu-24.04` | Syncs release notes for the published tag to MirrorChyan |
++This fork keeps only two workflows; upstream's `ci.yml`, `build-windows.yml`, `build-linux.yml`, `build-macos.yml`, `architecture.yml`, `pr-frontend-screenshot.yml`, `antispam-guard.yml`, `issue-triage-commands.yml`, `tracking-issue-sync.yml`, `sync-update-mirrors.yml`, `mirrorchyan_release.yml` and `mirrorchyan_release_note.yml` were removed.
+ 
+-## Release Automation & `CHANGELOG.md`
+-
+-Once publication is confirmed, `publish` invokes `gh workflow run` twice with the same tag to dispatch the MirrorChyan package and release-note workflows. The downstream `linux` job automatically calls `build-linux.yml` to attach the Linux `.tar.gz` built from the prepared commit. The `mirrors` job automatically calls `sync-update-mirrors.yml` only when `prepare` detects a configured `sourceforge_project`.
++| Workflow File | Trigger | Purpose |
++| --- | --- | --- |
++| `nightly-random.yml` | Daily at 18:00 UTC (02:00 Beijing time), or `workflow_dispatch` (optional `seed`) | Builds the Windows x64 runtime and source archives on `windows-2022` and replaces `NekoMaaPetit-nightly-*` on the `nightly` prerelease. `nightly` never takes part in client updates. |
++| `release.yml` | Push of a tag such as `v0.3.0-beta.9`, or `workflow_dispatch` | Verifies the tag matches `interface.json`'s `version`, runs `scripts/build.ps1 -Action Build` and `scripts/release.py package --installer skip` on `windows-2022`, then creates the GitHub Release from `ubuntu-24.04` with the matching `CHANGELOG.md` section as its body. Versions containing `-` are marked prerelease. |
+ 
+-Ordinary commits and pull requests run CI but never build release installers. During day-to-day development, record user-facing changes as individual fragment files under `changelog.d/` (existing entries under `## [待发布]` in `CHANGELOG.md` remain supported and are merged automatically).
++There is no CI workflow that runs the test suite in this fork; run the commands from "Local Verification Commands" before committing.
+ 
+-When ready to cut a release on `main` or a stabilization `release/*` branch (so `main` can continue accepting feature PRs during beta soak testing), trigger `Build Windows x64`:
++## Release Automation & `CHANGELOG.md`
+ 
+-```powershell
+-gh workflow run build-windows.yml --ref main
+-# Optional: cut or promote a stable release on a dedicated release/* branch
+-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
+-```
++Ordinary commits and merges never start a build. A release is cut by hand:
+ 
+-### How `scripts/publish_release.py` Manages Versions
++1. `python tools/sync_upstream.py bump --version <project version> --client <client version>` updates `interface.json`, `client/package.json`, `client/src-tauri/Cargo.toml` and `client/src-tauri/Cargo.lock` together;
++2. add a `## [<project version>] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (this is what the client reads for update notes);
++3. update "Changelog of this fork" in `README.md`;
++4. commit, then `git tag v<project version>`, `git push origin <branch>:main` and `git push origin v<project version>`; `release.yml` builds and publishes the release.
+ 
+-1. **No-op guard**: If `changelog.d/` has no fragments, `CHANGELOG.md` has no entries under `## [待发布]`, and the top versioned heading is already published on GitHub Releases, `prepare` sets `should_build=false` and skips compilation.
+-2. **Fragment assembly & automatic version bump**: When `changelog.d/` fragments or `## [待发布]` entries exist, `prepare` merges them by category into `CHANGELOG.md` (inserting a new `## [<version>] - YYYY-MM-DD` section above the latest published version when needed), deletes consumed fragments, increments the patch version in `interface.json` (for example `0.9.5` -> `0.9.6`), bumps the three client version files (`client/package.json`, `client/src-tauri/Cargo.toml`, `client/src-tauri/tauri.conf.json`) if `client/` or compile-time embedded manifests changed since the latest published ancestor tag, and commits and pushes to the active release branch (`main` or `release/*`).
+-3. **Beta-to-stable promotion rollup**: When targeting a stable version (such as `-f version=0.2.5`, without a `-beta`/`-rc` suffix) and `CHANGELOG.md` starts with contiguous prerelease sections for that version (such as `0.2.5-beta.2` and `0.2.5-beta.1`), `prepare` automatically rolls up those prerelease sections together with any new pending fragments into the new `## [0.2.5]` section (preserving historical beta sections below), enabling one-click promotion even with zero new fragments.
+-4. **Retry merging**: If a previous run finalized a version heading on the release branch but failed during compilation or upload, the next run merges any new `changelog.d/` fragments or `## [待发布]` bullets by category into that unpublished version heading instead of creating duplicate version numbers.
+-5. **Major/minor releases**: Either rename the top `CHANGELOG.md` heading to `## [0.10.0]` beforehand or pass `-f version=minor` / `-f version=0.10.0` to `workflow_dispatch`.
+-6. **Tagging & integrity verification**: After `build` succeeds on `windows-2022`, `publish` creates tag `v{version}` pointing to the exact prepared commit SHA, rewrites relative `docs/...` links in release notes to GitHub blob URLs, uploads all archives and SHA-256 manifests, verifies remote asset hashes on GitHub, and marks the release as a pre-release.
+-7. **Failure safety**: If `publish` fails midway, the incomplete GitHub Release stays in **draft** state. You can re-run the failed `publish` job on the same workflow run to resume uploading from the identical commit. If an existing tag or draft belongs to a different commit SHA, `publish` halts rather than moving tags or mixing artifacts across commits.
+-8. **Keeping what this version saves**: `prepare` runs `scripts/saved_files.py`, which copies whatever is written in a new way since the last release from the shared cases into `tests/fixtures/saved/v<version>/`. Players have such files from then on, and the tests of every later version have to read them with nothing lost. The folder is only ever added to: CI reports a changed file of an earlier release. For a release without the workflow, run `python scripts/saved_files.py v<version>` by hand and commit it with the version numbers.
++Releases publish no incremental patches (`*.patch.zip`); the client always downloads the full archive. `scripts/publish_release.py` and `scripts/incremental.py` remain in the tree but are not called by any workflow here. Saved-file fixtures for a version are still added by hand with `python scripts/saved_files.py v<version>`.
+ 
+ ## Incremental Delta Updates (`scripts/incremental.py`)
+ 
+-During `publish`, `scripts/incremental.py` hashes every individual file inside `NekoMaaPetit-v{version}-win-x86_64.zip` and emits:
++This fork publishes no delta archives and the client always downloads the full runtime zip; the following describes `scripts/incremental.py` when invoked by hand:
+ 
+ - `NekoMaaPetit-v{version}-update.json`: per-file SHA-256 manifest retaining file inventories for the **10 most recent baseline versions** (bootstrapped from the previous version's full runtime zip on first adoption, then chained forward from the prior manifest).
+ - `NekoMaaPetit-v{target}-from-v{base}.patch.zip`: direct delta archive from each retained baseline version to `{target}`. If a delta archive is greater than or equal to the full runtime zip in size, only the full zip is published.
+@@ -154,11 +136,11 @@ Mirror configuration lives in `build/update-mirrors.json` (embedded into the Rus
+ 
+ ### Configuring SourceForge Mirror Sync
+ 
+-When `build/update-mirrors.json` sets `"sourceforge_project"` to a non-null project slug, `sync-update-mirrors.yml` runs `scripts/sync_update_mirrors.py sourceforge` over SSH to mirror the full runtime zip, delta `.patch.zip` files, and checksums, writing root `releases.json` only after every binary asset upload succeeds (source archives and per-file `update.json` manifests stay on GitHub):
++This fork runs no mirror workflow. When `build/update-mirrors.json` sets `"sourceforge_project"` to a non-null project slug, run `python scripts/sync_update_mirrors.py sourceforge --tag v{version}` by hand to mirror the full runtime zip and checksums over SSH, writing root `releases.json` only after every binary asset upload succeeds (source archives and per-file `update.json` manifests stay on GitHub):
+ 
+-1. Create the SourceForge project, register an upload SSH public key, and configure repository variable `SOURCEFORGE_USERNAME` plus secrets `SOURCEFORGE_SSH_KEY` and `SOURCEFORGE_KNOWN_HOSTS` (verified against official `frs.sourceforge.net` host key fingerprints).
++1. Create the SourceForge project, register an upload SSH public key, and set local environment variables `SOURCEFORGE_USERNAME`, `SOURCEFORGE_SSH_KEY` and `SOURCEFORGE_KNOWN_HOSTS` (verified against official `frs.sourceforge.net` host key fingerprints).
+ 2. Before shipping a client with `"sourceforge_project"` enabled, seed the current release manually with `python scripts/sync_update_mirrors.py sourceforge --tag v{version}` and verify public `releases.json` and asset downloads.
+-3. If mirror upload fails after a GitHub Release succeeds, re-run `Sync update mirrors` independently without rebuilding binaries. Older historical folders on SourceForge can be pruned as needed while keeping the current version directory and root `releases.json`.
++3. If a mirror upload fails after a GitHub Release succeeds, re-run the script without rebuilding binaries. Older historical folders on SourceForge can be pruned as needed while keeping the current version directory and root `releases.json`.
+ 
+ ### Windows native island comparison
+ 
 diff --git a/docs/en-us/manual/privacy-policy.md b/docs/en-us/manual/privacy-policy.md
 index 211605f9..3839b79f 100644
 --- a/docs/en-us/manual/privacy-policy.md
@@ -5125,7 +5186,7 @@ index b51c04dd..c8db45a0 100644
  The English User Manual is organized by topic under [`docs/en-us/manual/`](en-us/manual/README.md):
  
 diff --git a/docs/zh-cn/develop/README.md b/docs/zh-cn/develop/README.md
-index 9d467f55..15cc73c4 100644
+index 9d467f55..8be37b71 100644
 --- a/docs/zh-cn/develop/README.md
 +++ b/docs/zh-cn/develop/README.md
 @@ -1,6 +1,6 @@
@@ -5136,10 +5197,37 @@ index 9d467f55..15cc73c4 100644
  
  ## 仓库目录结构
  
+@@ -43,7 +43,7 @@ NekoMaaPetit/
+ |           `-- system/                 # HDR 截图、鼠标守护、凭据库、读写文件
+ |-- ai/                       # 用户首次配置引导技能（skills/nekomaapetit-setup/）与弃用 mcp_server.py 垫片
+ |-- build/                    # 运行时依赖锁、OCR 模型哈希锁与在线更新镜像配置
+-|-- scripts/                  # PowerShell 构建入口、源码校验、增量补丁与发布同步脚本
++|-- scripts/                  # PowerShell 构建入口、打包与校验脚本
+ |-- tests/                    # Python pytest 单元测试套件
+ |-- docs/                     # 双语文档树（zh-cn/、en-us/）、共享截图（images/）与 nav.json
+ `-- licenses/                 # 上游开源组件许可证原文
+@@ -55,7 +55,7 @@ NekoMaaPetit/
+ 
+ | 组件 | 锁定版本 | 锁定位置 | 说明 |
+ | --- | --- | --- | --- |
+-| 目标平台 | Windows 10 / 11 x64 · Linux x86_64（实验性支持） | `build/runtime.lock.json`、`scripts/package_linux.py` | Win32 控制器、WGC 截图与 `WH_MOUSE_LL` 钩子依赖 Windows API |
++| 目标平台 | Windows 10 / 11 x64 | `build/runtime.lock.json` | Win32 控制器、WGC 截图与 `WH_MOUSE_LL` 钩子依赖 Windows API |
+ | Node.js | `24.13.0` | `.node-version` | `scripts/build.ps1` 构建前端前强制核对主次补丁版本 |
+ | pnpm | `10.28.0` | `client/package.json` (`packageManager`) | CI 使用 `pnpm/action-setup`，本地使用 `pnpm` 并执行 `--frozen-lockfile` |
+ | Rust 工具链 | `1.99.0` (MSVC) | `rust-toolchain.toml` | Tauri 桌面端构建启用 `Cargo.lock` 与 `--locked` |
 diff --git a/docs/zh-cn/develop/build.md b/docs/zh-cn/develop/build.md
-index 3dad10e9..dfcb7427 100644
+index 3dad10e9..05c194fb 100644
 --- a/docs/zh-cn/develop/build.md
 +++ b/docs/zh-cn/develop/build.md
+@@ -109,7 +109,7 @@ pnpm run build:app                                      # release: client/src-ta
+ - **新版界面（#297）的 Linux 实机走查记录**（2026-12-11，Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x）：
+   - 已验证：`:has()`、`color-mix()`、`backdrop-filter`、`@container`、`dvh`、`light-dark()`、`oklch()`、`accent-color`、`scrollbar-width` 全部可用；系统深色模式（`gsettings color-scheme prefer-dark`）能被 WebKit 正确感知；中文字形正常无豆腐块；850 / 1024 / 1280 三档窗口宽度均无横向溢出（`scrollWidth == innerWidth`）；原生标题栏下 `--mp-titlebar-height` 恒为 0，引导页与遮罩层对齐正确。
+   - **未覆盖**：X11 会话未实测；托盘图标在未装 AppIndicator 扩展的 GNOME 上是否可见未实测；真机 Portal 屏幕捕获授权弹窗未实测。
+-- **Linux 便携包与更新**：`build-windows.yml` 发布成功后自动调用 `build-linux.yml`，将同一提交构建的 `NekoMaaPetit-*-linux-x86_64.tar.gz` 附加到该 GitHub Release。解压后运行 `./NekoMaaPetit.sh`。客户端的「检查更新」仍只比对版本，不提供下载或安装入口（见 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()`）。
++- **Linux 便携包与更新**：本分支已移除上游的 `build-linux.yml`，不发布 Linux 包，需要时自行从源码构建后运行 `./NekoMaaPetit.sh`。客户端的「检查更新」只比对版本，不提供下载或安装入口（见 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()`）。
+ - **Wayland 下全局快捷键不可靠**：`tauri-plugin-global-shortcut` 的 Linux 实现是 X11 `XGrabKey`，抓不到 Wayland 原生窗口的按键，注册会「成功」但按下去没反应。后端启动时会把会话类型注入 `window.__NEKOMAAPETIT_SESSION__`，设置页据此在 Wayland 会话下给出提示，建议改用应用内按钮或托盘菜单。鼠标侧键/中键仅 Windows 可用（`set_mouse_hotkeys` 整体在 `#[cfg(windows)]` 内）。
+ - 控制器选型、Flatpak 启动器配合 Gamescope 包装以及 Portal 权限排错见[连接、画面与 HDR](../manual/connection.md#linuxgnome-wayland连接与验证)与[常见问题与排障](../manual/faq.md#linuxgnome-wayland常见问题)。
+ 
 @@ -207,7 +207,7 @@ uv run python scripts/optimize_onnx_models.py --check
  
  `--check` 校验 Opset、FP32 输入输出、`Conv.kernel_shape`、FP16-B 的 `Cast` 完整性以及转换幂等性；全部 `PASS` 后再提交模型与 `build/resource-models.lock.json`。`--validate-runtime` 需要当前环境存在可用的 ONNX Runtime 或 `cv2.dnn` 后端，否则判定失败。
@@ -5148,6 +5236,19 @@ index 3dad10e9..dfcb7427 100644
 +## 完整性清单与签名（已移除）
  
  正式打包（scripts/release.py、scripts/release_macos.py、scripts/package_linux.py）会在 staging 目录生成 integrity-manifest.json，记录 Tier 1（启动与跑任务前必算 SHA-256 的核心文件）、Tier 2（其余静态出厂文件）以及防注入的 watched_dirs，随后用 Ed25519 私钥签出 integrity-manifest.sig。客户端离线验签，只提示、不阻断启动或任务。
+ 
+diff --git a/docs/zh-cn/develop/contributing.md b/docs/zh-cn/develop/contributing.md
+index 1c039711..9521d7d5 100644
+--- a/docs/zh-cn/develop/contributing.md
++++ b/docs/zh-cn/develop/contributing.md
+@@ -71,7 +71,7 @@
+ 
+ - 文件命名格式为 `changelog.d/<简短英文标识>.<feat|opt|fix|refactor|docs>.md`，后缀决定最终汇总的分类（`.feat.md` 对应 `### ✨ 新功能`、`.opt.md` 对应 `### 🚀 优化`、`.fix.md` 对应 `### 🐛 Bug 修复`、`.refactor.md` 对应 `### ♻️ 重构`、`.docs.md` 对应 `### 📚 文档`）。
+ - 文件内只写单级 `- ` 列表项（不要写版本号或 `###` 标题），用面向玩家的自然语言写清可见变化并附 `@你的GitHubID`，例如：`- (运行日志) 修复清空单个标签页日志时被防抖缓冲覆盖导致重启后复现的问题。 @your-id`。
+-- 维护者触发发版工作流时，`scripts/publish_release.py prepare` 会自动把 `changelog.d/` 下的碎片与历史 `## [待发布]` 条目按分类合并进 `CHANGELOG.md` 并清理已发布的碎片。
++- 本分支手工发版：把条目直接写进 `CHANGELOG.md` 顶部的新版本段落（流程见 [测试、CI 与发布](testing-and-ci.md)）。`changelog.d/` 碎片可留作草稿，不会被自动合并。
+ 
+ ## 开源许可与社区交流
  
 diff --git a/docs/zh-cn/develop/documentation-guidelines.md b/docs/zh-cn/develop/documentation-guidelines.md
 index 60eee7d1..909be450 100644
@@ -5164,6 +5265,97 @@ index 60eee7d1..909be450 100644
  
  为确保同一套 Markdown 源文件在四处都能零报错渲染且不存在死链，编写或更新文档时须遵守以下规范。
  
+diff --git a/docs/zh-cn/develop/testing-and-ci.md b/docs/zh-cn/develop/testing-and-ci.md
+index d3d67802..ad8be2b2 100644
+--- a/docs/zh-cn/develop/testing-and-ci.md
++++ b/docs/zh-cn/develop/testing-and-ci.md
+@@ -91,59 +91,29 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
+ 
+ ## GitHub Actions 工作流一览
+ 
+-工作流定义见 [`.github/workflows/`](https://github.com/neko520nya/NekoMaaPetit/tree/main/.github/workflows)。下表列出哪些结果会让检查失败，GitHub 是否阻止合并取决于目标分支的保护规则。
++本分支只保留两个工作流；上游的 `ci.yml`、`build-windows.yml`、`build-linux.yml`、`build-macos.yml`、`architecture.yml`、`pr-frontend-screenshot.yml`、`antispam-guard.yml`、`issue-triage-commands.yml`、`tracking-issue-sync.yml`、`sync-update-mirrors.yml`、`mirrorchyan_release.yml`、`mirrorchyan_release_note.yml` 均已移除。
+ 
+-| 工作流文件 | 触发条件 | 用途与对 PR 的影响 |
++| 工作流文件 | 触发条件 | 用途 |
+ | --- | --- | --- |
+-| `ci.yml` | 向 `main` 提 PR 或推送 | `CI Gate` 汇总路径检测、预检和按路径选中的测试。必跑作业失败或跳过都会使门禁失败。 |
+-| `architecture.yml` | 向 `main` 提 PR、推送或手动运行 | 独立运行 `deslop-please` 和 Ruff。发现问题只报告，扫描失败或报告格式异常会使 Architecture 失败。 |
+-| `pr-frontend-screenshot.yml` | 面向 `main` 的 PR，且改动命中 `client/src/**`、`client/index.html`、本工作流或 `.github/scripts/pr_frontend_screenshot_check.py`；事件包括新建、编辑、重新打开、转为待评审、更新提交或增删标签 | 独立检查前端截图。缺少截图且无豁免时检查失败。`__tests__`、`__mocks__`、测试文件和 `*.d.ts` 不计入界面改动。草稿 PR 与无 UI 变更由检查脚本返回 `PASS`。 |
+-| `antispam-guard.yml` | 新建或编辑 Issue 评论、PR 会话评论或行内评审评论 | 检测并移除恶意评论，不参与合并检查。 |
+-| `issue-triage-commands.yml` | 新建 Issue 评论，排除 PR | 执行白名单维护者的 `/close`、`/reopen`，不参与合并检查。 |
+-| `tracking-issue-sync.yml` | Issue 新建、编辑（跳过机器人编辑）、关闭或重开，推送到 `main` 或手动运行 | 同步追踪帖、子议题与复选框，不参与合并检查。 |
+-| `build-windows.yml` | 在默认分支、`main` 或 `release/*` 手动运行 | 定稿版本、构建 Windows x64 包并发布，非 PR 检查。 |
+-| `build-linux.yml` | 由其他工作流调用或手动运行 | 构建 Linux x86_64 便携包，可追加到指定 Release，非 PR 检查。 |
+-| `build-macos.yml` | 由其他工作流调用或手动运行 | 构建 macOS ARM64 的 `.dmg` 和 `.zip`，支持备用运行器和延迟重试，非 PR 检查。 |
+-| `sync-update-mirrors.yml` | 由其他工作流调用或手动运行 | 启用 SourceForge 时同步附件与版本索引，非 PR 检查。 |
+-| `mirrorchyan_release.yml` | 发版流程派发或手动运行 | 将 Windows x64 运行包上传至 Mirror酱，非 PR 检查。 |
+-| `mirrorchyan_release_note.yml` | 工作流派发、手动运行或编辑标签以 `v` 开头的 Release | 同步 Mirror酱更新说明，非 PR 检查。 |
++| `nightly-random.yml` | 每天 UTC 18:00（北京时间 02:00）定时，或手动 `workflow_dispatch`（可传 `seed`） | 在 `windows-2022` 构建 Windows x64 运行包与源码包，产物以 `NekoMaaPetit-nightly-*` 覆盖上传到 `nightly` 预发布。`nightly` 不参与客户端更新。 |
++| `release.yml` | 推送形如 `v0.3.0-beta.9` 的 tag，或手动 `workflow_dispatch` | 校验 tag 与 `interface.json` 的 `version` 一致；在 `windows-2022` 执行 `scripts/build.ps1 -Action Build` 与 `scripts/release.py package --installer skip`；由 `ubuntu-24.04` 用 `CHANGELOG.md` 里该版本的段落作为正文创建 GitHub Release。版本号带 `-` 时标为预发布。 |
+ 
+-`ci.yml` 的 `changes` 根据路径选择作业。`preflight` 始终校验源码清单，按需检查 `.github/` 下的 YAML 和文档与 MCP 契约。未命中路径的 Python、前端和 Rust 作业允许跳过。Architecture 和截图检查独立于 `CI Gate`。
+-
+-`Python & Manifest Checks` 在常规 `ty check` 通过后另报两类警告。Actions 摘要按规则计数，展开「Report Python condition warnings」可查文件和行号。警告本身不影响门禁，类型错误或命令失败仍会使作业失败。
+-
+-- `redundant-condition-strict` 提示条件可能恒真或恒假。截图期间用户可能停止任务，应保留截图后的 `runtime.stopped` 检查。
+-- `truthiness-test-of-none-union` 提示判断可能混淆 `None` 与其他假值。若超时值 `0` 表示立即超时，`None` 表示采用默认值，应显式判断 `is None`。
+-
+-按文件复现命令和架构报告处理方法见[贡献指南](contributing.md#设计约定与架构报告)。
++本分支没有自动跑测试的 CI 工作流，提交前请在本地执行「本地测试与校验命令」一节列出的命令。
+ 
+ ## GitHub 发布流程与版本定稿规则
+ 
+-`prepare` 定稿并确认需要构建后，Windows 和 macOS 并行构建。`publish` 确认发布后派发 Mirror酱工作流，`linux` 开始构建 Linux 包，`macos-publish` 将构建成功的 macOS 包追加到同一 Release。配置了 `sourceforge_project` 时，`mirrors` 在 `publish` 成功后调用 `sync-update-mirrors.yml`。
+-
+-日常开发提交与合并只同步源码，不自动发版。开发者将用户可见的改动作为独立碎片文件累积在 `changelog.d/` 目录下（同时兼容历史上已写入 `CHANGELOG.md` 顶部 `## [待发布]` 的条目）。需要发布新版本时，可在 `main` 或独立的 `release/*` 分支（例如 `release/0.2.5`，便于公测封版期间 `main` 继续合入新 PR）手动触发 `Build Windows x64` 工作流：
+-
+-```powershell
+-# 在 main 自动按小版本号递增（如 0.9.5 -> 0.9.6）
+-gh workflow run build-windows.yml --ref main
+-
+-# 或在独立发布分支上发公测 / 正式版（如从 v0.2.5-beta.1 切出 release/0.2.5 并挑选修复）
+-gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
+-```
++日常开发提交与合并不触发构建。发版按下面的顺序手工完成：
+ 
+-若希望发布大版本（如 `0.10.0`），除了传 `-f version=...` 外，也可以提前把 `CHANGELOG.md` 顶部的章节标题改为 `## [0.10.0]`。`scripts/publish_release.py` 按以下规则处理版本与异常恢复：
++1. `python tools/sync_upstream.py bump --version <项目版本> --client <客户端版本>`：同时改 `interface.json`、`client/package.json`、`client/src-tauri/Cargo.toml` 与 `client/src-tauri/Cargo.lock`；
++2. 在 `CHANGELOG.md` 顶部写 `## [<项目版本>] - YYYY-MM-DD` 段落（客户端更新时读的就是它）；
++3. 同步更新 `README.md` 的「本分支更新日志」；
++4. 提交后 `git tag v<项目版本>`，`git push origin <分支>:main` 与 `git push origin v<项目版本>`，`release.yml` 会构建并创建 Release。
+ 
+-1. **空发版短路**：若 `changelog.d/` 无待发布碎片、`CHANGELOG.md` 没有 `## [待发布]` 内容且顶部版本已在 GitHub Releases 公开，`prepare` 任务直接输出 `should_build=false` 并跳过后续构建。
+-2. **碎片汇总与双轨版本号联动递增**：存在 `changelog.d/` 碎片或 `## [待发布]` 内容时，`prepare` 自动将碎片按分类汇总进 `CHANGELOG.md`（若原顶部已有已发布版本则自动插入新版本章节）并删除已消费的碎片文件，自动递增 `interface.json` 的项目版本号；同时检查自最近已发布的祖先版本标签以来 `client/`（及编译期内嵌清单）是否有变更，若有变更则同步递增 `client/package.json`、`client/src-tauri/Cargo.toml` 和 `client/src-tauri/tauri.conf.json` 的客户端版本号，提交并推送到当前触发的发布分支（`main` 或 `release/*`）。
+-3. **公测版转正式版自动汇总**：当目标版本为正式版（如 `-f version=0.2.5`，不含 `-beta`/`-rc` 后缀）且 `CHANGELOG.md` 顶部紧邻同系列预发布章节（如 `0.2.5-beta.1`、`0.2.5-beta.2`）时，`prepare` 会自动把这些预发布章节与新增碎片按分类去重合并进新的正式版章节（同时保留历史预发布章节），即使没有新增碎片也可一键转正。
+-4. **未公开版本续接**：若上一次运行已完成版本定稿提交，但后续 Windows 编译或上传失败导致该版本尚未公开，下次触发工作流时会把新补充的 `changelog.d/` 碎片或 `## [待发布]` 条目按分类并入该未公开版本，不会在 `CHANGELOG.md` 中产生重复的版本标题。
+-5. **哈希核验与草稿保护**：`publish` 阶段将更新说明里的 `docs/...` 相对路径重写为 GitHub blob 绝对链接，创建指向本次构建提交的 `v<版本号>` 标签，上传所有产物到草稿 Release，逐个比对 GitHub 远端附件哈希无误后才将 Release 公开（默认标为预发布）。
+-6. **失败重跑边界**：若上传中途网络中断，附件不完整的 Release 会保留为草稿（Draft），维护者可直接在原工作流运行页重跑失败的 `publish` 任务以同一提交恢复上传。若同名标签或草稿已归属其他提交，发布脚本会立即拒绝覆盖，防止移动已存在的标签或混拼不同提交的二进制附件；此时应重跑原构建或递增版本号发布新提交。同一版本已公开时保留原有标签与附件。
+-7. **留下这一版存的文件**：`prepare` 用 `scripts/saved_files.py` 把存档里这一版才有的写法，从用例抄进 `tests/fixtures/saved/v<版本号>/`。玩家手里从此有这样的存档，以后每一版的测试都要把它们读出来，一样不少。这个目录只增不改，改了已有版本的文件 CI 会报。不经工作流发版时，手动运行 `python scripts/saved_files.py v<版本号>`，和版本号一起提交。
++发版不生成增量补丁包（`*.patch.zip`），客户端始终下载完整运行包。`scripts/publish_release.py`、`scripts/incremental.py` 仍留在仓库中，但本分支的工作流不再调用它们。存档用例的版本目录用 `python scripts/saved_files.py v<版本号>` 手工补充并提交。
+ 
+ ## 增量补丁机制（`scripts/incremental.py`）
+ 
+-为减少用户在线更新的下载体积，发布任务调用 `scripts/incremental.py` 基于完整运行包生成文件级差分补丁：
++本分支不发布增量补丁，客户端每次下载完整运行包；下面说明的是 `scripts/incremental.py` 被手动调用时的行为：
+ 
+ - **生成产物**：随 Release 额外发布逐文件快照清单 `NekoMaaPetit-v<版本>-update.json` 与直达增量包 `NekoMaaPetit-v<目标>-from-v<起始>.patch.zip`。`SHA256SUMS.txt` 同时覆盖完整包、源码包、版本清单和全部增量包。
+ - **最近 10 版单跳直达**：版本清单保留最近 `HISTORY_LIMIT = 10` 个历史版本的文件 SHA-256 快照，分别为每个起始版本打包一步直达当前版的 `.patch.zip`（内含变更/新增文件以及 `changes.json` 删除清单）。首次接入时从上一版完整运行包建立基准，后续直接复用上一版的 `-update.json`。若某个起始版本算出的增量包体积不小于完整运行包，则自动舍弃该增量包，仅保留完整包。
+@@ -161,12 +131,12 @@ gh workflow run build-windows.yml --ref release/0.2.5 -f version=0.2.5
+ 
+ ### SourceForge 镜像配置与同步流程
+ 
+-GitHub Release 公开后，可通过独立的 `Sync update mirrors` 工作流（`sync-update-mirrors.yml`）将完整运行包、增量补丁包和 `SHA256SUMS.txt` 同步至 SourceForge，所有二进制附件全部上传成功后才最后更新根目录的 `releases.json`（源码包 `*-source.zip` 与逐文件快照 `*-update.json` 仅保留在 GitHub）。同步中途失败时可单独重跑该工作流。
++本分支不运行镜像同步工作流；GitHub Release 公开后，需要时手动执行 `python scripts/sync_update_mirrors.py sourceforge --tag v<版本>`，把完整运行包与 `SHA256SUMS.txt` 同步至 SourceForge，所有二进制附件全部上传成功后才最后更新根目录的 `releases.json`（源码包 `*-source.zip` 与逐文件快照 `*-update.json` 仅保留在 GitHub）。
+ 
+ 维护者在仓库启用 SourceForge 镜像的标准步骤：
+ 
+ 1. 在 SourceForge 创建项目并登记上传专用 SSH 公钥，将项目标识填入 `build/update-mirrors.json` 的 `sourceforge_project` 字段（尚未开通镜像时保持为 `null`，工作流会自动跳过）。
+-2. 在 GitHub 仓库 Settings 中配置变量 `SOURCEFORGE_USERNAME`（保存上传用户名），并配置两个 Actions Secrets：`SOURCEFORGE_SSH_KEY`（SSH 私钥）与 `SOURCEFORGE_KNOWN_HOSTS`（核对过官方指纹的 `frs.sourceforge.net` 主机密钥）。
++2. 在本地环境变量里配置 `SOURCEFORGE_USERNAME`（上传用户名）、`SOURCEFORGE_SSH_KEY`（SSH 私钥）与 `SOURCEFORGE_KNOWN_HOSTS`（核对过官方指纹的 `frs.sourceforge.net` 主机密钥）。
+ 3. 首次启用时，先在本地或工作流运行 `python scripts/sync_update_mirrors.py sourceforge --tag v<当前版本>` 完成存量版本附件同步，核对公开可访问的 `releases.json` 与附件哈希无误后，再发布内嵌了新 `build/update-mirrors.json` 的新版客户端。托管端的历史旧版本目录可按需清理，只需保留当前活跃版本目录和根目录的 `releases.json`。
+ 
+ ### Windows 原生灵动岛对照
 diff --git a/docs/zh-cn/manual/privacy-policy.md b/docs/zh-cn/manual/privacy-policy.md
 index 0d53a7c5..e1040c46 100644
 --- a/docs/zh-cn/manual/privacy-policy.md
@@ -5236,14 +5428,14 @@ index 30b6fc0e..4624ef88 100644
  3. 您主动勾选本协议并点击确认后，本协议对您与开发组生效，作为您使用官方发行包中的自动化操作功能及开发组配套服务的使用条件。如有疑问，可以在确认前要求开发组说明。您可以拒绝并退出本次引导；仅接收或运行未修改开源代码的权利适用第二条。**阅读隐私政策、确认风险或同意本协议，均不构成对可选遥测及数据上传的授权。**
  4. 您应具备与使用行为相适应的民事行为能力。未成年人请与监护人共同阅读，并在依法需要时取得监护人同意。涉及不满十四周岁未成年人个人信息的，适用隐私政策第七条及依法制定的专门保护规则。
 diff --git a/interface.json b/interface.json
-index afc98fe4..509cc0d4 100644
+index 3ad4933b..509cc0d4 100644
 --- a/interface.json
 +++ b/interface.json
 @@ -10,26 +10,12 @@
    },
    "name": "NekoMaaPetit",
    "label": "NekoMaaPetit",
--  "version": "0.3.0-beta.5",
+-  "version": "0.3.0-beta.6",
 +  "version": "0.3.0-beta.8",
    "welcome": "$interface.welcome",
    "description": "$interface.description",
@@ -6258,19 +6450,23 @@ index f7106e4a..ca210586 100644
  
  
 diff --git a/scripts/render_release_card.py b/scripts/render_release_card.py
-index 2ca6ef75..23005170 100644
+index 23413baf..edd6ef94 100644
 --- a/scripts/render_release_card.py
 +++ b/scripts/render_release_card.py
-@@ -129,7 +129,7 @@ def parse_changelog_section(
+@@ -372,9 +372,9 @@ def parse_changelog_section(
      *,
      app_name: str = "NekoMaaPetit",
      subtitle: str = "星布谷地自动化助手 · 更新公告",
 -    site_url: str = "nekomaapetit.com",
+-    max_items: int = 24,
+-    max_chars_per_item: int = 58,
 +    site_url: str = "github.com/neko520nya/NekoMaaPetit",
-     max_items: int = 14,
-     max_chars_per_item: int = 92,
++    max_items: int = 14,
++    max_chars_per_item: int = 92,
  ) -> ReleaseCardData:
-@@ -600,7 +600,7 @@ def render_release_card(
+     """Parse a single version section from CHANGELOG.md into curated, module-diverse card data."""
+     target_version = version.lstrip("vV").strip() if version else None
+@@ -1083,7 +1083,7 @@ def render_release_card(
      foot_y0 = card_y1 - footer_h
      draw.line([(content_x0, foot_y0), (content_x1, foot_y0)], fill=(228, 236, 246, 255), width=2)
      draw.text((content_x0, foot_y0 + 18), f"打开 {data.app_name} 检查更新即可自动升级", font=f_foot_b, fill=(30, 41, 59, 255))
@@ -6279,15 +6475,19 @@ index 2ca6ef75..23005170 100644
      sw = int(draw.textlength(site_text, font=f_foot))
      draw.text((content_x1 - sw, foot_y0 + 20), site_text, font=f_foot, fill=(47, 140, 230, 255))
  
-@@ -623,7 +623,7 @@ def main(argv: list[str] | None = None) -> int:
+@@ -1108,9 +1108,9 @@ def main(argv: list[str] | None = None) -> int:
      parser.add_argument("--icon", type=Path, default=DEFAULT_ICON)
      parser.add_argument("--app-name", default="NekoMaaPetit")
      parser.add_argument("--subtitle", default="星布谷地自动化助手 · 更新公告")
 -    parser.add_argument("--site-url", default="nekomaapetit.com")
+-    parser.add_argument("--max-items", type=int, default=24)
+-    parser.add_argument("--max-chars", type=int, default=58)
 +    parser.add_argument("--site-url", default="github.com/neko520nya/NekoMaaPetit")
-     parser.add_argument("--max-items", type=int, default=14)
-     parser.add_argument("--max-chars", type=int, default=92)
++    parser.add_argument("--max-items", type=int, default=14)
++    parser.add_argument("--max-chars", type=int, default=92)
      args = parser.parse_args(argv)
+ 
+     version = args.version.strip()
 diff --git a/src/nekomaapetit/agent/daily/runtime.py b/src/nekomaapetit/agent/daily/runtime.py
 index 1318cbe8..e23478d4 100644
 --- a/src/nekomaapetit/agent/daily/runtime.py
@@ -6351,12 +6551,12 @@ index 1318cbe8..e23478d4 100644
          self,
          *,
 diff --git a/tests/fixtures/saved/odd-settings/read.json b/tests/fixtures/saved/odd-settings/read.json
-index 4bc3f34d..37e53f9d 100644
+index 804c7161..37e53f9d 100644
 --- a/tests/fixtures/saved/odd-settings/read.json
 +++ b/tests/fixtures/saved/odd-settings/read.json
 @@ -1,16 +1,16 @@
  [
--  {"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
+-  {"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","win32CaptureCompatibility":false,"windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","win32CaptureCompatibility":false,"windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
 +  {"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
    {"file":null,"has":{"hotkeys":{"startTasks":"F10","stopTasks":"F11","toggleDialogue":"F9"},"language":"system","logRetentionConfigured":false,"theme":"light"},"writes":{"hotkeys":{"startTasks":"F10","stopTasks":"F11","toggleDialogue":"F9"},"language":"system","logRetentionConfigured":false,"theme":"light"}},
 -  {"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280},"winterSnowEnabled":true}},
@@ -6400,7 +6600,7 @@ index 4bc3f34d..37e53f9d 100644
    {"file":{"windowPinOpacity":60,"confirmBeforeDelete":true},"pinned":{"enabled":true,"opacity":77},"then":{"windowPinOpacity":50,"windowPinClickThrough":true,"devMode":true},"has":{"windowPin":{"clickThrough":false,"enabled":true,"opacity":77}},"writes":{"windowPinClickThrough":false,"windowPinOpacity":77}},
    {"file":{"mirrorChyan":{"cdk":"CDK"}},"then":{}},
 -  {"file":{},"then":{"theme":"dark","mirrorChyan":{"githubPat":"token"}},"writes":{"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable","githubPat":"token"}}},
--  {"browser":{},"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}},
+-  {"browser":{},"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","win32CaptureCompatibility":false,"windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{"autoCheckIntervalMinutes":30,"autoUpdate":true,"channel":"stable"},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","win32CaptureCompatibility":false,"windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}},
 +  {"file":{},"then":{"theme":"dark","mirrorChyan":{"githubPat":"token"}}},
 +  {"browser":{},"file":{},"has":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanAccess":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"autoStartInstanceId":"(nothing)","autoStartRemovedInstanceName":"(nothing)","backgroundBlur":6,"backgroundImage":"(nothing)","backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"explorationSettings":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"language":"(nothing)","lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimapSettings":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyanSettings":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":"(nothing)","releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"theme":"(nothing)","webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPin":{"clickThrough":false,"enabled":false},"windowPosition":"(nothing)","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}},
    {"browser":{},"file":{"theme":"light","accentColor":"petit","language":"en-US","backgroundImage":"theirs.png","backgroundOpacity":10,"backgroundBlur":3,"winterSnowEnabled":false,"windowSize":{"width":1000,"height":700},"windowPosition":{"x":1,"y":2},"showOptionPreview":false,"sidePanelExpanded":false,"rightPanelWidth":400,"rightPanelCollapsed":true,"addTaskPanelHeight":300,"connectionPanelExpanded":false,"confirmBeforeDelete":true},"has":{"winterSnowEnabled":true}},
@@ -6414,7 +6614,7 @@ index 4bc3f34d..37e53f9d 100644
 +  {"browser":{},"file":{"theme":null,"accentColor":null,"language":null,"backgroundImage":null,"backgroundOpacity":null,"winterSnowEnabled":null,"backgroundBlur":null,"confirmBeforeDelete":null,"interfaceMotionEnabled":null,"gameServer":null,"aggregatorSource":null,"maxLogsPerInstance":null,"autoClearLogsOnLaunch":null,"logRetentionDays":null,"logRetentionConfigured":null,"lastLogCleanupAt":null,"lastCacheCleanupAt":null,"helpImproveSoftware":null,"helpImproveUsageTelemetry":null,"helpImproveCoastalSamples":null,"windowSize":null,"windowPosition":null,"showOptionPreview":null,"sidePanelExpanded":null,"rightPanelWidth":null,"rightPanelCollapsed":null,"addTaskPanelHeight":null,"connectionPanelExpanded":null,"mirrorChyan":null,"proxy":null,"welcomeShownHash":null,"devMode":null,"debugOverlay":null,"tcpCompatMode":null,"exploration":null,"explorationEnabled":null,"allowLanHttp":null,"webServerEnabled":null,"webServerPort":null,"autoStartInstanceId":null,"autoRunOnLaunch":null,"autoStartRemovedInstanceName":null,"minimizeToTray":null,"releaseWindowWhenIdle":null,"multiAccountStats":null,"hdrCaptureMode":null,"hdrBrightness":null,"fishingOverlay":null,"minimap":null,"windowPinClickThrough":null,"windowPinOpacity":null,"onboardingCompleted":null,"setupVersion":null,"preflightAcks":null,"externalNotification":null,"preActionConnectDelaySec":null,"hotkeys":null},"has":{"accentColor":"quece","addTaskPanelHeight":192,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimizeToTray":false,"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"proxySettings":null,"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowSize":{"height":800,"width":1280},"winterSnowEnabled":true},"writes":{"accentColor":"quece","addTaskPanelHeight":192,"allowLanHttp":false,"autoClearLogsOnLaunch":true,"autoRunOnLaunch":false,"backgroundBlur":6,"backgroundOpacity":50,"confirmBeforeDelete":false,"connectionPanelExpanded":true,"debugOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"desktopPosition":"top-center","enabled":false,"island":false,"islandMode":"full","maxLogLines":60,"opacity":86,"placementMode":"game","position":"top-left","showDetailLogs":true,"showMode":"always"},"devMode":false,"exploration":{"AssistAutoBug":false,"AssistAutoCatch":false,"AssistAutoEat":false,"AssistAutoJump":false,"AssistAutoSprint":false,"AssistCooking":false,"AssistCrafting":false,"AssistDialogue":true,"AssistEncyclopedia":false,"AssistFertilizerReminder":false,"AssistFishing":false,"AssistFlowerPairs":false,"AssistFootprints":false,"AssistHarvestStats":true,"AssistItemLabels":false,"AssistPickup":false,"AssistPlanetGift":false,"AssistRhythm":false,"AssistStarOrder":false,"starOrderMuted":false},"explorationEnabled":false,"externalNotification":{"configs":[],"delivery":{"botCommands":false,"botControl":false,"detailLevel":"detailed","enable":false,"includeFishingStats":true,"radiantWhale":false,"sendOnRadiantCatch":true,"sendWhenComplete":true,"sendWhenError":true,"sendWhenStopped":false}},"fishingOverlay":{"antiCapture":true,"clickThroughLocked":false,"collapsed":false,"enabled":false,"islandAutoCollapseSec":15,"islandAutoExpandOnFishing":false,"islandCollapseMode":"pinned-header","islandRareCatchToast":true,"islandScene":"auto","islandTheme":"dark","opacity":84,"placementMode":"game","position":"top-right","showMode":"fishing","uiMode":"dynamic-island"},"gameServer":"cn","hdrBrightness":100,"hdrCaptureMode":"auto","helpImproveCoastalSamples":true,"helpImproveSoftware":true,"helpImproveUsageTelemetry":true,"hotkeys":{"globalEnabled":false,"startTasks":"F10","stopTasks":"F11"},"interfaceMotionEnabled":true,"lastCacheCleanupAt":0,"lastLogCleanupAt":0,"logRetentionConfigured":true,"logRetentionDays":7,"maxLogsPerInstance":500,"minimap":{"allowCapture":false,"autoShow":true,"editHotkey":"Alt+Shift+M","enabled":false,"height":300,"opacity":0.88,"viewMode":"follow","width":300,"windowMode":"overlay","zoom":1.5},"minimizeToTray":false,"mirrorChyan":{},"multiAccountStats":true,"onboardingCompleted":false,"preActionConnectDelaySec":5,"preflightAcks":[],"releaseWindowWhenIdle":true,"rightPanelCollapsed":false,"rightPanelWidth":320,"setupVersion":0,"showOptionPreview":true,"sidePanelExpanded":true,"tcpCompatMode":false,"webServerEnabled":false,"webServerPort":12701,"welcomeShownHash":"","windowPinClickThrough":false,"windowSize":{"height":800,"width":1280}}}
  ]
 diff --git a/tests/fixtures/saved/today/settings.json b/tests/fixtures/saved/today/settings.json
-index 7e9df8c6..a946ecdc 100644
+index 5e4fdbf9..772dd356 100644
 --- a/tests/fixtures/saved/today/settings.json
 +++ b/tests/fixtures/saved/today/settings.json
 @@ -33,7 +33,7 @@
@@ -6699,6 +6899,22 @@ index 38264ac8..3dc22374 100644
  
      def test_stage_maafw_from_wheels_requires_license_file(self) -> None:
          with tempfile.TemporaryDirectory() as tmp:
+diff --git a/tests/test_pr_frontend_screenshot_check.py b/tests/test_pr_frontend_screenshot_check.py
+index fddfc3e6..86a8e39f 100644
+--- a/tests/test_pr_frontend_screenshot_check.py
++++ b/tests/test_pr_frontend_screenshot_check.py
+@@ -10,7 +10,11 @@ import tempfile
+ import unittest
+ from unittest import mock
+ 
++import pytest
++
+ SCRIPT_PATH = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "pr_frontend_screenshot_check.py"
++if not SCRIPT_PATH.exists():
++    pytest.skip("upstream PR screenshot workflow script is not present in this fork", allow_module_level=True)
+ _SPEC = importlib.util.spec_from_file_location("pr_frontend_screenshot_check", SCRIPT_PATH)
+ assert _SPEC and _SPEC.loader
+ mod = importlib.util.module_from_spec(_SPEC)
 diff --git a/tests/test_release_cache.py b/tests/test_release_cache.py
 index c5c728b8..6b0f342c 100644
 --- a/tests/test_release_cache.py
@@ -6712,3 +6928,19 @@ index c5c728b8..6b0f342c 100644
          build = (workflows / "build-windows.yml").read_text(encoding="utf-8")
          key = next(line for line in build.splitlines() if line.lstrip().startswith("key: client-prebuilt-"))
          hashed = key.split("hashFiles(", 1)[1].split(")", 1)[0]
+diff --git a/tests/test_tracking_issue_sync.py b/tests/test_tracking_issue_sync.py
+index 6b105fd1..286e55c0 100644
+--- a/tests/test_tracking_issue_sync.py
++++ b/tests/test_tracking_issue_sync.py
+@@ -6,7 +6,11 @@ import sys
+ import unittest
+ from typing import Any
+ 
++import pytest
++
+ SCRIPT_PATH = Path(__file__).resolve().parents[1] / ".github" / "scripts" / "tracking_issue_sync.py"
++if not SCRIPT_PATH.exists():
++    pytest.skip("upstream tracking issue workflow script is not present in this fork", allow_module_level=True)
+ _SPEC = importlib.util.spec_from_file_location("tracking_issue_sync", SCRIPT_PATH)
+ assert _SPEC and _SPEC.loader
+ tis = importlib.util.module_from_spec(_SPEC)

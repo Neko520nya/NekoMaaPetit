@@ -49,6 +49,13 @@ The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; th
 
 ## Changelog of this fork
 
+### 0.3.0-beta.9 · 2027-01-01
+
+Happy New Year!
+
+- Merged upstream MaaPetit 0.3.0-beta.6 (6 commits): an optional compatibility capture mode for Windows mouse ghosting in Settings, Vietnamese map detection in navigation, adjusted low-cost gifting scroll limits and clearer gifting rules for neighbors, and a denser two-column release announcement card.
+- Removed duplicated code and stale tests left over from the merge; the docs now describe this fork's two workflows and manual release flow.
+
 ### 0.3.0-beta.8 · 2026-12-31
 
 - Merged the 21 upstream MaaPetit commits from 2026-12-31: daily checklist page, auto gifting in the resident assist, item name labels and inventory hints, trusted public Origin reverse proxy for the web UI, wishlist, gift recommendations, handbook grouping, cooking mastery, flower collection state and more; every change of this fork is kept.
