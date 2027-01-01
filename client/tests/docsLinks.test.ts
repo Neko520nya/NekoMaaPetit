@@ -99,9 +99,9 @@ describe('docsLinks URL builder and contextual mapping', () => {
     vi.stubGlobal('window', { open: openSpy });
 
     const url = await openDocsPage('manual/features/resident-assist/', 'en-US');
-    expect(url).toBe('https://nekomaapetit.com/en/docs/manual/features/resident-assist/');
+    expect(url).toBe(`${DOCS_SITE_ORIGIN}/en-us/manual/features/resident-assist.md`);
     expect(openSpy).toHaveBeenCalledWith(
-      'https://nekomaapetit.com/en/docs/manual/features/resident-assist/',
+      `${DOCS_SITE_ORIGIN}/en-us/manual/features/resident-assist.md`,
       '_blank',
       'noopener,noreferrer',
     );

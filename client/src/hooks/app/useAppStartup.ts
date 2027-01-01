@@ -177,7 +177,7 @@ export function useAppStartup(
           enabled: config.settings.helpImproveSoftware ?? true,
           routeTelemetryEnabled: false,
           release: `NEKO@${nekoVersion}+${appName}@${appVersion}`,
-          environment: sentryCfg.environment ?? channel,
+          environment: sentryCfg.environment ?? 'production',
           tracing: sentryCfg.tracing ?? true,
           tracesSampleRate: sentryCfg.traces_sample_rate ?? 1.0,
           nodeTraceSampleRate: sentryCfg.node_trace_sample_rate ?? 1.0,
