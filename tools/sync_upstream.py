@@ -146,7 +146,7 @@ def cmd_sync(args):
     ensure_clean()
     if not args.no_fetch:
         # 不用 --tags：本分支与上游共用 vX.Y.Z 版本号，标签名会撞（v0.3.0-beta.6 等）
-    git("fetch", "upstream", "--no-tags")
+        git("fetch", "upstream", "--no-tags")
     upstream_sha = git("rev-parse", "upstream/main").stdout.strip()
 
     # 1. 预改名分支（独立 worktree）
