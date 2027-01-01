@@ -363,12 +363,25 @@ index 00000000..0258b9b1
 +            --notes-file release-notes.md \
 +            "${EXTRA[@]}"
 diff --git a/CHANGELOG.md b/CHANGELOG.md
-index 5af1dcc4..296fdccc 100644
+index 5af1dcc4..d6e8d92f 100644
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,5 +1,45 @@
+@@ -1,5 +1,58 @@
  # 更新日志
  
++## [0.3.0-beta.10] - 2027-01-02
++
++### ✨ 新功能
++
++- 合并上游 MaaPetit 的 17 个提交（至 13618c98）：全岛拼图支持高清拖扫与平面网格拼接、相册预览和导出；肥料桶支持按截止时间倒推配肥方案与三步向导；图鉴八页进度明细支持左键全选、右键清空与原位撤销；支持按账号标记和筛选焕彩并可单独关闭光效；图鉴筛选统一，支持多选、反选和多位友邻组合；点图标切换料理收集与友邻结识状态；侧栏统一切换记录账号；双排六池支持自定义鱼影最低置信度；友邻按送礼实测结果推荐。
++- 补齐 XXB 的 GPL-3.0 许可证，清理第三方声明里的失效引用。
++
++### 🐛 修复
++
++- 修正侧栏滚动与窄窗布局，收紧 Windows 窗口按钮并固定版本提醒显隐时的页头位置，补齐自动流、清单与页头的主题层次与冬雪背景。
++- 摆阵前核对库存凑够所需株数后立即停止翻页；debug 构建跳过监听前端产物。
++- 本分支改动全部保留：无遥测、无完整性校验、单通道手动更新、应用内导入旧版 MaaPetit 数据。
++
 +## [0.3.0-beta.9] - 2027-01-01
 +
 +新年快乐！
@@ -448,10 +461,10 @@ index 00000000..3113d960
 +The modified work remains licensed under AGPL-3.0-only; see `LICENSE`.
 +Corresponding source: https://github.com/neko520nya/NekoMaaPetit
 diff --git a/README.en.md b/README.en.md
-index 088eb71d..ae795bae 100644
+index 088eb71d..bdd2e94d 100644
 --- a/README.en.md
 +++ b/README.en.md
-@@ -17,15 +17,65 @@
+@@ -17,15 +17,71 @@
  
  Built on MaaFramework and local vision models for *Petit Planet*: daily reward claims, 3D beacon navigation, multi-scenario auto-fishing, safe auto-cooking, 12 resident exploration helpers, Windows HDR tone-mapped capture, and a six-in-one offline handbook & planning suite covering crops & compost, flower hybridizing, cooking recipes, neighbors, creatures, and Starsea islands.
  
@@ -489,6 +502,12 @@ index 088eb71d..ae795bae 100644
 +
 +## Changelog of this fork
 +
++### 0.3.0-beta.10 · 2027-01-02
++
++- Merged 17 upstream MaaPetit commits (up to 13618c98): island panorama stitching with HD drag-scan and grid mode, album preview and export; fertilizer bucket planning backwards from a deadline with a three-step wizard; handbook progress details with select-all/clear/undo; per-account radiant markers and filters with an optional effect toggle; unified handbook filters with multi-select, invert and multi-neighbor combos; click icons to toggle cooking collection and neighbor acquaintance; unified account switching in the sidebar; custom minimum silhouette confidence for double-row six-pool fishing; neighbor gift recommendations based on measured results.
++- Added the missing XXB GPL-3.0 license and cleaned stale third-party notice references.
++- Kept every fork change: no telemetry, no integrity checks, single manual update channel, in-app import of the original MaaPetit data.
++
 +### 0.3.0-beta.9 · 2027-01-01
 +
 +Happy New Year!
@@ -520,7 +539,7 @@ index 088eb71d..ae795bae 100644
  
  ## ⚠️ Disclaimer & Risk Notice
  
-@@ -37,7 +87,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +93,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **Intended Use**: This project (NekoMaaPetit) is a non-profit open-source tool created solely for personal study and exchange of image recognition and automated testing techniques. Do not use it for commercial gain or any unlawful purpose.
  2. **Copyright & Non-Affiliation**: All copyrights to game visuals, text, icons, and related assets belong to the respective game developer and operator. This is an independent third-party open-source project and is not affiliated with the official *Petit Planet* team.
@@ -529,7 +548,7 @@ index 088eb71d..ae795bae 100644
  4. **Use at Your Own Risk**: Use automation tools responsibly and abide by *Petit Planet*'s Terms of Service and applicable laws. You are solely responsible for evaluating and assuming all risks arising from using this project (including but not limited to account anomalies, feature restrictions, reward clawbacks, account bans, unintended item consumption, or device issues). The developers and contributors assume no liability.
  
  > [!CAUTION]
-@@ -54,17 +104,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
+@@ -54,17 +110,17 @@ Go to [GitHub Releases](https://github.com/neko520nya/NekoMaaPetit/releases) and
  
  | Platform | Download | Notes |
  | --- | --- | --- |
@@ -550,7 +569,7 @@ index 088eb71d..ae795bae 100644
  
  ## Features at a Glance
  
-@@ -127,7 +177,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
+@@ -127,7 +183,7 @@ See [Quick Start & Install](docs/en-us/manual/quick-start.md) and [Connection, D
  
  ## Documentation
  
@@ -559,7 +578,7 @@ index 088eb71d..ae795bae 100644
  
  [Quick Start](docs/en-us/manual/quick-start.md) · [Connection & HDR](docs/en-us/manual/connection.md) · [Task Queue](docs/en-us/manual/features/README.md) · [Daily Claims & Navigation](docs/en-us/manual/features/daily.md) · [Auto-Fishing](docs/en-us/manual/features/fishing.md) · [Safe Auto-Cooking](docs/en-us/manual/features/cooking.md) · [Resident Assist](docs/en-us/manual/features/resident-assist.md) · [Planning Workbenches](docs/en-us/manual/features/workbenches.md) · [Settings & Updates](docs/en-us/manual/settings.md) · [AI Assistant & MCP](docs/en-us/manual/ai-assistant.md) · [FAQ](docs/en-us/manual/faq.md)
  
-@@ -218,8 +268,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
+@@ -218,8 +274,7 @@ If NekoMaaPetit saves you time, please consider giving it a [⭐ Star](https://g
  **Special thanks to [Bugu Tunes / Tingpu (xingbugudi-music-tool)](https://github.com/Yun-19999/xingbugudi-music-tool).** The Auto Music (tiles/instruments) workbench draws on the lead-melody tracking, key inference, and rhythm transcription ideas in Tingpu v2.1.0, and integrates the [Bugu Tunes public song catalog](https://bugu-tunes.yixiaojiu.top/): players can search public scores in-app by title, instrument, and difficulty and import them with one click. Thank you to the Bugu Tunes and Tingpu authors, and to every community member who has contributed a score!
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework): Automation framework.
@@ -570,10 +589,10 @@ index 088eb71d..ae795bae 100644
  - [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) / [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): OCR models.
  
 diff --git a/README.md b/README.md
-index 98f66c3f..ff7ef847 100644
+index 98f66c3f..700baa48 100644
 --- a/README.md
 +++ b/README.md
-@@ -17,15 +17,69 @@
+@@ -17,15 +17,74 @@
  
  基于图像识别与 MaaFramework 构建，覆盖《星布谷地》日常领奖、3D 自动寻路、多场景自动钓鱼、常驻探索辅助，以及农作物、花朵杂交、料理食谱、友邻、生物与星海六合一离线手册与规划工作台。
  
@@ -611,6 +630,11 @@ index 98f66c3f..ff7ef847 100644
 +
 +## 本分支更新日志
 +
++### 0.3.0-beta.10 · 2027-01-02
++
++- 合并上游 MaaPetit 的 17 个提交：全岛拼图（高清拖扫、平面网格拼接、相册预览与导出）、肥料桶按截止时间倒推配肥的三步向导、图鉴进度明细的全选/清空/撤销、焕彩标记与筛选、图鉴筛选统一、侧栏切换账号、双排六池自定义鱼影置信度、按送礼实测结果推荐。
++- 修正侧栏滚动与窄窗布局、主题层次与冬雪背景；摆阵前先核对库存；本分支改动全部保留（无遥测、无完整性校验、单通道手动更新、应用内导入旧版数据）。
++
 +### 0.3.0-beta.9 · 2027-01-01
 +
 +新年快乐！
@@ -646,7 +670,7 @@ index 98f66c3f..ff7ef847 100644
  
  ## ⚠️ 免责声明与风险提示
  
-@@ -37,7 +91,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -37,7 +96,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  1. **用途声明**：本项目（NekoMaaPetit）仅用于个人学习交流图像识别与自动化测试技术，属于非营利性的开源学习工具，请勿将本项目用于商业盈利或任何非法用途。
  2. **版权归属**：本项目所涉及的游戏画面、文本、图标及相关素材的著作权均归游戏开发商与运营商所有。本项目为第三方开源项目，与《星布谷地》官方运营团队没有任何关联。
@@ -655,7 +679,7 @@ index 98f66c3f..ff7ef847 100644
  4. **风险自担**：请合理使用辅助工具，并遵守《星布谷地》相关用户协议与法律法规。由于使用本项目可能导致的任何风险（包括但不限于账号异常、功能限制、收益追缴、游戏封禁、误操作损耗物品或设备问题等），均需由使用者自行评估并承担，本项目开发者及贡献者不承担任何形式的责任。
  
  > [!CAUTION]
-@@ -54,17 +108,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -54,17 +113,15 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  | 系统 | 下载 | 说明 |
  | --- | --- | --- |
@@ -676,7 +700,7 @@ index 98f66c3f..ff7ef847 100644
  
  ## 功能一览
  
-@@ -126,7 +178,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
+@@ -126,7 +183,7 @@ Powered by [MaaFramework](https://github.com/MaaXYZ/MaaFramework) & [NEKO](https
  
  ## 文档导航
  
@@ -685,7 +709,7 @@ index 98f66c3f..ff7ef847 100644
  
  - **使用文档**：[手册导览](docs/zh-cn/manual/README.md) · [快速开始](docs/zh-cn/manual/quick-start.md) · [连接与 HDR](docs/zh-cn/manual/connection.md) · [日常与寻路](docs/zh-cn/manual/features/daily.md) · [自动钓鱼](docs/zh-cn/manual/features/fishing.md) · [自动做菜](docs/zh-cn/manual/features/cooking.md) · [常驻辅助](docs/zh-cn/manual/features/resident-assist.md) · [规划工作台](docs/zh-cn/manual/features/workbenches.md) · [设置与更新](docs/zh-cn/manual/settings.md) · [AI 助手](docs/zh-cn/manual/ai-assistant.md) · [常见问题](docs/zh-cn/manual/faq.md)
  - **协议规范**：[协议总览](docs/zh-cn/protocol/README.md)（`interface.json` 任务配置、Pipeline 节点与模型约定、本地 stdio MCP 工具协议）
-@@ -219,8 +271,7 @@ flowchart LR
+@@ -219,8 +276,7 @@ flowchart LR
  **特别致谢：[布谷小调 / 听谱（xingbugudi-music-tool）](https://github.com/Yun-19999/xingbugudi-music-tool)**。本项目的自动音乐（地砖/乐器）工作台参考了听谱 v2.1.0 的主旋律跟踪、调性拟合与节奏转谱思路，并接入[布谷小调公开曲库](https://bugu-tunes.yixiaojiu.top/)：玩家可以在应用内按曲名、乐器和难度搜索，并一键导入公开曲谱。感谢布谷小调与听谱的作者，以及每一位为曲库贡献乐谱的编谱者！
  
  - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：自动化框架。
@@ -717,7 +741,7 @@ index 4a0a305f..954a2115 100644
  项目使用 [MaaXYZ/MaaFramework v5.14.2](https://github.com/MaaXYZ/MaaFramework/tree/v5.14.2) 的预编译动态库和同版本 Python bindings，许可证见 `licenses/MaaFramework-LGPL-3.0.md`。SDK 所附 MaaAgentBinary 许可证保留在对应目录。
  
 diff --git a/client/package.json b/client/package.json
-index b68da2a6..42d71cd3 100644
+index b68da2a6..e20cf905 100644
 --- a/client/package.json
 +++ b/client/package.json
 @@ -1,7 +1,7 @@
@@ -725,12 +749,12 @@ index b68da2a6..42d71cd3 100644
    "name": "nekomaapetit-client",
    "private": true,
 -  "version": "2.7.1-nekomaapetit.37",
-+  "version": "2.7.1-nekomaapetit.40",
++  "version": "2.7.1-nekomaapetit.41",
    "type": "module",
    "scripts": {
      "dev": "vite",
 diff --git a/client/src-tauri/Cargo.lock b/client/src-tauri/Cargo.lock
-index 092dd9d7..bc9e8353 100644
+index 092dd9d7..8d82c8f3 100644
 --- a/client/src-tauri/Cargo.lock
 +++ b/client/src-tauri/Cargo.lock
 @@ -3068,7 +3068,7 @@ dependencies = [
@@ -738,7 +762,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-account"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "chrono",
   "log",
@@ -747,7 +771,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-aggregator"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "axum",
   "chrono",
@@ -756,7 +780,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-app"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "axum",
   "chrono",
@@ -765,7 +789,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-assets"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "image",
   "sha2",
@@ -774,7 +798,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-config"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -783,7 +807,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-core"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -792,7 +816,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-credentials"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "security-framework 3.5.1",
   "windows 0.61.3",
@@ -801,7 +825,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-daemon"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "chrono",
   "clap",
@@ -810,7 +834,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-game-time"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "chrono",
  ]
@@ -818,7 +842,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-hdr"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "libloading 0.8.9",
   "log",
@@ -827,7 +851,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-island"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "chrono",
   "nekomaapetit-game-time",
@@ -836,7 +860,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-maa"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "base64 0.22.1",
   "chrono",
@@ -845,7 +869,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-notification"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "aes-gcm",
   "base64 0.22.1",
@@ -854,7 +878,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-platform"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "log",
   "winsafe",
@@ -863,7 +887,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-routes"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "nekomaapetit-storage",
   "serde_json",
@@ -872,7 +896,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-storage"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "serde_json",
  ]
@@ -880,7 +904,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-telemetry"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "image",
   "log",
@@ -889,7 +913,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-update"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "bytes",
   "flate2",
@@ -898,7 +922,7 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "nekomaapetit-web"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "axum",
   "base64 0.22.1",
@@ -907,12 +931,12 @@ index 092dd9d7..bc9e8353 100644
  [[package]]
  name = "neko"
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  dependencies = [
   "base64 0.22.1",
   "chrono",
 diff --git a/client/src-tauri/Cargo.toml b/client/src-tauri/Cargo.toml
-index 90d5c304..d06821c0 100644
+index 90d5c304..c12fde4b 100644
 --- a/client/src-tauri/Cargo.toml
 +++ b/client/src-tauri/Cargo.toml
 @@ -70,13 +70,13 @@ winsafe = "0.0.28"
@@ -920,7 +944,7 @@ index 90d5c304..d06821c0 100644
  
  [workspace.package]
 -version = "2.7.1-nekomaapetit.37"
-+version = "2.7.1-nekomaapetit.40"
++version = "2.7.1-nekomaapetit.41"
  
  [package]
  name = "neko"
@@ -932,6 +956,22 @@ index 90d5c304..d06821c0 100644
  edition = "2021"
  
  # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+diff --git a/client/src-tauri/HOST_API.md b/client/src-tauri/HOST_API.md
+index b04030e8..5383c417 100644
+--- a/client/src-tauri/HOST_API.md
++++ b/client/src-tauri/HOST_API.md
+@@ -124,11 +124,6 @@
+ 
+ - `GET /notifications/history`、`POST /notifications/test`、`POST /notifications/qq/start`、`POST /notifications/qq/poll`、`POST /notifications/qq/botkey/start`、`POST /notifications/qq/botkey/poll`、`POST /notifications/qq/botkey/cancel`
+ 
+-### 完整性校验
+-
+-- `GET /diagnostics/integrity`、`POST /diagnostics/integrity/recheck`
+-- 事件　`integrity-changed`（Fast/Full 结果语义变化时推送，收到后再问一次 `GET /diagnostics/integrity`）
+-
+ ### 存储与日志
+ 
+ 浏览器打开或刷新时读取宿主已有的日志。手动清空实例日志会影响共享缓冲区，其他客户端已经显示的记录可能保留到下次刷新。
 diff --git a/client/src-tauri/build.rs b/client/src-tauri/build.rs
 index 2e0e409c..8a01beeb 100644
 --- a/client/src-tauri/build.rs
@@ -2081,6 +2121,19 @@ index fb834daa..c003c708 100644
              // 创建主窗口前清理可重建的 WebView2 磁盘缓存（此时 WebView2 尚未锁定文件）
              if let Ok(data_dir) = nekomaapetit_storage::get_app_data_dir() {
                  let stats = runtime::run_pre_window_cleanup(&data_dir);
+diff --git a/client/src-tauri/src/webview2/install.rs b/client/src-tauri/src/webview2/install.rs
+index 5c68b0db..5d47bb85 100644
+--- a/client/src-tauri/src/webview2/install.rs
++++ b/client/src-tauri/src/webview2/install.rs
+@@ -529,7 +529,7 @@ pub fn ensure_webview2() -> bool {
+                  2. 导航到：计算机配置 > 管理模板 > Microsoft Edge WebView2\r\n\
+                  3. 将相关策略设置为\"未配置\"或\"已启用\"\r\n\r\n\
+                  方法三：加入我们的 QQ 群，获取帮助和支持\r\n\
+-                 - 群号可在我们的官网或文档底部找到\r\n\r\n\
++                 - 群号可在仓库 README 中找到\r\n\r\n\
+                  点击确定后将尝试下载独立 WebView2 运行时以继续运行。\r\n\
+                  若想恢复使用系统 WebView2，请删除 exe 目录下的 cache/webview2_runtime 文件夹",
+                 reason
 diff --git a/client/src/App.tsx b/client/src/App.tsx
 index 8895c92e..a59586dd 100644
 --- a/client/src/App.tsx
@@ -5468,7 +5521,7 @@ index 30b6fc0e..4624ef88 100644
  3. 您主动勾选本协议并点击确认后，本协议对您与开发组生效，作为您使用官方发行包中的自动化操作功能及开发组配套服务的使用条件。如有疑问，可以在确认前要求开发组说明。您可以拒绝并退出本次引导；仅接收或运行未修改开源代码的权利适用第二条。**阅读隐私政策、确认风险或同意本协议，均不构成对可选遥测及数据上传的授权。**
  4. 您应具备与使用行为相适应的民事行为能力。未成年人请与监护人共同阅读，并在依法需要时取得监护人同意。涉及不满十四周岁未成年人个人信息的，适用隐私政策第七条及依法制定的专门保护规则。
 diff --git a/interface.json b/interface.json
-index 3ad4933b..cbe3997c 100644
+index 3ad4933b..5a8bbacf 100644
 --- a/interface.json
 +++ b/interface.json
 @@ -10,26 +10,12 @@
@@ -5476,7 +5529,7 @@ index 3ad4933b..cbe3997c 100644
    "name": "NekoMaaPetit",
    "label": "NekoMaaPetit",
 -  "version": "0.3.0-beta.6",
-+  "version": "0.3.0-beta.9",
++  "version": "0.3.0-beta.10",
    "welcome": "$interface.welcome",
    "description": "$interface.description",
    "contact": "$interface.contact",
