@@ -30,7 +30,7 @@ def _capture(pitch, *, stagger=0, count=7, artifacts=False):
 @pytest.mark.parametrize("sign", [1, -1])
 @pytest.mark.parametrize("clutter", [True, False])
 def test_grid_lines_must_agree_across_distinct_rows_and_preserve_the_measured_turns(pitch, sign, clutter):
-    from maapetit.agent.navigation.stitch.lattice import check_columns
+    from nekomaapetit.agent.navigation.stitch.lattice import check_columns
 
     tiles, rows, xy = _capture(pitch, artifacts=clutter)
     bad = rows[2][1], rows[3][2]
@@ -46,7 +46,7 @@ def test_grid_lines_must_agree_across_distinct_rows_and_preserve_the_measured_tu
 
 @pytest.mark.parametrize("kind", ["blank", "one", "unrelated", "outside", "same_row", "alias", "masked", "row_end"])
 def test_lattice_does_not_override_ambiguous_strokes(kind):
-    from maapetit.agent.navigation.stitch.lattice import check_columns
+    from nekomaapetit.agent.navigation.stitch.lattice import check_columns
 
     pitch = 143
     tiles, rows, positions = _capture(pitch, stagger=17 if kind == "unrelated" else 0)

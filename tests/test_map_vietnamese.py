@@ -3,7 +3,7 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import beacon_nav, map_return, map_session
+from nekomaapetit.agent.navigation import beacon_nav, map_return, map_session
 
 
 @pytest.mark.parametrize("label, roi", [

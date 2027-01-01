@@ -1,17 +1,17 @@
 {
-  "MaaPetit_Daily_Action": {
+  "NekoMaaPetit_Daily_Action": {
     "recognition": "DirectHit",
     "action": "DoNothing"
   },
-  "MaaPetit_Daily_Message": {
+  "NekoMaaPetit_Daily_Message": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "LogMessageAction",
     "custom_action_param": {
-      "message": "MaaPetit ready"
+      "message": "NekoMaaPetit ready"
     }
   },
-  "MaaPetit_Daily_OCR": {
+  "NekoMaaPetit_Daily_OCR": {
     "recognition": "OCR",
     "expected": [
       ".*"
@@ -24,9 +24,9 @@
     ],
     "action": "DoNothing"
   },
-  "MaaPetit_UITemplate": {
+  "NekoMaaPetit_UITemplate": {
     "recognition": "Custom",
-    "custom_recognition": "maapetit.ui_template",
+    "custom_recognition": "nekomaapetit.ui_template",
     "custom_recognition_param": {
       "roi": [
         0,
@@ -39,7 +39,7 @@
     },
     "action": "DoNothing"
   },
-  "MaaPetit_RewardLayer": {
+  "NekoMaaPetit_RewardLayer": {
     "recognition": "OCR",
     "expected": [
       "点击屏幕继续",
@@ -64,13 +64,13 @@
     ],
     "action": "DoNothing"
   },
-  "MaaPetit_ReturnMain": {
+  "NekoMaaPetit_ReturnMain": {
     "recognition": "DirectHit",
     "action": "Key",
     "key": 27,
     "post_delay": 700
   },
-  "MaaPetit_DailyRoutine": {
+  "NekoMaaPetit_DailyRoutine": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "DailyRoutineAction",
@@ -103,77 +103,77 @@
     },
     "timeout": 480000
   },
-  "MaaPetit_CropMarket": {
+  "NekoMaaPetit_CropMarket": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.daily_module",
+    "custom_action": "nekomaapetit.daily_module",
     "custom_action_param": {
       "module": "crop_market",
       "crop_market_min_ratio": 0
     },
     "timeout": 120000
   },
-  "MaaPetit_GalacticBazaar": {
+  "NekoMaaPetit_GalacticBazaar": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.daily_module",
+    "custom_action": "nekomaapetit.daily_module",
     "custom_action_param": {
       "module": "galactic_bazaar",
       "bazaar_auto_chat": false
     },
     "timeout": 120000
   },
-  "MaaPetit_ClaimMail": {
+  "NekoMaaPetit_ClaimMail": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.claim_mail",
+    "custom_action": "nekomaapetit.claim_mail",
     "custom_action_param": {
       "delete_read_mail": false
     },
     "timeout": 90000
   },
-  "MaaPetit_ClaimEvents": {
+  "NekoMaaPetit_ClaimEvents": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.claim_events",
+    "custom_action": "nekomaapetit.claim_events",
     "custom_action_param": {},
     "timeout": 120000
   },
-  "MaaPetit_ClaimFootprints": {
+  "NekoMaaPetit_ClaimFootprints": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.claim_footprints",
+    "custom_action": "nekomaapetit.claim_footprints",
     "custom_action_param": {},
     "timeout": 120000
   },
-  "MaaPetit_ClaimEncyclopedia": {
+  "NekoMaaPetit_ClaimEncyclopedia": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.claim_encyclopedia",
+    "custom_action": "nekomaapetit.claim_encyclopedia",
     "custom_action_param": {},
     "timeout": 120000
   },
-  "MaaPetit_ClaimBazaarDaily": {
+  "NekoMaaPetit_ClaimBazaarDaily": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.claim_bazaar_daily",
+    "custom_action": "nekomaapetit.claim_bazaar_daily",
     "custom_action_param": {},
     "timeout": 180000
   },
-  "MaaPetit_AutoNavigate": {
+  "NekoMaaPetit_AutoNavigate": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.auto_navigate",
+    "custom_action": "nekomaapetit.auto_navigate",
     "custom_action_param": {
       "mode": "bazaar",
       "npc_name": ""
     },
     "timeout": 150000
   },
-  "MaaPetit_NpcVisit": {
+  "NekoMaaPetit_NpcVisit": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.npc_visit",
+    "custom_action": "nekomaapetit.npc_visit",
     "custom_action_param": {
       "target_mode": "云果",
       "custom_name": "",
@@ -188,10 +188,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_NpcChat": {
+  "NekoMaaPetit_NpcChat": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.npc_chat",
+    "custom_action": "nekomaapetit.npc_chat",
     "custom_action_param": {
       "target_mode": "云果",
       "custom_name": "",
@@ -203,47 +203,47 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_StarVisit": {
+  "NekoMaaPetit_StarVisit": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.star_visit",
+    "custom_action": "nekomaapetit.star_visit",
     "custom_action_param": { "star_code": "" },
     "timeout": 150000
   },
-  "MaaPetit_ShopItemScan": {
+  "NekoMaaPetit_ShopItemScan": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.shop_item_scan",
+    "custom_action": "nekomaapetit.shop_item_scan",
     "custom_action_param": {
       "pipeline_name": "default",
       "steps": []
     },
     "timeout": 600000
   },
-  "MaaPetit_RedeemCodes": {
+  "NekoMaaPetit_RedeemCodes": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.redeem_codes",
+    "custom_action": "nekomaapetit.redeem_codes",
     "custom_action_param": {
       "use_builtin": true,
       "codes": ""
     },
     "timeout": 180000
   },
-  "MaaPetit_OpenMeteors": {
+  "NekoMaaPetit_OpenMeteors": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.open_meteors",
+    "custom_action": "nekomaapetit.open_meteors",
     "custom_action_param": {
       "meteor_types": "all",
       "max_open": 0
     },
     "timeout": 600000
   },
-  "MaaPetit_CoastalFishing": {
+  "NekoMaaPetit_CoastalFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.coastal_fishing",
+    "custom_action": "nekomaapetit.coastal_fishing",
     "custom_action_param": {
       "max_catches": 0,
       "patrol_profile": "contour_2d",
@@ -260,10 +260,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_CoastalPatrolTest": {
+  "NekoMaaPetit_CoastalPatrolTest": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.coastal_fishing",
+    "custom_action": "nekomaapetit.coastal_fishing",
     "custom_action_param": {
       "patrol_only": true,
       "patrol_profile": "contour_2d",
@@ -273,10 +273,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_PierBypassTest": {
+  "NekoMaaPetit_PierBypassTest": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.coastal_fishing",
+    "custom_action": "nekomaapetit.coastal_fishing",
     "custom_action_param": {
       "patrol_only": true,
       "pier_shuttle_test": true,
@@ -289,10 +289,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_BazaarBridgeFishing": {
+  "NekoMaaPetit_BazaarBridgeFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.bazaar_bridge_fishing",
+    "custom_action": "nekomaapetit.bazaar_bridge_fishing",
     "custom_action_param": {
       "max_catches": 0,
       "bite_timeout": 18.0,
@@ -302,10 +302,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_InlandLakeFishing": {
+  "NekoMaaPetit_InlandLakeFishing": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.inland_lake_fishing",
+    "custom_action": "nekomaapetit.inland_lake_fishing",
     "custom_action_param": {
       "max_catches": 0,
       "bite_timeout": 20.0,
@@ -327,64 +327,64 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_RecipeExplore": {
+  "NekoMaaPetit_RecipeExplore": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.recipe_explore",
+    "custom_action": "nekomaapetit.recipe_explore",
     "timeout": 7200000
   },
-  "MaaPetit_GlennFood": {
+  "NekoMaaPetit_GlennFood": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.glenn_food",
+    "custom_action": "nekomaapetit.glenn_food",
     "timeout": 900000
   },
-  "MaaPetit_AlbumScanNext": {
+  "NekoMaaPetit_AlbumScanNext": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.album_scan",
+    "custom_action": "nekomaapetit.next.album_scan",
     "custom_action_param": { "session": "" },
     "timeout": 2400000
   },
-  "MaaPetit_BagScanNext": {
+  "NekoMaaPetit_BagScanNext": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.bag_scan",
+    "custom_action": "nekomaapetit.next.bag_scan",
     "custom_action_param": { "session": "" },
     "timeout": 900000
   },
-  "MaaPetit_NeighborScan": {
+  "NekoMaaPetit_NeighborScan": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.neighbor_scan",
+    "custom_action": "nekomaapetit.neighbor_scan",
     "custom_action_param": { "session": "" },
     "timeout": 600000
   },
-  "MaaPetit_CraftQueue": {
+  "NekoMaaPetit_CraftQueue": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.craft_queue",
+    "custom_action": "nekomaapetit.craft_queue",
     "custom_action_param": { "session": "" },
     "timeout": 7200000
   },
-  "MaaPetit_CookingInventoryScanNext": {
+  "NekoMaaPetit_CookingInventoryScanNext": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.cooking_inventory_scan",
+    "custom_action": "nekomaapetit.next.cooking_inventory_scan",
     "custom_action_param": { "session": "" },
     "timeout": 900000
   },
-  "MaaPetit_CookingRecipeScanNext": {
+  "NekoMaaPetit_CookingRecipeScanNext": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.cooking_recipe_scan",
+    "custom_action": "nekomaapetit.next.cooking_recipe_scan",
     "custom_action_param": { "session": "" },
     "timeout": 1200000
   },
-  "MaaPetit_AutoCook": {
+  "NekoMaaPetit_AutoCook": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.auto_cook",
+    "custom_action": "nekomaapetit.next.auto_cook",
     "custom_action_param": {
       "max_rounds": 0,
       "max_portions": 0,
@@ -397,10 +397,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_ValueCook": {
+  "NekoMaaPetit_ValueCook": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.next.value_cook",
+    "custom_action": "nekomaapetit.next.value_cook",
     "custom_action_param": {
       "least": "best",
       "max_portions": 0,
@@ -415,10 +415,10 @@
     },
     "timeout": 7200000
   },
-  "MaaPetit_TreeChopping": {
+  "NekoMaaPetit_TreeChopping": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.tree_chopping",
+    "custom_action": "nekomaapetit.tree_chopping",
     "custom_action_param": {
       "route_style": "line",
       "line_detector": "ai",
@@ -440,16 +440,16 @@
     },
     "timeout": 3600000
   },
-  "MaaPetit_TreeChoppingPickup": {
+  "NekoMaaPetit_TreeChoppingPickup": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.tree_chopping_pickup",
+    "custom_action": "nekomaapetit.tree_chopping_pickup",
     "timeout": 3600000
   },
-  "MaaPetit_ShopBulkBuy": {
+  "NekoMaaPetit_ShopBulkBuy": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.shop_bulk_buy",
+    "custom_action": "nekomaapetit.shop_bulk_buy",
     "custom_action_param": {
       "from_ui": true,
       "items": {
@@ -463,17 +463,17 @@
     },
     "timeout": 1800000
   },
-  "MaaPetit_CloseGame": {
+  "NekoMaaPetit_CloseGame": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.close_game",
+    "custom_action": "nekomaapetit.close_game",
     "custom_action_param": {
       "force_kill": true,
       "graceful_wait": 6.0
     },
     "timeout": 30000
   },
-  "MaaPetit_InspectUI": {
+  "NekoMaaPetit_InspectUI": {
     "recognition": "DirectHit",
     "action": "Custom",
     "custom_action": "InspectUIAction",
@@ -483,10 +483,10 @@
     },
     "timeout": 30000
   },
-  "MaaPetit_MapPlayerLocate": {
+  "NekoMaaPetit_MapPlayerLocate": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.map_player_locate",
+    "custom_action": "nekomaapetit.map_player_locate",
     "custom_action_param": {
       "target_name": "",
       "max_steps": 28,
@@ -494,27 +494,27 @@
     },
     "timeout": 120000
   },
-  "MaaPetit_MinimapGoto": {
+  "NekoMaaPetit_MinimapGoto": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.minimap_goto",
+    "custom_action": "nekomaapetit.minimap_goto",
     "custom_action_param": {
       "standby_sec": 25.0,
       "use_game_cache": true
     },
     "timeout": 900000
   },
-  "MaaPetit_CoastalRouteTest": {
+  "NekoMaaPetit_CoastalRouteTest": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.coastal_route_test",
+    "custom_action": "nekomaapetit.coastal_route_test",
     "custom_action_param": {
       "clockwise": true,
       "laps": 1
     },
     "timeout": 1200000
   },
-  "MaaPetit_MacOSHost": {
+  "NekoMaaPetit_MacOSHost": {
     "recognition": "DirectHit",
     "action": "DoNothing",
     "custom_action_param": {
@@ -524,10 +524,10 @@
       "data_dir": ""
     }
   },
-  "MaaPetit_GlenAutoSelectDailyFish": {
+  "NekoMaaPetit_GlenAutoSelectDailyFish": {
     "recognition": "DirectHit",
     "action": "Custom",
-    "custom_action": "maapetit.glen_auto_select_daily_fish",
+    "custom_action": "nekomaapetit.glen_auto_select_daily_fish",
     "custom_action_param": {
       "quota_mode": "today_quota",
       "exclude_undonated": true,

@@ -5,15 +5,15 @@ from unittest.mock import Mock
 
 import pytest
 
-from maapetit.agent.action import npc_chat as chat
-from maapetit.agent.action import npc_visit as visits
-from maapetit.agent.action import visit_controls as controls
-from maapetit.agent.action import visit_menu
-from maapetit.agent.action import visit_overlay as panels
-from maapetit.agent.action import visit_quiz as quiz
-from maapetit.agent.action.visit_exit import return_to_hud
-from maapetit.agent.action import visit_dialogue as dialogue
-from maapetit.agent.action import visit_matrix as matrix
+from nekomaapetit.agent.action import npc_chat as chat
+from nekomaapetit.agent.action import npc_visit as visits
+from nekomaapetit.agent.action import visit_controls as controls
+from nekomaapetit.agent.action import visit_menu
+from nekomaapetit.agent.action import visit_overlay as panels
+from nekomaapetit.agent.action import visit_quiz as quiz
+from nekomaapetit.agent.action.visit_exit import return_to_hud
+from nekomaapetit.agent.action import visit_dialogue as dialogue
+from nekomaapetit.agent.action import visit_matrix as matrix
 
 
 def menu(*buttons):
@@ -393,8 +393,8 @@ def test_quiz_rejects_unsupported_frame_before_ocr_or_submission(shape, hs):
 def test_hat_verdict_uses_desquashed_ultrawide_ocr(monkeypatch):
     import numpy as np
 
-    from maapetit.agent.daily import runtime as daily
-    from maapetit.agent.game_view import GameViewport
+    from nekomaapetit.agent.daily import runtime as daily
+    from nekomaapetit.agent.game_view import GameViewport
 
     rt = daily.Runtime.__new__(daily.Runtime)
     rt.context = Mock()
@@ -449,7 +449,7 @@ def test_plain_dialogue_click_only():
 
 
 def test_stone_prediction_advances_until_hud(monkeypatch):
-    from maapetit.agent.action import visit_stones as stones
+    from nekomaapetit.agent.action import visit_stones as stones
 
     rt = Mock(stopped=False)
     rt.find_text.return_value = None
@@ -467,7 +467,7 @@ def test_stone_prediction_advances_until_hud(monkeypatch):
 
 @pytest.mark.parametrize("stock,quota,expected", [(1, 3, 1), (2, 3, 2), (3, 3, 3), (3, 1, 1), (2, 0, 0), (0, 3, 0)])
 def test_stone_rounds_stop_at_inventory_or_daily_limit(monkeypatch, stock, quota, expected):
-    from maapetit.agent.action import visit_stones as stones
+    from nekomaapetit.agent.action import visit_stones as stones
 
     rt = Mock(stopped=False, capture_vertical_scale=1., capture_horizontal_scale=1.)
     rt.capture.return_value = NS(shape=(720, 1280, 3))
@@ -498,7 +498,7 @@ def test_stone_rounds_stop_at_inventory_or_daily_limit(monkeypatch, stock, quota
     ("交通问答", "你没有答对哦", "失败"),
 ])
 def test_ability_requires_evidence(action, text, status):
-    from maapetit.agent.action.visit_result import AbilityResult
+    from nekomaapetit.agent.action.visit_result import AbilityResult
 
     rt = Mock()
     rt.ocr.return_value = [NS(text=text)]
@@ -508,7 +508,7 @@ def test_ability_requires_evidence(action, text, status):
 
 
 def test_stone_submission_waits_for_old_panel_to_disappear(monkeypatch):
-    from maapetit.agent.action import visit_stones as stones
+    from nekomaapetit.agent.action import visit_stones as stones
 
     rt = Mock(stopped=False)
     rt.ui.is_main_hud.side_effect = [False, False, False]
@@ -913,7 +913,7 @@ def test_real_stop_never_counts_as_success_or_failure(monkeypatch):
 
 
 def test_f5_at_purchase_dispatch_rechecks_screen_and_cancels_old_button(monkeypatch):
-    from maapetit.agent.action import visit_abilities
+    from nekomaapetit.agent.action import visit_abilities
 
     rt = visits.VisitRuntime.__new__(visits.VisitRuntime)
     rt.context = NS(tasker=NS(stopping=False))

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from maapetit.agent import registration, telemetry
-from maapetit.agent.action import _island_stitch as stitch, island_map
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent import registration, telemetry
+from nekomaapetit.agent.action import _island_stitch as stitch, island_map
+from nekomaapetit.agent.task_control import TaskStopped
 
 
 @pytest.fixture
@@ -26,10 +26,10 @@ def receiver(tmp_path, monkeypatch):
     def emit(kind, data):
         return telemetry.emit_event(kind, data, quota_path=tmp_path / "quota.json", fallback_client_id_path=None)
 
-    monkeypatch.setenv("PI_MAAPETIT_TELEMETRY_URL", "https://example.invalid/telemetry/events")
-    monkeypatch.setenv("PI_MAAPETIT_USAGE_TELEMETRY", "1")
-    monkeypatch.setenv("PI_MAAPETIT_COASTAL_SAMPLES", "1")
-    monkeypatch.setenv("PI_MAAPETIT_DEV_MODE", "0")
+    monkeypatch.setenv("PI_NEKOMAAPETIT_TELEMETRY_URL", "https://example.invalid/telemetry/events")
+    monkeypatch.setenv("PI_NEKOMAAPETIT_USAGE_TELEMETRY", "1")
+    monkeypatch.setenv("PI_NEKOMAAPETIT_COASTAL_SAMPLES", "1")
+    monkeypatch.setenv("PI_NEKOMAAPETIT_DEV_MODE", "0")
     monkeypatch.setattr(registration, "emit_event", emit)
     monkeypatch.setattr(registration, "emit_env_profile_once", lambda **kwargs: profiles.append(kwargs))
     monkeypatch.setattr(registration, "task_session", lambda *args: nullcontext(None))
@@ -69,11 +69,11 @@ def run(params):
 ])
 def test_no_summary_without_both_switches(tmp_path, monkeypatch, receiver, switch, usage, dev):
     posted, profiles = receiver
-    monkeypatch.setenv("PI_MAAPETIT_DEV_MODE", dev)
+    monkeypatch.setenv("PI_NEKOMAAPETIT_DEV_MODE", dev)
     if usage is None:
-        monkeypatch.delenv("PI_MAAPETIT_USAGE_TELEMETRY")
+        monkeypatch.delenv("PI_NEKOMAAPETIT_USAGE_TELEMETRY")
     else:
-        monkeypatch.setenv("PI_MAAPETIT_USAGE_TELEMETRY", usage)
+        monkeypatch.setenv("PI_NEKOMAAPETIT_USAGE_TELEMETRY", usage)
     params = {"map_source": "stitch_hd"}
     if switch is not None:
         params["share_stitch_quality"] = switch
@@ -98,7 +98,7 @@ def test_only_fixed_coarse_values_reach_the_wire(tmp_path, monkeypatch, receiver
     assert event["kind"] == "task_summary"
     assert event["data"].pop("duration_s") % 10 == 0
     assert event["data"] == {
-        "action": "maapetit.island_map_init", "outcome": outcome, "early_stop": outcome == "stopped",
+        "action": "nekomaapetit.island_map_init", "outcome": outcome, "early_stop": outcome == "stopped",
         "metrics": {
             "stitch_mode": "hd" if source == "stitch_hd" else "flat",
             "stitch_phase": "saved" if outcome == "completed" else "save",
@@ -135,7 +135,7 @@ def test_only_picture_modes_offer_a_default_off_quality_switch():
     assert sources == set(stitch.PICTURE_SOURCES)
     assert options[name]["default_case"] == "No"
     for case in options[name]["cases"]:
-        params = case["pipeline_override"]["MaaPetit_IslandMapInit"]["custom_action_param"]
+        params = case["pipeline_override"]["NekoMaaPetit_IslandMapInit"]["custom_action_param"]
         assert params["share_stitch_quality"] is (case["name"] == "Yes")
     for lang in ("zh_cn", "zh_tw", "en_us", "ja_jp", "ko_kr"):
         words = json.loads((root / f"resource/i18n/{lang}.json").read_text("utf-8"))

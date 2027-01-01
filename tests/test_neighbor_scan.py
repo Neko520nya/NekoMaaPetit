@@ -1,4 +1,4 @@
-"""The scan of the neighbors' gift preferences (``maapetit.neighbor_scan``), from the parameters to the report.
+"""The scan of the neighbors' gift preferences (``nekomaapetit.neighbor_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the profile page and the faces above it, answers
 the key, clicks, drags and the wheel, and "reads" text it knows is there. After a click it shows the
@@ -19,22 +19,22 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.layers.l1 import Command, Sent
-from maapetit.agent.layers.l1.ops import NOT_SENT, STALE
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.neighbors.gifts import GIFT_LIST, REACTIONS, Gifts, NeighborGifts, gift_icons, neighbor_gifts
-from maapetit.agent.neighbors.l2 import faces, neighbors as page
-from maapetit.agent.neighbors.l2.neighbors import Mark, NeighborVision
-from maapetit.agent.neighbors.l3.neighbors import NeighborMacros, found_out
-from maapetit.agent.neighbors.l4 import neighbor_scan
-from maapetit.agent.neighbors.l4.neighbor_scan import neighbor_scan_task
-from maapetit.agent.shared import current_account
-from maapetit.agent.shared.world_hud import NAMES_ROI
-from maapetit.agent.stats_accounts import compute_uid_ocr_roi
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.layers.l1 import Command, Sent
+from nekomaapetit.agent.layers.l1.ops import NOT_SENT, STALE
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.neighbors.gifts import GIFT_LIST, REACTIONS, Gifts, NeighborGifts, gift_icons, neighbor_gifts
+from nekomaapetit.agent.neighbors.l2 import faces, neighbors as page
+from nekomaapetit.agent.neighbors.l2.neighbors import Mark, NeighborVision
+from nekomaapetit.agent.neighbors.l3.neighbors import NeighborMacros, found_out
+from nekomaapetit.agent.neighbors.l4 import neighbor_scan
+from nekomaapetit.agent.neighbors.l4.neighbor_scan import neighbor_scan_task
+from nekomaapetit.agent.shared import current_account
+from nekomaapetit.agent.shared.world_hud import NAMES_ROI
+from nekomaapetit.agent.stats_accounts import compute_uid_ocr_roi
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.blank import blank
 
 ROOT = Path(__file__).resolve().parents[1]

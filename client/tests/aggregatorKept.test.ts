@@ -20,11 +20,11 @@ it('keeps the view and the key as plain words, as earlier releases did', () => {
   expect([savedViewMode(), savedShopHotkey()]).toEqual(['card', 'F8']);
   keepViewMode('list');
   expect(keepShopHotkey(' Ctrl+F9 ')).toBe('Ctrl+F9');
-  expect(Object.fromEntries(values)).toEqual({ 'maapetit.aggregator.viewMode': 'list', 'maapetit.aggregator.shopOcrHotkey': 'Ctrl+F9' });
+  expect(Object.fromEntries(values)).toEqual({ 'nekomaapetit.aggregator.viewMode': 'list', 'nekomaapetit.aggregator.shopOcrHotkey': 'Ctrl+F9' });
   expect([savedViewMode(), savedShopHotkey()]).toEqual(['list', 'Ctrl+F9']);
   expect(keepShopHotkey(' ')).toBe('F8');
-  values.set('maapetit.aggregator.viewMode', 'something new');
-  values.set('maapetit.aggregator.shopOcrHotkey', 'x'.repeat(33));
+  values.set('nekomaapetit.aggregator.viewMode', 'something new');
+  values.set('nekomaapetit.aggregator.shopOcrHotkey', 'x'.repeat(33));
   expect([savedViewMode(), savedShopHotkey()]).toEqual(['card', 'F8']);
 });
 

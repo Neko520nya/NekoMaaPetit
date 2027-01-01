@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import _panorama_planar as grid
+from nekomaapetit.agent.navigation import _panorama_planar as grid
 
 
 def _fit(offsets):

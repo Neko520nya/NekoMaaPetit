@@ -5,7 +5,7 @@ import type { FlowerSettings } from '@/records/flowerPlan/flowerPlan';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
-const [PLAN, COUNT, SECONDS] = ['maapetit-flower-plan-v1', 'maapetit-flower-max-count-v1', 'maapetit-flower-solver-seconds-v1'];
+const [PLAN, COUNT, SECONDS] = ['nekomaapetit-flower-plan-v1', 'nekomaapetit-flower-max-count-v1', 'nekomaapetit-flower-solver-seconds-v1'];
 const storage = new Map<string, string>();
 const setItem = vi.fn((key: string, text: string) => { storage.set(key, text); });
 let window: EventTarget;

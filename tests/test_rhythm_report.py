@@ -7,10 +7,10 @@ import json
 import re
 import unittest
 
-from maapetit.agent import rhythm_charts as rc
-from maapetit.agent import rhythm_report as rr
-from maapetit.agent import telemetry
-from maapetit.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
+from nekomaapetit.agent import rhythm_charts as rc
+from nekomaapetit.agent import rhythm_report as rr
+from nekomaapetit.agent import telemetry
+from nekomaapetit.agent.rhythm_chart_tracker import PlanNote, Rejection, RoundPlan
 
 _LIBRARY = rc.load_library()
 _CHART = _LIBRARY.charts[2]   # 03 星空漫游指北·困难

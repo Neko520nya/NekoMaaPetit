@@ -10,17 +10,17 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import pond_calibration as calibration
-from maapetit.agent.action import pond_six as six
-from maapetit.agent.action.pond_fishing import PondFishing
-from maapetit.agent.action.pond_route import Lost, PondAborted
-from maapetit.agent.diagnostics import diagnostic_image
-from maapetit.agent.stamina import (
+from nekomaapetit.agent.action import pond_calibration as calibration
+from nekomaapetit.agent.action import pond_six as six
+from nekomaapetit.agent.action.pond_fishing import PondFishing
+from nekomaapetit.agent.action.pond_route import Lost, PondAborted
+from nekomaapetit.agent.diagnostics import diagnostic_image
+from nekomaapetit.agent.stamina import (
     EatFailure, FoodBagBackoff, FoodVision, StaminaBlocked, StaminaReady,
     StaminaService, StaminaStopped, ToolIdlePolicy,
 )
-from maapetit.agent.stamina import portable
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.stamina import portable
+from nekomaapetit.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,13 +36,13 @@ def test_six_tasks_are_opt_in_and_translated():
     assert (
         {t["entry"] for t in ui["task"]}
         == set(nodes)
-        == {"MaaPetit_SixFishing", "MaaPetit_SixCalibration"}
+        == {"NekoMaaPetit_SixFishing", "NekoMaaPetit_SixCalibration"}
     )
     for task in ui["task"]:
         assert task["controller"] == ["petit_windows"]
         assert not task["default_check"]
         assert set(task["option"]) <= ui["option"].keys() | shared.keys()
-        assert nodes[task["entry"]]["custom_action"] == "maapetit.pond_route"
+        assert nodes[task["entry"]]["custom_action"] == "nekomaapetit.pond_route"
     for lang in ("zh_cn", "en_us"):
         strings = json.loads((ROOT / f"resource/i18n/{lang}.json").read_bytes())
         assert all(strings[k] for k in re.findall(r'"\$([\w.]+)"', raw))
@@ -57,11 +57,11 @@ def test_six_fishing_target_quality_option():
     assert opt["type"] == "select"
     assert (
         opt["default_case"]
-        == nodes["MaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
+        == nodes["NekoMaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
         == "all"
     )
     cases = {
-        c["name"]: c["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
+        c["name"]: c["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]["target_quality"]
         for c in opt["cases"]
     }
     assert cases == {
@@ -73,16 +73,16 @@ def test_six_fishing_target_quality_option():
 
 def test_six_fishing_min_fish_confidence_option():
     ui = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())
-    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["MaaPetit_SixFishing"]
+    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["NekoMaaPetit_SixFishing"]
     key = "SixFishing_MinFishConfidence"
-    task = next(t for t in ui["task"] if t["entry"] == "MaaPetit_SixFishing")
+    task = next(t for t in ui["task"] if t["entry"] == "NekoMaaPetit_SixFishing")
     assert key in task["option"]
     opt = ui["option"][key]
     assert opt["advanced"] is True
     row, = opt["inputs"]
     assert row["default"] == "0.61"
     assert node["custom_action_param"]["min_fish_confidence"] == 0.61
-    params = opt["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]
+    params = opt["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]
     assert params == {"min_fish_confidence": "{" + row["name"] + "}"}
     for value in ("0", "0.00", "0.5", "0.61", "0.99", "1", "1.0", "1.00"):
         assert re.fullmatch(row["verify"], value), value
@@ -91,7 +91,7 @@ def test_six_fishing_min_fish_confidence_option():
 
 
 def test_six_fishing_filters_weak_non_gold_fish_only():
-    from maapetit.agent.coastal.models import FishShadow
+    from nekomaapetit.agent.coastal.models import FishShadow
 
     def fish(conf, *, gold=False, cx=320.0):
         return FishShadow(
@@ -133,7 +133,7 @@ def test_six_fishing_reads_min_fish_confidence_param(tmp_path, monkeypatch):
 
 
 def test_six_fishing_detect_and_hints_filter_confidence(monkeypatch):
-    from maapetit.agent.coastal.models import FishShadow
+    from nekomaapetit.agent.coastal.models import FishShadow
 
     def fish(conf, *, gold=False):
         return FishShadow(
@@ -164,7 +164,7 @@ def test_six_fishing_detect_and_hints_filter_confidence(monkeypatch):
 
 
 def test_six_cast_candidates_filters_without_parent_distance_veto(monkeypatch):
-    from maapetit.agent.coastal.models import FishShadow
+    from nekomaapetit.agent.coastal.models import FishShadow
 
     def fish(conf, *, gold=False, cx=320.0, dist=200.0):
         return FishShadow(
@@ -201,8 +201,8 @@ def test_six_cast_candidates_filters_without_parent_distance_veto(monkeypatch):
 
 
 def test_six_marginal_hints_are_filtered_before_count(monkeypatch):
-    from maapetit.agent.action import pond_fishing as pf
-    from maapetit.agent.action import pond_scan
+    from nekomaapetit.agent.action import pond_fishing as pf
+    from nekomaapetit.agent.action import pond_scan
 
     def hint(conf, *, cx=320.0, gold=False):
         return NS(
@@ -359,9 +359,9 @@ def portable_fixture(monkeypatch):
     status = NS(hud_visible=True, food_configured=True, hunger_zero=False, low_stamina_toast=False)
     vision._inspect_with_key.return_value = (status, (200, 200))
     service = StaminaService(rt, vision)
-    monkeypatch.setattr("maapetit.agent.stamina.service.read_digit", lambda *args: 6)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.read_digit", lambda *args: 6)
     monkeypatch.setattr(
-        "maapetit.agent.stamina.service.task_time",
+        "nekomaapetit.agent.stamina.service.task_time",
         NS(monotonic=iter(i / 10 for i in range(1, 100)).__next__),
     )
     return service, status
@@ -449,7 +449,7 @@ def test_patrol_fishes_six_ponds_and_stops_at_lap_limit(tmp_path, monkeypatch):
 def test_portable_zero_template_can_prime_before_departure(monkeypatch):
     service, status = portable_fixture(monkeypatch)
     status.hunger_zero = True
-    monkeypatch.setattr("maapetit.agent.stamina.service.read_digit", lambda *args: None)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.read_digit", lambda *args: None)
     frame = np.zeros((720, 1280, 3), np.uint8)
     service.runtime.capture.side_effect = lambda: frame.copy()
     service._eat = Mock(return_value=StaminaReady(frame.copy(), 1))
@@ -513,7 +513,7 @@ def test_travel_food_requires_distinct_frames_and_shared_recovery(monkeypatch):
         assert metrics is service.metrics and idle is policy and callable(pending)
         return True, 1, image, ""
 
-    monkeypatch.setattr("maapetit.agent.stamina.service.recover_stamina", recover)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.recover_stamina", recover)
     assert service.try_portable_food(frame, policy=policy, allow_eat=False) is None
     assert service.try_portable_food(frame, policy=policy) is None
     release.assert_not_called()
@@ -534,7 +534,7 @@ def test_optional_meal_can_skip_inconclusive_precheck_but_not_a_failed_press(mon
         metrics.failure = EatFailure.HIDDEN
         return False, 0, image, "快捷栏不可见"
 
-    monkeypatch.setattr("maapetit.agent.stamina.service.recover_stamina", blocked)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.recover_stamina", blocked)
     policy = ToolIdlePolicy(release_controls=Mock())
     assert service.try_portable_food(frame, policy=policy) is None
     result = service.try_portable_food(frame.copy(), policy=policy)
@@ -545,7 +545,7 @@ def test_optional_meal_can_skip_inconclusive_precheck_but_not_a_failed_press(mon
         metrics.counts["press_attempts"] += 1
         return blocked(runtime, vision, image, idle, metrics, pending, optional=optional)
 
-    monkeypatch.setattr("maapetit.agent.stamina.service.recover_stamina", failed_press)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.recover_stamina", failed_press)
     assert service.try_portable_food(frame, policy=policy) is None
     result = service.try_portable_food(frame.copy(), policy=policy)
     assert isinstance(result, StaminaBlocked)
@@ -785,7 +785,7 @@ def test_pool_two_image_limit_and_uid_mask(tmp_path):
 def test_automatic_calibration_and_legacy_modes():
     nodes = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())
     ui = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())
-    node = nodes["MaaPetit_SixCalibration"]
+    node = nodes["NekoMaaPetit_SixCalibration"]
     assert node["timeout"] == 300000
     assert (
         node["custom_action_param"]["calibration"]
@@ -1016,7 +1016,7 @@ def test_unexpected_errors_release_controls_without_retry(error, tmp_path):
 
 
 def test_position_retries_bounded_until_progress(tmp_path):
-    from maapetit.agent.action.pond_route import PondAborted
+    from nekomaapetit.agent.action.pond_route import PondAborted
 
     s, recovery = recovery_fixture(tmp_path)
 
@@ -1047,7 +1047,7 @@ def test_position_retries_bounded_until_progress(tmp_path):
 def test_pond_session_outcome_preserves_cancellation_and_failure(
     tmp_path, error, expected
 ):
-    from maapetit.agent.action.pond_fishing import PondFishing
+    from nekomaapetit.agent.action.pond_fishing import PondFishing
 
     s, _ = recovery_fixture(tmp_path)
     if error is None:
@@ -1281,7 +1281,7 @@ def test_travel_meal_rechecks_only_transient_readings(monkeypatch, issue):
         return 6
 
     service.vision._inspect_with_key.side_effect = inspect
-    monkeypatch.setattr("maapetit.agent.stamina.service.read_digit", digit)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.read_digit", digit)
     service.runtime.capture.side_effect = [second if issue == "stale" else third, fourth]
     if issue == "stopped":
         service.runtime.sleep.side_effect = lambda _: setattr(service.runtime, "stopped", True)
@@ -1410,7 +1410,7 @@ def test_unconfirmed_meal_keeps_moving_without_food_input(monkeypatch, issue):
             return 6
         return 8 if issue == "high" else None
 
-    monkeypatch.setattr("maapetit.agent.stamina.service.read_digit", digit)
+    monkeypatch.setattr("nekomaapetit.agent.stamina.service.read_digit", digit)
     policy = ToolIdlePolicy(continue_moving=lambda img: True, release_controls=Mock())
     service._eat = Mock()
     assert service.try_portable_food(first, policy=policy) is None
@@ -1499,12 +1499,12 @@ def test_unstable_reel_turn_never_drives_blind(tmp_path):
 
 def test_six_recovery_attempts_default_and_bounds():
     manifest = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())
-    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["MaaPetit_SixFishing"]
+    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["NekoMaaPetit_SixFishing"]
     key = "SixFishing_RecoveryAttempts"
-    assert key in next(task for task in manifest["task"] if task["entry"] == "MaaPetit_SixFishing")["option"]
+    assert key in next(task for task in manifest["task"] if task["entry"] == "NekoMaaPetit_SixFishing")["option"]
     settings = manifest["option"][key]
     row, = settings["inputs"]
-    params = settings["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]
+    params = settings["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]
     assert params["recovery_attempts"] == "{" + row["name"] + "}"
     assert row["pipeline_type"] == "int"
     assert int(row["default"]) == node["custom_action_param"]["recovery_attempts"] == 10
@@ -1513,7 +1513,7 @@ def test_six_recovery_attempts_default_and_bounds():
 
 
 def make_six_fishing(tmp_path, monkeypatch, params=None):
-    from maapetit.agent.action import pond_fishing as pf
+    from nekomaapetit.agent.action import pond_fishing as pf
 
     route = make_route(tmp_path)
     if params:
@@ -1546,9 +1546,9 @@ def make_six_fishing(tmp_path, monkeypatch, params=None):
 
 
 def test_six_fishing_initializes_visual_sampler(tmp_path, monkeypatch):
-    from maapetit.agent.coastal_samples import CoastalSampleCollector
+    from nekomaapetit.agent.coastal_samples import CoastalSampleCollector
 
-    monkeypatch.delenv("PI_MAAPETIT_COASTAL_SAMPLES", raising=False)
+    monkeypatch.delenv("PI_NEKOMAAPETIT_COASTAL_SAMPLES", raising=False)
     session = make_six_fishing(tmp_path, monkeypatch)
     assert isinstance(session.sampler, CoastalSampleCollector)
     assert session.sampler.mode == "inland_lake"

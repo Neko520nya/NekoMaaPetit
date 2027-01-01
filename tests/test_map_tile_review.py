@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation._panorama_sweep import TileReview
+from nekomaapetit.agent.navigation._panorama_sweep import TileReview
 
 
 def scene():
@@ -49,7 +49,7 @@ def test_unknown_displacement_and_scan_budget():
 
 
 def test_even_a_strong_match_needs_edges(monkeypatch):
-    from maapetit.agent.navigation import _panorama_sweep as sweep
+    from nekomaapetit.agent.navigation import _panorama_sweep as sweep
     a, b = scene()
     rt = runtime()
     rt.capture.return_value = b
@@ -61,7 +61,7 @@ def test_even_a_strong_match_needs_edges(monkeypatch):
 
 
 def test_wide_hud_gesture_is_converted_once_to_crop_pixels(monkeypatch):
-    from maapetit.agent.navigation import _panorama_sweep as sweep
+    from nekomaapetit.agent.navigation import _panorama_sweep as sweep
     match = Mock(return_value=(120, 0, .95))
     monkeypatch.setattr(sweep, "match_overlap", match)
     a, b = scene()
@@ -90,7 +90,7 @@ def test_cross_row_support_avoids_static_recapture(monkeypatch):
     a, b = scene()
     rt = runtime()
     match = Mock(side_effect=[(120., 0., .51), (1., 85., .84)])
-    monkeypatch.setattr("maapetit.agent.navigation._panorama_sweep.match_overlap", match)
+    monkeypatch.setattr("nekomaapetit.agent.navigation._panorama_sweep.match_overlap", match)
     review = TileReview(rt, lambda f: f, rt.capture, row_step=90)
     assert review.select(a, b, (120, 0), (2, 3), a) is b
     rt.capture.assert_not_called()
@@ -98,7 +98,7 @@ def test_cross_row_support_avoids_static_recapture(monkeypatch):
 
 @pytest.mark.parametrize("outcome", ["stronger", "conflict", "drift", "coverage", "lost_link"])
 def test_replacement_must_preserve_whole_grid_and_debug_tiles(outcome):
-    from maapetit.agent.navigation._panorama_planar import GridAlignmentError
+    from nekomaapetit.agent.navigation._panorama_planar import GridAlignmentError
 
     original, fresh = scene()
     review = TileReview(runtime(), lambda frame: frame, lambda: None)
@@ -125,7 +125,7 @@ def test_clear_tile_with_an_independent_row_needs_no_duplicate_exposure(monkeypa
     a, b = scene()
     rt = runtime()
     match = Mock(side_effect=[(120., 0., horizontal), (1., 85., .85)])
-    monkeypatch.setattr("maapetit.agent.navigation._panorama_sweep.match_overlap", match)
+    monkeypatch.setattr("nekomaapetit.agent.navigation._panorama_sweep.match_overlap", match)
     review = TileReview(rt, lambda f: f, rt.capture, row_step=90)
     assert review.select(a, b, (120, 0), (3, 2), a) is b
     assert review.summary()["replaced"] == 0
@@ -137,7 +137,7 @@ def test_identical_recapture_is_not_scored_as_independent_support(monkeypatch):
     rt = runtime()
     rt.capture.return_value = b.copy()
     match = Mock(return_value=(120., 0., .30))
-    monkeypatch.setattr("maapetit.agent.navigation._panorama_sweep.match_overlap", match)
+    monkeypatch.setattr("nekomaapetit.agent.navigation._panorama_sweep.match_overlap", match)
     review = TileReview(rt, lambda f: f, rt.capture)
     assert review.select(a, b, (120, 0), (0, 1)) is b
     assert match.call_count == 1

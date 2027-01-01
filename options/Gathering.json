@@ -11,7 +11,7 @@
           "label": "$option.MapSource.case.pano",
           "option": ["FlatMapDir", "GameCacheRoot", "IslandMap_PreserveOverrides", "IslandMap_ExportDiagnostic"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "pano"
               }
@@ -24,7 +24,7 @@
           "description": "$option.MapSource.stitch_note",
           "option": ["IslandMap_ShareStitchQuality"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "stitch_hd"
               }
@@ -37,7 +37,7 @@
           "description": "$option.MapSource.stitch_note",
           "option": ["IslandMap_ShareStitchQuality"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "stitch_flat"
               }
@@ -49,7 +49,7 @@
           "label": "$option.MapSource.case.flat",
           "option": ["FlatMapDir", "GameCacheRoot", "IslandMap_PreserveOverrides", "IslandMap_ExportDiagnostic"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "flat"
               }
@@ -61,7 +61,7 @@
           "label": "$option.MapSource.case.game_cache",
           "option": ["FlatMapDir", "GameCacheRoot", "IslandMap_PreserveOverrides", "IslandMap_ExportDiagnostic"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "game_cache"
               }
@@ -73,7 +73,7 @@
           "label": "$option.MapSource.case.flat_cache",
           "option": ["FlatMapDir", "GameCacheRoot", "IslandMap_PreserveOverrides", "IslandMap_ExportDiagnostic"],
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "map_source": "flat_cache"
               }
@@ -92,7 +92,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": { "share_stitch_quality": true }
             }
           }
@@ -101,7 +101,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": { "share_stitch_quality": false }
             }
           }
@@ -121,7 +121,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_IslandMapInit": {
+        "NekoMaaPetit_IslandMapInit": {
           "custom_action_param": {
             "flat_map_dir": "{path}"
           }
@@ -141,7 +141,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_IslandMapInit": {
+        "NekoMaaPetit_IslandMapInit": {
           "custom_action_param": {
             "game_cache_root": "{path}"
           }
@@ -158,7 +158,7 @@
           "name": "Yes",
           "label": "$option.IslandMap_PreserveOverrides.case.Yes",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "preserve_overrides": true
               }
@@ -169,7 +169,7 @@
           "name": "No",
           "label": "$option.IslandMap_PreserveOverrides.case.No",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "preserve_overrides": false
               }
@@ -188,12 +188,12 @@
           "name": "Yes",
           "label": "$option.IslandMap_ExportDiagnostic.case.Yes",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "export_diagnostic": true
               }
             },
-            "MaaPetit_IslandMapUpdate": {
+            "NekoMaaPetit_IslandMapUpdate": {
               "custom_action_param": {
                 "export_diagnostic": true
               }
@@ -204,12 +204,12 @@
           "name": "No",
           "label": "$option.IslandMap_ExportDiagnostic.case.No",
           "pipeline_override": {
-            "MaaPetit_IslandMapInit": {
+            "NekoMaaPetit_IslandMapInit": {
               "custom_action_param": {
                 "export_diagnostic": false
               }
             },
-            "MaaPetit_IslandMapUpdate": {
+            "NekoMaaPetit_IslandMapUpdate": {
               "custom_action_param": {
                 "export_diagnostic": false
               }

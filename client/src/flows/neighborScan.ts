@@ -5,9 +5,9 @@ import { createScanRun, type RunProgress } from '@/runs';
 export const useNeighborScan = create<RunProgress>(() => ({ busy: false, stopping: false, lines: [] }));
 
 const scan = createScanRun({
-  instanceId: 'maapetit-neighbor-scan',
+  instanceId: 'nekomaapetit-neighbor-scan',
   taskName: 'neighbor_scan',
-  entry: 'MaaPetit_NeighborScan',
+  entry: 'NekoMaaPetit_NeighborScan',
   texts: 'neighborScan',
   store: useNeighborScan,
   report: 'neighbor-scan',

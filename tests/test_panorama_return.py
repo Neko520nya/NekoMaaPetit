@@ -5,12 +5,12 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation._panorama_planar import GridAlignmentError, displaced_return, stitch_zoom_grid
-from maapetit.agent.navigation._panorama_south import _bridge_water
-from maapetit.agent.navigation._panorama_sweep import (
+from nekomaapetit.agent.navigation._panorama_planar import GridAlignmentError, displaced_return, stitch_zoom_grid
+from nekomaapetit.agent.navigation._panorama_south import _bridge_water
+from nekomaapetit.agent.navigation._panorama_sweep import (
     _shadow_at_turn, border_land_ratio, compute_outer_border_land_ratios, cropped_border_ratios, sweep_2d_grid_adaptive,
 )
-from maapetit.agent.navigation.bundle_stitcher import extract_features
+from nekomaapetit.agent.navigation.bundle_stitcher import extract_features
 
 
 def _texture(h: int, w: int):
@@ -85,7 +85,7 @@ def test_full_return_is_not_saved_twice_or_counted_as_an_extra_column():
 
 @pytest.mark.parametrize("staggered", [False, True])
 def test_false_horizontal_peak_cannot_override_independent_evidence(monkeypatch, staggered):
-    from maapetit.agent.navigation import _panorama_planar as planar
+    from nekomaapetit.agent.navigation import _panorama_planar as planar
 
     world = _texture(396, 1420)
     north = [0, 240, 480, 720, 780] if staggered else [0, 240, 480, 720]
