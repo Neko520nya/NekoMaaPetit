@@ -2,9 +2,6 @@
 
 文本版本 1.0 ｜ 修订日期 2026 年 12 月 28 日
 
-> [!NOTE]
-> 本构建未配置遥测端点（interface.json 无 telemetry 段），错误诊断、性能统计与视觉采样均不会上传数据。以下条款为上游保留的说明，仅作参考。
-
 NekoMaaPetit 项目组（以下简称“开发组”）负责本政策所述个人信息处理活动并运营 NekoMaaPetit 遥测服务。您可以通过[项目仓库「交流与反馈」](https://github.com/neko520nya/NekoMaaPetit#交流与反馈)公布的最新官方用户交流群私信群管理员（由其转交开发组），或通过仓库、项目网站另行公示的私密联系渠道提交隐私请求。请勿在公开群聊或公开 Issue 中提交个人信息。
 
 > [!IMPORTANT]
@@ -82,8 +79,8 @@ NekoMaaPetit 项目组（以下简称“开发组”）负责本政策所述个�
 
 | 使用情形 | 接收方及域名 | 传输内容、用途与控制方式 |
 | --- | --- | --- |
-| 错误诊断、性能统计、视觉采样 | 本构建未配置遥测服务（无遥测端点） | 按第三条处理诊断事件、失败诊断包、统计 JSON 或视觉样本。可在设置中分别关闭 |
-| 版本检查、校验与下载 | GitHub（`api.github.com`、`github.com`）、SourceForge 镜像（`downloads.sourceforge.net`）、您选用的 Mirror酱（`mirrorchyan.com`、`mirrorchyan.net`）或您自行填写的自定义镜像站 | 按平台手动请求版本清单、校验摘要与安装包。您提供的 GitHub Token 或 Mirror酱 CDK 仅用于相应渠道鉴权。可移除凭据；本构建为手动更新，不会自动下载或自动安装 |
+| 错误诊断、性能统计、视觉采样 | NekoMaaPetit 项目组运营的遥测服务：`sentry.maanikki.cn`、`diagnostics.maanikki.cn` | 按第三条处理诊断事件、失败诊断包、统计 JSON 或视觉样本。可在设置中分别关闭 |
+| 版本检查、校验与下载 | GitHub（`api.github.com`、`github.com`）、SourceForge 镜像（`downloads.sourceforge.net`）、您选用的 Mirror酱（`mirrorchyan.com`、`mirrorchyan.net`）或您自行填写的自定义镜像站 | 按平台和更新频道自动或手动请求版本清单、校验摘要与安装包。您提供的 GitHub Token 或 Mirror酱 CDK 仅用于相应渠道鉴权。可切换渠道或移除凭据；官方客户端不支持关闭自动更新 |
 | 社区聚合与在线兑换码目录 | 非开发组运营的第三方社区站点：国服聚合 `xbgd.sanha2333.cn`、国际服聚合 `gameta.gg`、图标资源 `patchwiki.biligame.com`、兑换码目录 `petiti-planet.holyfox.net` | 查询可包含区服、条目或筛选条件；您在聚合站公开发布的信息可包含星空码、发布标识、物品、价格及备注，**发布后对其他访问者公开可见**。请核对可见范围，并按对应站点规则撤下或申请删除 |
 | 网络通知与机器人 | 您主动配置的 QQ 机器人（OpenClaw 扫码私聊通道）、微信 ClawBot、Server酱Max、自定义 Webhook 接收端及指定收件人 | 按配置发送测试消息、任务进度、渔获统计及结果通知，处理目标标识、渠道凭据与远控指令。可随时删除渠道、停用远控并撤销绑定；请另行检查任务队列中的自定义 Webhook 配置 |
 | Web 控制、无头服务与配对 | 本机浏览器或您授权的局域网设备 | 传输配对凭据、配置、日志、画面及操作指令。桌面端内置 Web 服务与无头服务（`nekomaapetitd`）均仅提供明文 HTTP，未内置局域网 TLS 证书配置能力，请勿直接暴露至公网，如需 HTTPS 请自行前置反向代理；配对凭据在有效期内可跨重启保留，可在「设置 → 远程与外部接入」随时解除配对 |
