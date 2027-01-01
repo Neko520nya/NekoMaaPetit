@@ -124,11 +124,6 @@
 
 - `GET /notifications/history`、`POST /notifications/test`、`POST /notifications/qq/start`、`POST /notifications/qq/poll`、`POST /notifications/qq/botkey/start`、`POST /notifications/qq/botkey/poll`、`POST /notifications/qq/botkey/cancel`
 
-### 完整性校验
-
-- `GET /diagnostics/integrity`、`POST /diagnostics/integrity/recheck`
-- 事件　`integrity-changed`（Fast/Full 结果语义变化时推送，收到后再问一次 `GET /diagnostics/integrity`）
-
 ### 存储与日志
 
 浏览器打开或刷新时读取宿主已有的日志。手动清空实例日志会影响共享缓冲区，其他客户端已经显示的记录可能保留到下次刷新。

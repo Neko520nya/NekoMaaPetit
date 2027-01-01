@@ -70,7 +70,7 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-nekomaapetit.40"
+version = "2.7.1-nekomaapetit.41"
 
 [package]
 name = "neko"

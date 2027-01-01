@@ -49,6 +49,12 @@ The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; th
 
 ## Changelog of this fork
 
+### 0.3.0-beta.10 · 2027-01-02
+
+- Merged 17 upstream MaaPetit commits (up to 13618c98): island panorama stitching with HD drag-scan and grid mode, album preview and export; fertilizer bucket planning backwards from a deadline with a three-step wizard; handbook progress details with select-all/clear/undo; per-account radiant markers and filters with an optional effect toggle; unified handbook filters with multi-select, invert and multi-neighbor combos; click icons to toggle cooking collection and neighbor acquaintance; unified account switching in the sidebar; custom minimum silhouette confidence for double-row six-pool fishing; neighbor gift recommendations based on measured results.
+- Added the missing XXB GPL-3.0 license and cleaned stale third-party notice references.
+- Kept every fork change: no telemetry, no integrity checks, single manual update channel, in-app import of the original MaaPetit data.
+
 ### 0.3.0-beta.9 · 2027-01-01
 
 Happy New Year!
