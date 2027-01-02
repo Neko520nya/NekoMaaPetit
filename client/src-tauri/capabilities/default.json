@@ -90,9 +90,9 @@
     {
       "identifier": "http:default",
       "allow": [
-        { "url": "https://github.com/architect9331/MaaPetit/*" },
-        { "url": "https://raw.githubusercontent.com/architect9331/MaaPetit/*" },
-        { "url": "https://maapetit.com/*" }
+        { "url": "https://github.com/neko520nya/NekoMaaPetit/*" },
+        { "url": "https://raw.githubusercontent.com/neko520nya/NekoMaaPetit/*" },
+        { "url": "https://nekomaapetit.com/*" }
       ]
     },
     "process:allow-restart",

@@ -3,8 +3,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action._flat_wasd import capture_wasd
-from maapetit.agent.navigation.flat_step import probe_steps
+from nekomaapetit.agent.action._flat_wasd import capture_wasd
+from nekomaapetit.agent.navigation.flat_step import probe_steps
 from tests.test_bundle_stitcher_bpp import _FakeScrollMapRuntime, _make_textured_island
 
 
@@ -101,7 +101,7 @@ def test_late_vertical_conflict_cannot_buy_a_second_return_to_the_corner(tmp_pat
 
 @pytest.mark.parametrize("accept", [True, False])
 def test_unmeasured_prefix_uses_real_two_row_evidence_once(monkeypatch, tmp_path, accept):
-    from maapetit.agent.action import _flat_wasd as capture
+    from nekomaapetit.agent.action import _flat_wasd as capture
 
     calls, turns = [], []
 
@@ -127,7 +127,7 @@ def test_unmeasured_prefix_uses_real_two_row_evidence_once(monkeypatch, tmp_path
 
 
 def test_shortened_sweep_does_not_pay_for_a_second_probe(monkeypatch):
-    from maapetit.agent.action import _flat_wasd as capture
+    from nekomaapetit.agent.action import _flat_wasd as capture
 
     class FastCamera(_FakeScrollMapRuntime):
         def hold_key(self, key, seconds):
@@ -149,7 +149,7 @@ def test_shortened_sweep_does_not_pay_for_a_second_probe(monkeypatch):
 @pytest.mark.parametrize("fraction", [.38, .64, .78])
 @pytest.mark.parametrize("scene", ["texture", "stripes", "repeating", "drift", "partial"])
 def test_vertical_grid_does_not_override_the_motion_of_faint_detail(fraction, scene):
-    from maapetit.agent.navigation.flat_step import probe_vertical
+    from nekomaapetit.agent.navigation.flat_step import probe_vertical
 
     for h, w in ((320, 748), (477, 1082)):
         dy = round(fraction*h)
@@ -175,7 +175,7 @@ def test_vertical_grid_does_not_override_the_motion_of_faint_detail(fraction, sc
 
 
 def test_unwarped_tiles_are_borrowed_only_during_matching(monkeypatch):
-    from maapetit.agent.navigation import bundle_stitcher as bundle
+    from nekomaapetit.agent.navigation import bundle_stitcher as bundle
 
     scene = _make_textured_island(1210, 650, seed=912)
     rows = [[scene[y:y+420, x:x+740] for x in cols]
@@ -201,7 +201,7 @@ def test_unwarped_tiles_are_borrowed_only_during_matching(monkeypatch):
 
 @pytest.mark.parametrize("shift", [.28, .51, .62, 0])
 def test_a_valid_turn_alone_cannot_certify_a_missing_horizontal_sweep(shift):
-    from maapetit.agent.navigation.bundle_stitcher import check_first_turn, stitch_serpentine_rows
+    from nekomaapetit.agent.navigation.bundle_stitcher import check_first_turn, stitch_serpentine_rows
 
     # Both rows revisit exactly the same x positions, so every column can
     # agree vertically even if *no* adjacent pair overlaps in the search band.

@@ -7,7 +7,7 @@ export default {
       badge: 'Vigil Lantern',
       title: 'New Year Vigil Lantern · Smooth Autoflow',
       blessing1: 'May red lanterns light up New Year’s Eve and keep your task queue running flawlessly till dawn.',
-      blessing2: 'Relax and enjoy the reunion dinner—MaaPetit will watch over your routines tonight.',
+      blessing2: 'Relax and enjoy the reunion dinner—NekoMaaPetit will watch over your routines tonight.',
       blessing3: 'Wishing every single run a prosperous harvest as the new year arrives.',
     },
     dailyChecklist: {

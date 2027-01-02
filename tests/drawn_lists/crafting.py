@@ -1,5 +1,5 @@
-from maapetit.agent.crafting.l2.crafting import CraftPages, CraftTableVision
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.crafting.l2.crafting import CraftPages, CraftTableVision
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
 from tests import test_craft_queue as tables
 from tests.drawn_lists import Drawn
 

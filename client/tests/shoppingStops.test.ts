@@ -18,8 +18,8 @@ import { ShoppingRoute } from '@/features/aggregator/ShoppingRoute';
 const fetch = vi.hoisted(() => vi.fn());
 vi.mock('@/services/aggregatorService', async original => ({ ...await original<object>(), aggregatorFetch: fetch }));
 
-const listKey = 'maapetit.aggregator.favorites';
-const reminderKey = 'maapetit.aggregator.itemSubscriptions';
+const listKey = 'nekomaapetit.aggregator.favorites';
+const reminderKey = 'nekomaapetit.aggregator.itemSubscriptions';
 const values = new Map<string, string>();
 const list = () => JSON.parse(values.get(listKey) ?? '[]');
 const first = { itemName: '布艺小方凳', quantity: 2, catalogCategory: '座椅' };

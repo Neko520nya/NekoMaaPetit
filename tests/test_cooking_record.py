@@ -1,6 +1,6 @@
 """The cooking record and the ingredients in the backpack, between the agent and the host, which both write them.
 
-``fixtures/records/cooking.json`` and ``backpack.json`` are played on the real host (``maapetit-web/src/cases.rs``) and by the pages
+``fixtures/records/cooking.json`` and ``backpack.json`` are played on the real host (``nekomaapetit-web/src/cases.rs``) and by the pages
 (``client/tests/recordCases.test.ts``). ``found`` in them is a file as the agent leaves it for the host, ``stored`` one as the host
 leaves it for the agent. A word or a level that only one of the two knows is not shown, and it stays in the file: the example with a later
 version has some that neither knows. What a scan read the host puts into it (``fixtures/tasks/recipe_scan.json`` and
@@ -13,14 +13,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent import file_io
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.catalog import load_renamed
-from maapetit.agent.cooking.collected import not_collected
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.stock.units import Used
-from maapetit.agent.shared import account_files
-from maapetit.agent.shared.backpack_record import backpack_path
+from nekomaapetit.agent import file_io
+from nekomaapetit.agent.cooking import record
+from nekomaapetit.agent.cooking.catalog import load_renamed
+from nekomaapetit.agent.cooking.collected import not_collected
+from nekomaapetit.agent.cooking.dish.l4.account import Account
+from nekomaapetit.agent.cooking.stock.units import Used
+from nekomaapetit.agent.shared import account_files
+from nekomaapetit.agent.shared.backpack_record import backpack_path
 
 FIXTURES = Path(__file__).parent / "fixtures"
 KEY = "CN:500000001"
@@ -45,7 +45,7 @@ STORED = files("cooking", "stored")
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("NEKOMAAPETIT_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(record, "_now", lambda: "2026-12-25T00:00:00Z")
     return tmp_path
 
@@ -125,7 +125,7 @@ def test_another_dish_does_not_change_the_times_used_by_album_removal(folder):
 
 def test_the_host_finds_in_the_backpack_what_was_counted_at_the_stove(folder):
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr("maapetit.agent.shared.backpack_record.stock_time", lambda: 123)
+        patch.setattr("nekomaapetit.agent.shared.backpack_record.stock_time", lambda: 123)
         record.merge_inventory_levels(KEY, {"41002": {1: 5, 3: 2}})
     path, content = COUNTED
     assert written(folder, path) == content

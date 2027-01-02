@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from maapetit.agent import selected_window as sw
+from nekomaapetit.agent import selected_window as sw
 
 
 @pytest.fixture(autouse=True)

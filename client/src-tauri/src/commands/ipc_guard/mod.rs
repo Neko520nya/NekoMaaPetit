@@ -34,7 +34,7 @@ pub(crate) const FORBIDDEN_CACHE_SUBDIRS: &[&str] =
 
 #[cfg(windows)]
 pub(crate) fn current_webview_data_dir() -> Option<&'static Path> {
-    maapetit_core::webview_data_dir()
+    nekomaapetit_core::webview_data_dir()
 }
 
 #[cfg(not(windows))]

@@ -96,7 +96,7 @@ describe('macOS sidebar geometry and traffic-light clearance (#1822)', () => {
   });
 
   it('removes legacy macOS sidebar geometry overrides while preserving banner and narrow-window traffic-light clearance', () => {
-    const css = read('../src/maapetit.css');
+    const css = read('../src/nekomaapetit.css');
     const libRs = read('../src-tauri/src/lib.rs');
 
     // Legacy macOS-only geometry divergences are removed so rail geometry matches Windows.

@@ -37,7 +37,7 @@ There are two kinds of lists. Creatures, plants, and dishes come in groups, wher
 
 `agent/footprints/` reads the permanent tab. L2 binds titles, counters, stamps, claim buttons and rewards on one frame. Clipped rows anchor the join. L3 uses `ListReader` and `Coverage` for both ends and adjacent pages. L4 uses `KeptReport`. Keys in `resource/data/footprints.json` are stable regardless of display order. Never reuse a key.
 
-`maapetit-account/src/footprints.rs` merges stages independently of counters. A claim button does not imply an exact counter. Partial scans preserve earlier cards. `records/footprints/` ranks current readings only and lists claimable rewards separately.
+`nekomaapetit-account/src/footprints.rs` merges stages independently of counters. A claim button does not imply an exact counter. Partial scans preserve earlier cards. `records/footprints/` ranks current readings only and lists claimable rewards separately.
 
 ## Auto-Craft
 

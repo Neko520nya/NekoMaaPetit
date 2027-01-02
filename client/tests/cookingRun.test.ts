@@ -215,9 +215,9 @@ describe('the tasks of the cooking workbench', () => {
     await scanDishes();
     await startInventoryScan();
     expect(host.run).toHaveBeenCalledOnce();
-    expect(host.run).toHaveBeenCalledWith(expect.objectContaining({ instanceId: 'maapetit-cuisine-scan', taskName: 'auto_cook', entry: 'MaaPetit_AutoCook' }));
+    expect(host.run).toHaveBeenCalledWith(expect.objectContaining({ instanceId: 'nekomaapetit-cuisine-scan', taskName: 'auto_cook', entry: 'NekoMaaPetit_AutoCook' }));
     expect(useCookingRun.getState()).toMatchObject({ kind: 'autoCook', messageKind: 'autoCook' });
-    document.dispatchEvent(new Event('mxu-stop-tasks'));
+    document.dispatchEvent(new Event('neko-stop-tasks'));
     expect(task.signal?.aborted).toBe(true);
     task.release?.();
     await running;
@@ -244,7 +244,7 @@ describe('the tasks of the cooking workbench', () => {
     host.run.mockImplementation(async ({ instanceId, params, inference, failureDetail, onError }) => {
       expect(inference).toBe('cpu');
       const tick = (id: string, request: string) =>
-        host.listen.mock.calls[0][0]('MaaPetit.Task.Progress', { request, current: 37, completed: 21 }, id);
+        host.listen.mock.calls[0][0]('NekoMaaPetit.Task.Progress', { request, current: 37, completed: 21 }, id);
       const started = message();
       tick(instanceId, 'another');
       tick('other', params.request);

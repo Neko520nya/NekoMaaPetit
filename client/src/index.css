@@ -9,9 +9,9 @@
 @custom-variant max-lg (@container mp-viewport (width < 1024px));
 
 /* 独立透明悬浮窗（?window=fishing-overlay）强制背景透明、无滚动条 */
-html.maapetit-overlay-window,
-body.maapetit-overlay-window,
-body.maapetit-overlay-window #root {
+html.nekomaapetit-overlay-window,
+body.nekomaapetit-overlay-window,
+body.nekomaapetit-overlay-window #root {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
@@ -676,7 +676,7 @@ body {
 }
 
 /* driver.js 引导样式覆盖 - 对齐新版 Cool Light / Classic Dark 浮层卡片体系 */
-.mxu-onboarding-popover.driver-popover {
+.neko-onboarding-popover.driver-popover {
   background-color: var(--color-bg-elevated, var(--color-bg-secondary));
   color: var(--color-text-primary);
   border: 1px solid var(--color-border-strong);
@@ -688,7 +688,7 @@ body {
   font-family: inherit;
 }
 
-.mxu-onboarding-popover .driver-popover-title {
+.neko-onboarding-popover .driver-popover-title {
   color: var(--color-text-primary);
   font-family: inherit;
   font-size: var(--text-heading);
@@ -697,7 +697,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.mxu-onboarding-popover .driver-popover-description {
+.neko-onboarding-popover .driver-popover-description {
   color: var(--color-text-secondary);
   font-family: inherit;
   font-size: var(--text-reading);
@@ -705,18 +705,18 @@ body {
   margin-top: 6px;
 }
 
-.mxu-onboarding-popover .driver-popover-close-btn {
+.neko-onboarding-popover .driver-popover-close-btn {
   color: var(--color-text-muted);
   border-radius: var(--radius-sm);
   transition: color 120ms ease, background-color 120ms ease;
 }
 
-.mxu-onboarding-popover .driver-popover-close-btn:hover {
+.neko-onboarding-popover .driver-popover-close-btn:hover {
   color: var(--color-text-primary);
   background-color: var(--color-bg-hover);
 }
 
-.mxu-onboarding-popover .driver-popover-footer {
+.neko-onboarding-popover .driver-popover-footer {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
@@ -726,7 +726,7 @@ body {
   gap: 8px;
 }
 
-.mxu-onboarding-popover .driver-popover-progress-text {
+.neko-onboarding-popover .driver-popover-progress-text {
   color: var(--color-text-muted);
   font-family: inherit;
   font-size: var(--text-body);
@@ -734,13 +734,13 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns {
+.neko-onboarding-popover .driver-popover-navigation-btns {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns button {
+.neko-onboarding-popover .driver-popover-navigation-btns button {
   font-family: inherit;
   height: 30px;
   padding: 0 11px;
@@ -756,47 +756,47 @@ body {
   transition: filter 120ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
+.neko-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn {
   border: 1px solid var(--color-border-strong);
   background: var(--color-bg-elevated, var(--color-bg-secondary));
   color: var(--color-text-primary);
   box-shadow: var(--mp-shadow-ctrl);
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover {
+.neko-onboarding-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover {
   filter: brightness(0.98);
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn {
+.neko-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn {
   border: none;
   background: var(--color-cta-bg, var(--color-accent));
   color: var(--color-cta-text, var(--color-on-accent));
   box-shadow: none;
 }
 
-.mxu-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
+.neko-onboarding-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover {
   background: var(--color-cta-hover, var(--color-accent-hover));
   filter: none;
 }
 
-.mxu-onboarding-popover .driver-popover-arrow-side-left {
+.neko-onboarding-popover .driver-popover-arrow-side-left {
   border-left-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.mxu-onboarding-popover .driver-popover-arrow-side-right {
+.neko-onboarding-popover .driver-popover-arrow-side-right {
   border-right-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.mxu-onboarding-popover .driver-popover-arrow-side-top {
+.neko-onboarding-popover .driver-popover-arrow-side-top {
   border-top-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
-.mxu-onboarding-popover .driver-popover-arrow-side-bottom {
+.neko-onboarding-popover .driver-popover-arrow-side-bottom {
   border-bottom-color: var(--color-bg-elevated, var(--color-bg-secondary));
 }
 
 /* className 不能包含 "driver-popover"，否则会被 driver.js 的事件嗅探吞掉点击 */
-.mxu-onboarding-popover .mxu-onboarding-skip {
+.neko-onboarding-popover .neko-onboarding-skip {
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-text-muted);
@@ -804,7 +804,7 @@ body {
   padding: 0 8px;
 }
 
-.mxu-onboarding-popover .mxu-onboarding-skip:hover {
+.neko-onboarding-popover .neko-onboarding-skip:hover {
   background: var(--color-bg-hover);
   color: var(--color-text-primary);
 }
@@ -815,22 +815,22 @@ body {
   --mp-dimmed-task-opacity: 0.94;
   --color-text-muted: color-mix(in srgb, var(--color-text-primary) 85%, var(--color-bg-canvas));
   --color-text-secondary: color-mix(in srgb, var(--color-text-primary) 93%, var(--color-bg-canvas));
-  --mxu-bg-primary: color-mix(in srgb, var(--color-bg-primary) 45%, transparent);
-  --mxu-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 40%, transparent);
-  --mxu-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 40%, transparent);
-  --mxu-bg-panel: color-mix(in srgb, var(--color-bg-panel) 48%, transparent);
-  --mxu-bg-chrome: color-mix(in srgb, var(--color-bg-chrome) 56%, transparent);
-  --mxu-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 72%, transparent);
+  --neko-bg-primary: color-mix(in srgb, var(--color-bg-primary) 45%, transparent);
+  --neko-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 40%, transparent);
+  --neko-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 40%, transparent);
+  --neko-bg-panel: color-mix(in srgb, var(--color-bg-panel) 48%, transparent);
+  --neko-bg-chrome: color-mix(in srgb, var(--color-bg-chrome) 56%, transparent);
+  --neko-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 72%, transparent);
 }
 
 /* 悬浮层（下拉、弹出面板、抽屉、模态框）：比页面面板更实并叠加毛玻璃，
    避免壁纸透过来干扰读字。 */
-.has-background-image .mxu-overlay-surface {
-  --mxu-bg-primary: color-mix(in srgb, var(--color-bg-primary) 55%, transparent);
-  --mxu-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 50%, transparent);
-  --mxu-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 50%, transparent);
-  --mxu-bg-panel: color-mix(in srgb, var(--color-bg-panel) 72%, transparent);
-  --mxu-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
+.has-background-image .neko-overlay-surface {
+  --neko-bg-primary: color-mix(in srgb, var(--color-bg-primary) 55%, transparent);
+  --neko-bg-secondary: color-mix(in srgb, var(--color-bg-secondary) 50%, transparent);
+  --neko-bg-tertiary: color-mix(in srgb, var(--color-bg-tertiary) 50%, transparent);
+  --neko-bg-panel: color-mix(in srgb, var(--color-bg-panel) 72%, transparent);
+  --neko-bg-elevated: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
   backdrop-filter: blur(12px);
 }
 
@@ -852,7 +852,7 @@ html:not(.dark) .has-background-image:has([data-lift-selection]) {
 
 /* Surfaces with their own fill should not inherit the wallpaper's brightness. */
 .has-background-image :is(
-  .mp-card, .mp-surface, .mp-card-panel, .mp-island-pane, .mp-island-logs, .mp-starsea-aurora, .mp-dialog-panel, .mxu-overlay-surface,
+  .mp-card, .mp-surface, .mp-card-panel, .mp-island-pane, .mp-island-logs, .mp-starsea-aurora, .mp-dialog-panel, .neko-overlay-surface,
   .mp-segmented:not(.mp-page-header *), .mp-rail:not(.mp-page-header *),
   .bg-bg-elevated, .bg-bg-panel, .bg-bg-primary, .bg-bg-secondary, .bg-bg-tertiary,
   [role="menu"], [role="listbox"], [role="dialog"]
@@ -868,23 +868,23 @@ html:not(.dark) .has-background-image:has([data-lift-selection]) {
 /* Keep wallpaper fills at utility priority so hover and focus variants can win. */
 @layer utilities {
   :where(.has-background-image) .bg-bg-secondary {
-    background-color: var(--mxu-bg-secondary);
+    background-color: var(--neko-bg-secondary);
   }
   :where(.has-background-image) .bg-bg-tertiary {
-    background-color: var(--mxu-bg-tertiary);
+    background-color: var(--neko-bg-tertiary);
   }
   :where(.has-background-image) .bg-bg-primary,
   :where(.has-background-image) .bg-bg-canvas {
-    background-color: var(--mxu-bg-primary);
+    background-color: var(--neko-bg-primary);
   }
   :where(.has-background-image) .bg-bg-panel {
-    background-color: var(--mxu-bg-panel);
+    background-color: var(--neko-bg-panel);
   }
   :where(.has-background-image) .bg-bg-chrome {
-    background-color: var(--mxu-bg-chrome);
+    background-color: var(--neko-bg-chrome);
   }
   :where(.has-background-image) .bg-bg-elevated {
-    background-color: var(--mxu-bg-elevated);
+    background-color: var(--neko-bg-elevated);
   }
 }
 
@@ -935,7 +935,7 @@ html.debug-overlay-page #root {
 
 /* Keep category controls readable over the wallpaper. */
 .mp-checklist-filters {
-  background: var(--mp-wash), var(--mxu-bg-elevated, var(--color-bg-elevated));
+  background: var(--mp-wash), var(--neko-bg-elevated, var(--color-bg-elevated));
   box-shadow: var(--mp-shadow-island);
 }
 .mp-checklist-filters .mp-dex-chip:not(.active, :hover) {
@@ -954,7 +954,7 @@ html.debug-overlay-page #root {
 }
 .mp-checklist-heading {
   background: linear-gradient(100deg, var(--color-bg-active),
-    var(--mxu-bg-panel, var(--color-bg-panel)) 54%, transparent);
+    var(--neko-bg-panel, var(--color-bg-panel)) 54%, transparent);
 }
 .mp-page [data-checklist-item] {
   box-shadow: var(--mp-card-shadow);
@@ -1084,7 +1084,7 @@ html.dark .has-background-image[data-winter-sky] .mp-nav-shell {
     background-color: var(--mp-workspace-tint);
   }
   .mp-flow-layout .mp-island-logs {
-    --mxu-bg-elevated: var(--mp-workspace-card);
+    --neko-bg-elevated: var(--mp-workspace-card);
   }
   .mp-page [data-checklist-completed="false"]:where(:not(:hover, :focus-within)) {
     background-image: var(--mp-workspace-wash);
@@ -1123,11 +1123,11 @@ html.dark .has-background-image[data-winter-sky] .mp-nav-shell {
 }
 [data-winter-sky].has-background-image .mp-checklist-heading {
   background: var(--mp-crystal) right 12px center / 22px 22px no-repeat,
-    linear-gradient(110deg, var(--color-bg-active), var(--mxu-bg-elevated) 65%, var(--mp-snow-ridge));
+    linear-gradient(110deg, var(--color-bg-active), var(--neko-bg-elevated) 65%, var(--mp-snow-ridge));
 }
 [data-winter-sky] .mp-page :is(.mp-card, .mp-surface, .mp-rail, .mp-segmented) {
   --color-bg-panel: var(--mp-workspace-tint);
-  --mxu-bg-elevated: var(--mp-workspace-card);
+  --neko-bg-elevated: var(--mp-workspace-card);
 }
 [data-winter-sky] .mp-page .mp-dex-chip:not(.active, :hover, :disabled) {
   background-color: var(--mp-workspace-card);
@@ -1178,7 +1178,7 @@ html.dark .has-background-image[data-winter-sky] .mp-window-controls {
 [data-winter-sky] [data-collapsed="false"] .mp-conn-card {
   background:
     radial-gradient(ellipse 86% 64% at 92% 122%, var(--mp-glass-color) 98%, transparent),
-    linear-gradient(135deg, var(--mp-glass-color), var(--mxu-bg-chrome));
+    linear-gradient(135deg, var(--mp-glass-color), var(--neko-bg-chrome));
   border-color: color-mix(in srgb, var(--color-accent) 24%, var(--color-border));
 }
 [data-winter-sky] .mp-nav-rail {

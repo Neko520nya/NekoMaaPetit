@@ -6,8 +6,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import white_line_alignment as align
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from nekomaapetit.agent.action import white_line_alignment as align
+from nekomaapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
 
 
 def road(degrees: float, stems: int = 4, reverse: bool = False):
@@ -82,7 +82,7 @@ def test_camera_rechecks_without_walking(sensitivity):
         angle -= dx / sensitivity
         return True
 
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(align, "relative_camera", side_effect=rotate):
         assert run_movement_steps(runtime, parse_movement_steps({"movements": [["align_line", "0"]]}))
     assert abs(angle) <= 0.5
@@ -93,7 +93,7 @@ def test_camera_rechecks_without_walking(sensitivity):
 def test_uncertain_stalled_or_cancelled_alignment_stops_sequence():
     steps = (("align_line", 0.0), ("forward", 1.0))
     runtime = Mock(stopped=False)
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(align, "relative_camera", return_value=True) as move:
         runtime.capture.return_value = road(0, 0)
         assert not run_movement_steps(runtime, steps)
@@ -252,7 +252,7 @@ def test_precision_cutoffs(level, angle):
     runtime = Mock(stopped=False)
     route = parse_movement_steps({"movements": [["align_line", level]]})
     readings = [angle + 0.02, angle, angle, angle]
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(align, "stripe_angle", side_effect=readings), patch.object(
         align, "relative_camera", return_value=True
     ) as move:

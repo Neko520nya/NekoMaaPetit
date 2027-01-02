@@ -1,12 +1,12 @@
 # Market Share Picture Import
 
-The aggregator's "Publish Glenn's Goods Items" and "Report Today's Crop Prices" dialogs support three data sources: manual input, reading from the game (OCR), and market share picture import. With the third option you share the "Today's Market" or "Glenn's Store" board as a picture on the official Star Friends Market page, then drop it onto the input area or paste it with Ctrl+V in the dialog; MaaPetit recognizes it on your machine and fills the form automatically — no browser script to install and no game client to open.
+The aggregator's "Publish Glenn's Goods Items" and "Report Today's Crop Prices" dialogs support three data sources: manual input, reading from the game (OCR), and market share picture import. With the third option you share the "Today's Market" or "Glenn's Store" board as a picture on the official Star Friends Market page, then drop it onto the input area or paste it with Ctrl+V in the dialog; NekoMaaPetit recognizes it on your machine and fills the form automatically — no browser script to install and no game client to open.
 
 ## Workflow
 
 1. Log in and open the Star Friends Market page in your own browser (via the Starsea Archive entry).
 2. Click Share on the "Today's Market" or "Glenn's Store" board and save the generated picture (a screenshot works too).
-3. Back in MaaPetit, open the matching publish dialog and click "Read from Star Friends Market" to open the market page in your browser; then drag the share picture onto the input area or press Ctrl+V to paste it (this import is unavailable in the LAN web client).
+3. Back in NekoMaaPetit, open the matching publish dialog and click "Read from Star Friends Market" to open the market page in your browser; then drag the share picture onto the input area or press Ctrl+V to paste it (this import is unavailable in the LAN web client).
 4. The client runs on-device text recognition and structured parsing, filling item names or crop prices automatically; blank star code, nickname, and UID fields are completed for you. Review the result and publish through the existing flow.
 
 Recognition works in two passes — "locate slots on the full picture, then re-recognize each slot region": the whole picture is OCR'd to find each slot, then every slot is cropped and re-recognized to recover small glyphs and wrapped line tails.
@@ -17,7 +17,7 @@ Recognition works in two passes — "locate slots on the full picture, then re-r
 
 ## How It Works and Privacy Boundary
 
-MaaPetit receives nothing but the picture pixels: recognition uses the client's built-in offline OCR engine running on this computer. The image is never uploaded, never saved, and never sent to any third party, so this feature adds zero new network recipients. The QR code in the picture is not decoded or visited — it is skipped as noise. Recognized item names, prices, and public in-game identity (nickname / UID / star code) go through exactly the same aggregator publish flow as manual input: review first, publish after, with unchanged authorization boundaries.
+NekoMaaPetit receives nothing but the picture pixels: recognition uses the client's built-in offline OCR engine running on this computer. The image is never uploaded, never saved, and never sent to any third party, so this feature adds zero new network recipients. The QR code in the picture is not decoded or visited — it is skipped as noise. Recognized item names, prices, and public in-game identity (nickname / UID / star code) go through exactly the same aggregator publish flow as manual input: review first, publish after, with unchanged authorization boundaries.
 
 ## Limits
 

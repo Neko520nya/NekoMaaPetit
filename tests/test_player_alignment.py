@@ -3,8 +3,8 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent.action import player_alignment as player
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from nekomaapetit.agent.action import player_alignment as player
+from nekomaapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
 
 
 def test_player_step():
@@ -37,7 +37,7 @@ def test_feedback_and_failed_recovery(goal):
     def score(frame):
         return 0.6 if goal is None else max(0.1, 0.7 - 0.035 * abs(goal - pos / 8))
 
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(player, "_load_saved_yaw_px_per_deg", return_value=8), \
             patch.object(player, "relative_camera", side_effect=camera), \
             patch.object(player, "back_score", side_effect=score):

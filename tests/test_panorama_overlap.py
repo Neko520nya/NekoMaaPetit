@@ -5,8 +5,8 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import _panorama_planar as grid
-from maapetit.agent.navigation._panorama_overlap import remeasure_overlaps, supported_overlaps
+from nekomaapetit.agent.navigation import _panorama_planar as grid
+from nekomaapetit.agent.navigation._panorama_overlap import remeasure_overlaps, supported_overlaps
 
 
 def _scan(short):
@@ -68,7 +68,7 @@ def test_missing_peer_rows_and_search_boundary_cannot_supply_observations(monkey
         calls.append(bounds)
         return bounds[0], 0., .99
 
-    monkeypatch.setattr("maapetit.agent.navigation._panorama_overlap.match_overlap", boundary)
+    monkeypatch.setattr("nekomaapetit.agent.navigation._panorama_overlap.match_overlap", boundary)
     assert not remeasure_overlaps(tiles, mask, cells, rows, corrupt[:30], step, 9.)
     assert not calls
     assert not remeasure_overlaps(tiles, mask, cells, rows, corrupt, step, 9.)

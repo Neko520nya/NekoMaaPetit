@@ -205,7 +205,7 @@ describe('MAX on creature cards', () => {
     { certain: true, collected: false, radiant: true },
     { certain: true, collected: true, radiant: false },
   ])('keeps MAX pending when either the owner or a mark is missing ($certain, $collected, $radiant)', async ({ certain, collected, radiant }) => {
-    local.set('maapetit-album-corrections-v1', JSON.stringify([{ tab: 'fish', raw: '2写鲤', label: '写鲤' }]));
+    local.set('nekomaapetit-album-corrections-v1', JSON.stringify([{ tab: 'fish', raw: '2写鲤', label: '写鲤' }]));
     if (collected) marksHost.mark('creature', ['41102']);
     if (radiant) marksHost.mark('creatureRadiant', ['41102']);
     await sync(report({ fish: { ...page('2写鲤'), radiant_indices: [0] } }, { account_certain: certain }));
@@ -214,7 +214,7 @@ describe('MAX on creature cards', () => {
   });
 
   it('keeps the unconfirmed MAX at its original index when another remembered MAX is already marked', async () => {
-    local.set('maapetit-album-corrections-v1', JSON.stringify([
+    local.set('nekomaapetit-album-corrections-v1', JSON.stringify([
       { tab: 'fish', raw: '2写鲤', label: '写鲤' },
       { tab: 'fish', raw: '巨骨口口', label: '巨骨舌鱼' },
     ]));
@@ -455,7 +455,7 @@ describe('a scan that ended without its page', () => {
     caught(carp, eel);
     // The page that started it is gone before the scan ends; what was read is kept by the host
     mocks.apiGet.mockResolvedValue(report({ fish: page(fishName(carp), fishName(trout)), dishes: page(soup.name) }));
-    local.set('maapetit-album-session-v1', 'a'.repeat(32));
+    local.set('nekomaapetit-album-session-v1', 'a'.repeat(32));
     marksHost.also('creature', [goby.id], { since: SINCE }); // the player, since then
     expect([asked(), marked()]).toEqual([null, idsOf(carp, eel, goby)]);
     await retryAlbum();
@@ -616,7 +616,7 @@ describe('what the album cannot settle', () => {
   });
 
   it('nor about what he kept when all accounts shared the marks', async () => {
-    local.set('maapetit-album-kept-v1', JSON.stringify({ creature: [eel.id] }));
+    local.set('nekomaapetit-album-kept-v1', JSON.stringify({ creature: [eel.id] }));
     caught(carp, eel, trout);
     await sync(report({ fish: page(fishName(carp)) }));
     expect(asked()).toEqual([fishName(trout)]);

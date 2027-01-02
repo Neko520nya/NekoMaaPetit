@@ -11,9 +11,9 @@ import time
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.shared.inventory import Inventory, InventoryError, Observation, stock_time
-from maapetit.agent.shared.inventory_native import Snapshot, library_path
+from nekomaapetit.agent.cooking import record
+from nekomaapetit.agent.shared.inventory import Inventory, InventoryError, Observation, stock_time
+from nekomaapetit.agent.shared.inventory_native import Snapshot, library_path
 
 FISH = "41002"
 STOCK = {"items": {FISH: [6, 4, 0]}, "source": "scan", "updated_at": None,
@@ -84,14 +84,14 @@ def test_packaged_library_can_be_loaded_without_the_source_tree_or_a_running_hos
     # Only the Python binding and the compiled library are present in this directory.
     package = tmp_path / "模拟安装"
     package.mkdir()
-    source = Path(__file__).resolve().parents[1] / "src/maapetit/agent/shared"
+    source = Path(__file__).resolve().parents[1] / "src/nekomaapetit/agent/shared"
     shutil.copy2(source / "inventory_native.py", package)
     dll = library_path()
     copied = package / dll.name
     shutil.copy2(dll, copied)
     script = """import os, sys
 sys.path.insert(0, sys.argv[1])
-os.environ['MAAPETIT_PUBLISH_HOST'] = sys.argv[1] + '/MaaPetit'
+os.environ['NEKOMAAPETIT_PUBLISH_HOST'] = sys.argv[1] + '/NekoMaaPetit'
 from inventory_native import Snapshot
 s = Snapshot()
 s.call('load', section={'items':{'41002':[3,0,0]}}, balances={}, track=True)

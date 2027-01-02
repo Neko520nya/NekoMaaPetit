@@ -5,18 +5,18 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import exit_turn
-from maapetit.agent.action.movement_steps import run_movement_steps
+from nekomaapetit.agent.action import exit_turn
+from nekomaapetit.agent.action.movement_steps import run_movement_steps
 
 
 @pytest.fixture(autouse=True)
 def isolated_diagnostics(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("PI_MAAPETIT_DEV_MODE", "1")
+    monkeypatch.setenv("NEKOMAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("PI_NEKOMAAPETIT_DEV_MODE", "1")
 
 
 def test_production_does_not_save_or_log_turn_views(tmp_path, monkeypatch):
-    monkeypatch.delenv("PI_MAAPETIT_DEV_MODE")
+    monkeypatch.delenv("PI_NEKOMAAPETIT_DEV_MODE")
     runtime = Mock()
     with patch.object(exit_turn.diagnostics, "save_image") as save:
         for name in ("origin", "landing", "final"):
@@ -42,8 +42,8 @@ def test_reference_masks_both_uids_and_preserves_input(tmp_path, height):
 def test_turn_stops_when_background_is_unavailable():
     runtime = Mock(stopped=False)
     runtime.capture.return_value = np.zeros((720, 1280, 3), np.uint8)
-    with patch("maapetit.agent.action.movement_steps.travel_to_room", return_value=True), \
-            patch("maapetit.agent.action.movement_steps.back_out_of_room", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.travel_to_room", return_value=True), \
+            patch("nekomaapetit.agent.action.movement_steps.back_out_of_room", return_value=True), \
             patch.object(exit_turn, "relative_camera") as move:
         assert not run_movement_steps(runtime, (("neighbor_anchor", "any"), ("forward", 1)))
     move.assert_not_called()
@@ -104,7 +104,7 @@ def test_default_turn_preserves_initial_offset(angle):
 
     runtime.capture.side_effect = capture
     direction = "turn_left" if angle < 0 else "turn_right"
-    with patch("maapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=None), \
+    with patch("nekomaapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=None), \
             patch.object(exit_turn, "relative_camera", side_effect=rotate) as move, \
             patch.object(exit_turn, "stripe_angle", side_effect=read):
         assert run_movement_steps(runtime, ((direction, abs(angle)),))

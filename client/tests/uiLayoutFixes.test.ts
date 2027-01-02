@@ -56,7 +56,7 @@ describe('HandbookLink long label wrapping', () => {
 describe('floating page-header window controls alignment', () => {
   it('reserves one compact row including a draggable grip and a maximized corner target', () => {
     const titleBar = read('../src/components/TitleBar.tsx');
-    const css = read('../src/maapetit.css');
+    const css = read('../src/nekomaapetit.css');
 
     expect(titleBar).not.toMatch(/mp-window-controls[^"]*\b(?:right-0|top-0)\b/);
     expect(titleBar).toContain('className="mp-window-grip" data-tauri-drag-region');
@@ -73,6 +73,6 @@ describe('floating page-header window controls alignment', () => {
     const warning = React.createElement('aside', null, 'Update');
     const markup = renderToStaticMarkup(React.createElement(PageBanner.Provider, { value: warning }, header));
     expect(markup).toBe(renderToStaticMarkup(header) + renderToStaticMarkup(warning));
-    expect(read('../src/maapetit.css')).not.toMatch(/\.mp-shell-banners[^{}]*\.mp-page-header/);
+    expect(read('../src/nekomaapetit.css')).not.toMatch(/\.mp-shell-banners[^{}]*\.mp-page-header/);
   });
 });

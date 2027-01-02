@@ -25,9 +25,9 @@ import {
   validateInstanceInputOptions,
   movementStepsSummary,
   movementSummaryKey,
-  isMxuSpecialTask,
-  getMxuSpecialTask,
-  findMxuOptionByKey,
+  isNekoSpecialTask,
+  getNekoSpecialTask,
+  findNekoOptionByKey,
   isPretaskName,
   getPretaskItem,
   buildPretaskDef,
@@ -191,13 +191,13 @@ export function useTaskRow({
   const isInstanceRunning = instance?.isRunning || false;
   const isOtherInstanceRunning = instances.some((i) => i.id !== instanceId && i.isRunning);
 
-  // 获取任务定义 - 支持 MXU 内置特殊任务与 pretask 前置任务
-  const isMxuTask = isMxuSpecialTask(task.taskName);
+  // 获取任务定义 - 支持 NEKO 内置特殊任务与 pretask 前置任务
+  const isNekoTask = isNekoSpecialTask(task.taskName);
   const isPretask = isPretaskName(task.taskName);
-  const mxuSpecialTask = isMxuTask ? getMxuSpecialTask(task.taskName) : null;
+  const nekoSpecialTask = isNekoTask ? getNekoSpecialTask(task.taskName) : null;
   const pretaskItem = isPretask ? getPretaskItem(projectInterface, task.taskName) : undefined;
-  const taskDef = isMxuTask
-    ? mxuSpecialTask?.taskDef
+  const taskDef = isNekoTask
+    ? nekoSpecialTask?.taskDef
     : isPretask
       ? pretaskItem
         ? buildPretaskDef(pretaskItem)
@@ -422,9 +422,9 @@ export function useTaskRow({
     return () => element.removeEventListener('animationend', handleAnimationEnd);
   }, [isAnimating, task.id, removeAnimatingTaskId]);
 
-  // 对于 MXU 内置任务，使用 t() 翻译，否则使用 resolveI18nText
+  // 对于 NEKO 内置任务，使用 t() 翻译，否则使用 resolveI18nText
   const originalLabel = taskDef
-    ? isMxuTask
+    ? isNekoTask
       ? t(taskDef.label || taskDef.name)
       : resolveI18nText(taskDef.label, langKey) || taskDef.name
     : '';
@@ -438,7 +438,7 @@ export function useTaskRow({
   // 生成选项预览信息（最多显示3个）
   const optionPreviews = useMemo(() => {
     if (!hasOptions) return [];
-    if (!projectInterface?.option && !isMxuTask) return [];
+    if (!projectInterface?.option && !isNekoTask) return [];
 
     const previews: {
       key: string;
@@ -448,15 +448,15 @@ export function useTaskRow({
     }[] = [];
 
     for (const optionKey of taskDef.option || []) {
-      // 优先从 projectInterface 查找，MXU 特殊任务从注册表查找
-      const isMxuOption = optionKey.startsWith('__MXU_');
-      const optionDef = isMxuOption
-        ? findMxuOptionByKey(optionKey)
+      // 优先从 projectInterface 查找，NEKO 特殊任务从注册表查找
+      const isNekoOption = optionKey.startsWith('__NEKO_');
+      const optionDef = isNekoOption
+        ? findNekoOptionByKey(optionKey)
         : projectInterface?.option?.[optionKey];
       if (!optionDef) continue;
 
-      // MXU 特殊任务的 label 是 i18n key，需要用 t() 翻译
-      const optionLabel = isMxuOption
+      // NEKO 特殊任务的 label 是 i18n key，需要用 t() 翻译
+      const optionLabel = isNekoOption
         ? t(optionDef.label || optionKey)
         : resolveI18nText(optionDef.label, langKey) || optionKey;
       const optionValue = task.optionValues[optionKey];
@@ -517,12 +517,12 @@ export function useTaskRow({
           optionDef.cases?.find((c: CaseItem) => c.name === optionDef.default_case) ||
           optionDef.cases?.[0];
         const caseLabel = selectedCase
-          ? isMxuOption
+          ? isNekoOption
             ? t(selectedCase.label || selectedCase.name)
             : resolveI18nText(selectedCase.label, langKey) || selectedCase.name
           : caseName;
         // 选中的 case 带出自动做菜的菜谱清单 / 保留数量时，接上它们的概述（「按菜谱清单 · 3 道菜 · 保留 2 种」）
-        const nestedSummaries = isMxuOption
+        const nestedSummaries = isNekoOption
           ? []
           : nestedCookingSummaries(selectedCase?.option ?? [], task.optionValues, projectInterface?.option, t);
         previews.push({
@@ -544,7 +544,7 @@ export function useTaskRow({
     task.optionValues,
     langKey,
     resolveI18nText,
-    isMxuTask,
+    isNekoTask,
     t,
   ]);
 

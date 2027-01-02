@@ -9,7 +9,7 @@ import type { PageView } from './pages';
 const BLESSING_KEYS = ['blessing1', 'blessing2', 'blessing3'] as const;
 
 /**
- * Crisp bespoke Chinese New Year's Eve vector emblem for each of MaaPetit's 18 pages.
+ * Crisp bespoke Chinese New Year's Eve vector emblem for each of NekoMaaPetit's 18 pages.
  * Every icon stays strictly in crimson & warm gold so it harmonizes across Dark and Light modes.
  */
 export function ChuxiPageMotif({ page, size = 16 }: { page: PageView; size?: number }) {

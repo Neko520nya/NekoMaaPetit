@@ -161,7 +161,7 @@ def fetch_pr_commits(
                 "Accept": "application/vnd.github+json",
                 "Authorization": f"Bearer {token}",
                 "X-GitHub-Api-Version": "2022-11-28",
-                "User-Agent": "MaaPetit-PR-Commit-Attribution-Check",
+                "User-Agent": "NekoMaaPetit-PR-Commit-Attribution-Check",
             },
         )
         try:

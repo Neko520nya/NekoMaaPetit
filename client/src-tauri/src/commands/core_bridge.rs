@@ -32,29 +32,29 @@ fn require_main_aggregator(window: &WebviewWindow) -> Result<(), AggregatorError
     })
 }
 
-fn require_main_commit(window: &WebviewWindow) -> Result<(), maapetit_config::CommitError> {
+fn require_main_commit(window: &WebviewWindow) -> Result<(), nekomaapetit_config::CommitError> {
     require_main_window(window)
-        .map_err(|_| maapetit_config::CommitError::Invalid("Main window required"))
+        .map_err(|_| nekomaapetit_config::CommitError::Invalid("Main window required"))
 }
 
-use maapetit_aggregator::{
+use nekomaapetit_aggregator::{
     AggregatorError, AggregatorFetchRequest, AggregatorFetchResponse, AggregatorMutateRequest,
     AggregatorMutateResponse, AggregatorState,
 };
-use maapetit_config::{AppConfigState, ConfigRecoveryNotice};
-use maapetit_core::{
+use nekomaapetit_config::{AppConfigState, ConfigRecoveryNotice};
+use nekomaapetit_core::{
     self as runtime, CacheCleanupResult, CleanupStats, ExportClientContext, StorageUsageReport,
 };
-use maapetit_maa::{
+use nekomaapetit_maa::{
     emit_callback_event, emit_state_changed, AgentConfig, ConnectionStatus, ControllerConfig,
     EventBus, InstanceState, LogEntryDto, MaaState, TaskConfig, TaskStatus, VersionCheckResult,
 };
-use maapetit_notification::{
+use nekomaapetit_notification::{
     weixin, ChannelDeliveryResult, NotificationChannelResult, NotificationConfig, QqBindPollResult,
     QqBindStartResult,
 };
-use maapetit_telemetry::{ControllerInfo, TelemetryInitConfig};
-use maapetit_update::{ChangesJson, DownloadResult, GitHubFetchError, GitHubRelease};
+use nekomaapetit_telemetry::{ControllerInfo, TelemetryInitConfig};
+use nekomaapetit_update::{ChangesJson, DownloadResult, GitHubFetchError, GitHubRelease};
 
 /// The one window that shows a page from the internet (`capabilities/pearpal-login.json`).
 const LOGIN_WINDOW: &str = "pearpal-login";
@@ -66,13 +66,13 @@ fn require_page_of_ours(window: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// What a browser may ask for as well: a page of ours asks at the same address (`maapetit_web::Inside`). No other page gets here,
+/// What a browser may ask for as well: a page of ours asks at the same address (`nekomaapetit_web::Inside`). No other page gets here,
 /// for Tauri lets none from the internet call a command (`tests/login_window.rs`), and it is Tauri that says which window this one
 /// is in. Should a capability allow the login window too much one day, it is refused here all the same.
 #[tauri::command]
 pub async fn api(
     window: tauri::WebviewWindow,
-    inside: State<'_, maapetit_web::Inside>,
+    inside: State<'_, nekomaapetit_web::Inside>,
     method: String,
     address: String,
     body: Option<Value>,
@@ -92,7 +92,7 @@ pub async fn aggregator_fetch(
     request: AggregatorFetchRequest,
 ) -> Result<AggregatorFetchResponse, String> {
     require_main_window(&window)?;
-    maapetit_web::publication::fetch(&state, "desktop", request)
+    nekomaapetit_web::publication::fetch(&state, "desktop", request)
         .await
         .map_err(|error| serde_json::json!({"error": error}).to_string())
 }
@@ -104,16 +104,16 @@ pub async fn aggregator_mutate(
     request: AggregatorMutateRequest,
 ) -> Result<AggregatorMutateResponse, AggregatorError> {
     require_main_aggregator(&window)?;
-    maapetit_web::publication::mutate(&state, "desktop", request, || true).await
+    nekomaapetit_web::publication::mutate(&state, "desktop", request, || true).await
 }
 
 #[tauri::command]
 pub fn aggregator_prepare(
     window: WebviewWindow,
-    legacy: maapetit_web::publication::Snapshot,
-) -> Result<maapetit_web::publication::Snapshot, AggregatorError> {
+    legacy: nekomaapetit_web::publication::Snapshot,
+) -> Result<nekomaapetit_web::publication::Snapshot, AggregatorError> {
     require_main_aggregator(&window)?;
-    maapetit_web::publication::prepare("desktop", legacy)
+    nekomaapetit_web::publication::prepare("desktop", legacy)
 }
 
 // ============================================================================
@@ -124,28 +124,28 @@ pub fn aggregator_prepare(
 pub async fn resolve_bot_stats_account(
     window: WebviewWindow,
     selected_account_key: Option<String>,
-) -> Result<maapetit_account::BotStatsAccount, String> {
+) -> Result<nekomaapetit_account::BotStatsAccount, String> {
     require_main_window(&window)?;
-    maapetit_account::resolve_bot_stats_account(selected_account_key).await
+    nekomaapetit_account::resolve_bot_stats_account(selected_account_key).await
 }
 
 #[tauri::command]
 pub async fn get_fishing_stats_readonly(
     window: WebviewWindow,
     account_key: String,
-    bot_account: Option<maapetit_account::BotStatsAccount>,
+    bot_account: Option<nekomaapetit_account::BotStatsAccount>,
 ) -> Result<Value, String> {
     require_window_label(&window, FISHING_STATS_WINDOWS)?;
     match bot_account {
-        Some(account) => maapetit_account::get_bot_fishing_stats_readonly(account_key, account).await,
-        None => maapetit_account::get_fishing_stats_readonly(account_key).await,
+        Some(account) => nekomaapetit_account::get_bot_fishing_stats_readonly(account_key, account).await,
+        None => nekomaapetit_account::get_fishing_stats_readonly(account_key).await,
     }
 }
 
 #[tauri::command]
 pub fn list_routes(window: WebviewWindow) -> Result<Value, String> {
     require_main_window(&window)?;
-    maapetit_routes::list_routes()
+    nekomaapetit_routes::list_routes()
 }
 
 #[tauri::command]
@@ -155,13 +155,13 @@ pub fn save_user_route(
     route: Value,
 ) -> Result<String, String> {
     require_main_window(&window)?;
-    maapetit_routes::save_user_route(&id, &route)
+    nekomaapetit_routes::save_user_route(&id, &route)
 }
 
 #[tauri::command]
 pub fn delete_user_route(window: WebviewWindow, id: String) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_routes::delete_user_route(&id)
+    nekomaapetit_routes::delete_user_route(&id)
 }
 
 // ============================================================================
@@ -175,7 +175,7 @@ pub fn set_hdr_capture_settings(
     brightness: u16,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::set_hdr_capture_settings(&mode, brightness)
+    nekomaapetit_maa::set_hdr_capture_settings(&mode, brightness)
 }
 
 #[tauri::command]
@@ -185,7 +185,7 @@ pub fn maa_init(
     lib_dir: Option<String>,
 ) -> Result<String, String> {
     require_main_window(&window)?;
-    maapetit_maa::init(&state, lib_dir)
+    nekomaapetit_maa::init(&state, lib_dir)
 }
 
 #[tauri::command]
@@ -195,7 +195,7 @@ pub fn maa_set_resource_dir(
     resource_dir: String,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::set_resource_dir(&state, &resource_dir)
+    nekomaapetit_maa::set_resource_dir(&state, &resource_dir)
 }
 
 #[tauri::command]
@@ -204,7 +204,7 @@ pub fn maa_get_version(
     state: State<'_, Arc<MaaState>>,
 ) -> Result<String, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_version(&state)
+    nekomaapetit_maa::get_version(&state)
 }
 
 #[tauri::command]
@@ -213,7 +213,7 @@ pub fn maa_check_version(
     state: State<'_, Arc<MaaState>>,
 ) -> Result<VersionCheckResult, String> {
     require_main_window(&window)?;
-    maapetit_maa::check_version(&state)
+    nekomaapetit_maa::check_version(&state)
 }
 
 #[tauri::command]
@@ -221,16 +221,16 @@ pub async fn maa_request_macos_permissions(
     window: WebviewWindow,
     app: tauri::AppHandle,
     state: State<'_, Arc<MaaState>>,
-    settings: Option<maapetit_maa::MacOSPermissionSettings>,
-) -> Result<maapetit_maa::MacOSPermissions, String> {
+    settings: Option<nekomaapetit_maa::MacOSPermissionSettings>,
+) -> Result<nekomaapetit_maa::MacOSPermissions, String> {
     require_main_window(&window)?;
     #[cfg(target_os = "macos")]
     {
         let state = state.inner().clone();
-        maapetit_maa::get_macos_permissions(&state)?;
+        nekomaapetit_maa::get_macos_permissions(&state)?;
         let (sender, receiver) = std::sync::mpsc::sync_channel(1);
         app.run_on_main_thread(move || {
-            let _ = sender.send(maapetit_maa::request_macos_permissions_sync(&state, settings));
+            let _ = sender.send(nekomaapetit_maa::request_macos_permissions_sync(&state, settings));
         })
         .map_err(|e| e.to_string())?;
         tauri::async_runtime::spawn_blocking(move || receiver.recv().map_err(|e| e.to_string()))
@@ -260,7 +260,7 @@ pub async fn maa_connect_controller(
     );
 
     let events_for_cb = events.inner().clone();
-    let result = maapetit_maa::connect_controller(
+    let result = nekomaapetit_maa::connect_controller(
         state.inner().clone(),
         instance_id.clone(),
         run_id.as_deref(),
@@ -281,7 +281,7 @@ pub fn maa_get_connection_status(
     instance_id: String,
 ) -> Result<ConnectionStatus, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_connection_status(&state, &instance_id)
+    nekomaapetit_maa::get_connection_status(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -291,12 +291,12 @@ pub fn maa_load_resource(
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
     paths: Vec<String>,
-    inference: Option<maapetit_maa::InferenceDevice>,
+    inference: Option<nekomaapetit_maa::InferenceDevice>,
     run_id: Option<String>,
 ) -> Result<Vec<i64>, String> {
     require_main_window(&window)?;
     let events_for_cb = events.inner().clone();
-    let res_ids = maapetit_maa::load_resource(
+    let res_ids = nekomaapetit_maa::load_resource(
         &state,
         &instance_id,
         &paths,
@@ -318,7 +318,7 @@ pub fn maa_is_resource_loaded(
     instance_id: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    maapetit_maa::is_resource_loaded(&state, &instance_id)
+    nekomaapetit_maa::is_resource_loaded(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -328,7 +328,7 @@ pub fn maa_get_resource_hash(
     instance_id: String,
 ) -> Result<Option<String>, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_resource_hash(&state, &instance_id)
+    nekomaapetit_maa::get_resource_hash(&state, &instance_id)
 }
 
 fn run_task_command(
@@ -336,19 +336,19 @@ fn run_task_command(
     events: &Arc<EventBus>,
     state: &Arc<MaaState>,
     instance_id: &str,
-    task: maapetit_maa::TaskConfig,
+    task: nekomaapetit_maa::TaskConfig,
     run_id: &str,
 ) -> Result<i64, String> {
-    let maapetit_maa::TaskConfig {
+    let nekomaapetit_maa::TaskConfig {
         entry,
         pipeline_override,
         selected_task_id,
         ..
     } = task;
-    maapetit_config::reject_sealed_payload(&pipeline_override)?;
-    maapetit_app::check_entry(project, &entry, false)?;
+    nekomaapetit_config::reject_sealed_payload(&pipeline_override)?;
+    nekomaapetit_app::check_entry(project, &entry, false)?;
     project.check_task_secrets(instance_id, &[selected_task_id.as_deref()])?;
-    let result = maapetit_maa::run_task(
+    let result = nekomaapetit_maa::run_task(
         state,
         instance_id,
         run_id,
@@ -369,7 +369,7 @@ pub fn maa_run_task(
     events: State<'_, Arc<EventBus>>,
     state: State<'_, Arc<MaaState>>,
     instance_id: String,
-    task: maapetit_maa::TaskConfig,
+    task: nekomaapetit_maa::TaskConfig,
     run_id: String,
 ) -> Result<i64, String> {
     require_main_window(&window)?;
@@ -391,7 +391,7 @@ pub fn maa_get_task_status(
     task_id: i64,
 ) -> Result<TaskStatus, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_task_status(&state, &instance_id, task_id)
+    nekomaapetit_maa::get_task_status(&state, &instance_id, task_id)
 }
 
 #[tauri::command]
@@ -409,14 +409,14 @@ pub async fn maa_begin_manual(
         let expected = startup
             .take_claimed(window.label(), &instance_id)
             .ok_or("自动执行请求已过期")?;
-        if maapetit_app::prepare::desktop_startup_queue(&project, &project.snapshot(), &instance_id)
+        if nekomaapetit_app::prepare::desktop_startup_queue(&project, &project.snapshot(), &instance_id)
             != Some(expected)
         {
             super::system::startup_finished(window.app_handle());
             return Err("自动执行前配置已变化".into());
         }
         let app = window.app_handle().clone();
-        return maapetit_app::begin_desktop_startup(
+        return nekomaapetit_app::begin_desktop_startup(
             &project,
             events.inner().clone(),
             &state,
@@ -425,7 +425,7 @@ pub async fn maa_begin_manual(
         )
         .await;
     }
-    maapetit_app::begin_manual(&project, events.inner().clone(), &state, instance_id).await
+    nekomaapetit_app::begin_manual(&project, events.inner().clone(), &state, instance_id).await
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -441,7 +441,7 @@ pub async fn maa_prepare_saved(
     selected: Vec<String>,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_app::prepare::saved(
+    nekomaapetit_app::prepare::saved(
         &project, &state, &events, &instance_id, &run_id, revision, &selected,
     ).await
 }
@@ -455,7 +455,7 @@ pub fn maa_override_pipeline(
     pipeline_override: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    maapetit_maa::override_pipeline(&state, &instance_id, task_id, &pipeline_override)
+    nekomaapetit_maa::override_pipeline(&state, &instance_id, task_id, &pipeline_override)
 }
 
 #[tauri::command]
@@ -465,7 +465,7 @@ pub fn maa_is_running(
     instance_id: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_instance_state(&state, &instance_id).map(|snapshot| snapshot.is_running)
+    nekomaapetit_maa::get_instance_state(&state, &instance_id).map(|snapshot| snapshot.is_running)
 }
 
 #[tauri::command]
@@ -475,7 +475,7 @@ pub fn maa_post_screencap(
     instance_id: String,
 ) -> Result<i64, String> {
     require_main_window(&window)?;
-    maapetit_maa::post_screencap(&state, &instance_id)
+    nekomaapetit_maa::post_screencap(&state, &instance_id)
 }
 
 #[tauri::command]
@@ -485,7 +485,7 @@ pub fn maa_get_cached_image(
     instance_id: String,
 ) -> Result<String, String> {
     require_main_window(&window)?;
-    maapetit_maa::get_cached_image(&state, &instance_id)
+    nekomaapetit_maa::get_cached_image(&state, &instance_id)
 }
 
 // ============================================================================
@@ -511,10 +511,10 @@ pub async fn maa_start_tasks(
     saved_revision: Option<u64>,
 ) -> Result<Vec<i64>, String> {
     require_main_window(&window)?;
-    let plan = maapetit_app::RunPlan::interactive(
+    let plan = nekomaapetit_app::RunPlan::interactive(
         &state,
         &project,
-        maapetit_maa::TaskStart {
+        nekomaapetit_maa::TaskStart {
             instance_id,
             tasks,
             agent_configs,
@@ -531,7 +531,7 @@ pub async fn maa_start_tasks(
         },
         saved_revision,
     )?;
-    maapetit_app::start_interactive(plan, &project, events.inner().clone(), &state, run_id).await
+    nekomaapetit_app::start_interactive(plan, &project, events.inner().clone(), &state, run_id).await
 }
 
 // ============================================================================
@@ -566,7 +566,7 @@ pub async fn open_update_installer(
     path: String,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    let host_rid = maapetit_update::host_mirrorchyan_rid(&state);
+    let host_rid = nekomaapetit_update::host_mirrorchyan_rid(&state);
     let installer =
         run_blocking_update(move || verify_installer_for_execution(&path, host_rid.as_deref()))
             .await?;
@@ -642,7 +642,7 @@ pub async fn verify_pending_update(
     path: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    let host_rid = maapetit_update::host_mirrorchyan_rid(&state);
+    let host_rid = nekomaapetit_update::host_mirrorchyan_rid(&state);
     run_blocking_update(move || verify_pending_update_artifact(&path, host_rid.as_deref())).await
 }
 
@@ -652,9 +652,9 @@ pub fn preflight(
     project: State<'_, Arc<AppConfigState>>,
     movement: Value,
     tasks: Vec<Value>,
-) -> Result<Vec<maapetit_app::preflight::Reminder>, String> {
+) -> Result<Vec<nekomaapetit_app::preflight::Reminder>, String> {
     require_main_window(&window)?;
-    Ok(maapetit_app::preflight::reminders(
+    Ok(nekomaapetit_app::preflight::reminders(
         project.project().map_or(&Value::Null, |p| p.options),
         &movement,
         &tasks,
@@ -717,7 +717,7 @@ pub async fn set_executable(
     file_path: String,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    let host_rid = maapetit_update::host_mirrorchyan_rid(&state);
+    let host_rid = nekomaapetit_update::host_mirrorchyan_rid(&state);
     run_blocking_update(move || {
         let validated = verify_installer_for_execution(&file_path, host_rid.as_deref())?;
         runtime::set_executable(validated.to_string_lossy().into_owned())
@@ -794,13 +794,13 @@ pub fn maa_get_instance_state(
         "maa_get_instance_state called, instance_id: {}",
         instance_id
     );
-    maapetit_maa::get_instance_state(&state, &instance_id)
+    nekomaapetit_maa::get_instance_state(&state, &instance_id)
 }
 
 #[tauri::command]
 pub fn log_to_stdout(window: WebviewWindow, message: String) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::log_to_stdout(&message);
+    nekomaapetit_maa::log_to_stdout(&message);
     Ok(())
 }
 
@@ -812,7 +812,7 @@ pub fn push_log(
     entry: LogEntryDto,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::push_log(&state, &instance_id, entry)
+    nekomaapetit_maa::push_log(&state, &instance_id, entry)
 }
 
 #[tauri::command]
@@ -822,7 +822,7 @@ pub fn clear_instance_logs(
     instance_id: String,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::clear_instance_logs(&state, &instance_id)
+    nekomaapetit_maa::clear_instance_logs(&state, &instance_id)
 }
 
 // ============================================================================
@@ -836,10 +836,10 @@ pub fn set_credential(
     state: State<'_, Arc<AppConfigState>>,
     kind: String,
     value: String,
-) -> Result<maapetit_config::CredentialReceipt, String> {
+) -> Result<nekomaapetit_config::CredentialReceipt, String> {
     require_main_window(&window)?;
-    maapetit_config::set_credential(
-        |revision| maapetit_maa::emit_config_changed(&events, revision, None),
+    nekomaapetit_config::set_credential(
+        |revision| nekomaapetit_maa::emit_config_changed(&events, revision, None),
         &state,
         kind,
         value,
@@ -852,10 +852,10 @@ pub fn delete_credential(
     events: State<'_, Arc<EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     kind: String,
-) -> Result<maapetit_config::CredentialReceipt, String> {
+) -> Result<nekomaapetit_config::CredentialReceipt, String> {
     require_main_window(&window)?;
-    maapetit_config::delete_credential(
-        |revision| maapetit_maa::emit_config_changed(&events, revision, None),
+    nekomaapetit_config::delete_credential(
+        |revision| nekomaapetit_maa::emit_config_changed(&events, revision, None),
         &state,
         kind,
     )
@@ -871,7 +871,7 @@ pub async fn check_mirrorchyan_update(
     user_agent: Option<String>,
 ) -> Result<Value, String> {
     require_main_window(&window)?;
-    maapetit_update::check_mirrorchyan_update(
+    nekomaapetit_update::check_mirrorchyan_update(
         &state,
         resource_id,
         current_version,
@@ -891,7 +891,7 @@ pub fn begin_update_install(
     state: State<'_, Arc<MaaState>>,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    maapetit_maa::try_begin_update_install(&state)
+    nekomaapetit_maa::try_begin_update_install(&state)
 }
 
 #[tauri::command]
@@ -900,7 +900,7 @@ pub fn end_update_install(
     state: State<'_, Arc<MaaState>>,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::end_update_install(&state)
+    nekomaapetit_maa::end_update_install(&state)
 }
 
 /// 将更新安装期的磁盘 I/O（解压、文件替换、目录清理等）卸载到阻塞线程池，避免阻塞桌面主线程。
@@ -922,11 +922,11 @@ pub async fn extract_zip(
     dest_dir: String,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    let host_rid = maapetit_update::host_mirrorchyan_rid(&state);
+    let host_rid = nekomaapetit_update::host_mirrorchyan_rid(&state);
     run_blocking_update(move || {
         let (zip, dest) =
             verify_archive_for_extraction(&zip_path, &dest_dir, host_rid.as_deref())?;
-        maapetit_update::extract_zip(
+        nekomaapetit_update::extract_zip(
             zip.to_string_lossy().into_owned(),
             dest.to_string_lossy().into_owned(),
         )?;
@@ -944,7 +944,7 @@ pub async fn check_changes_json(
     require_main_window(&window)?;
     let dir = verify_active_extract_dir(&extract_dir)?;
     run_blocking_update(move || {
-        maapetit_update::check_changes_json(dir.to_string_lossy().into_owned())
+        nekomaapetit_update::check_changes_json(dir.to_string_lossy().into_owned())
     })
     .await
 }
@@ -954,7 +954,7 @@ pub async fn move_file_to_old(window: WebviewWindow, file_path: String) -> Resul
     require_main_window(&window)?;
     let path = validate_staging_move_to_old(&file_path)?;
     run_blocking_update(move || {
-        maapetit_update::move_file_to_old(path.to_string_lossy().into_owned())
+        nekomaapetit_update::move_file_to_old(path.to_string_lossy().into_owned())
     })
     .await
 }
@@ -971,7 +971,7 @@ pub async fn apply_incremental_update(
     let extract = verify_active_extract_dir(&extract_dir)?;
     let target = validate_exe_target_dir(&target_dir)?;
     run_blocking_update(move || {
-        maapetit_update::apply_incremental_update(
+        nekomaapetit_update::apply_incremental_update(
             extract.to_string_lossy().into_owned(),
             target.to_string_lossy().into_owned(),
             deleted_files,
@@ -991,7 +991,7 @@ pub async fn apply_project_patch(
     require_main_window(&window)?;
     let extract = verify_active_extract_dir(&extract_dir)?;
     let target = validate_exe_target_dir(&target_dir)?;
-    maapetit_update::apply_project_patch(
+    nekomaapetit_update::apply_project_patch(
         extract.to_string_lossy().into_owned(),
         target.to_string_lossy().into_owned(),
         new_version,
@@ -1009,7 +1009,7 @@ pub async fn apply_full_update(
     let extract = verify_active_extract_dir(&extract_dir)?;
     let target = validate_exe_target_dir(&target_dir)?;
     run_blocking_update(move || {
-        maapetit_update::apply_full_update(
+        nekomaapetit_update::apply_full_update(
             extract.to_string_lossy().into_owned(),
             target.to_string_lossy().into_owned(),
         )
@@ -1025,7 +1025,7 @@ pub async fn cleanup_extract_dir(
     require_main_window(&window)?;
     let dir = clear_active_extract_dir(&extract_dir)?;
     run_blocking_update(move || {
-        maapetit_update::cleanup_extract_dir(dir.to_string_lossy().into_owned())
+        nekomaapetit_update::cleanup_extract_dir(dir.to_string_lossy().into_owned())
     })
     .await
 }
@@ -1041,7 +1041,7 @@ pub async fn fallback_update(
     let extract = verify_active_extract_dir(&extract_dir)?;
     let target = validate_exe_target_dir(&target_dir)?;
     run_blocking_update(move || {
-        maapetit_update::fallback_update(
+        nekomaapetit_update::fallback_update(
             extract.to_string_lossy().into_owned(),
             target.to_string_lossy().into_owned(),
             new_version,
@@ -1061,11 +1061,11 @@ pub async fn cleanup_update_artifacts(
     let (cache, staging) = validate_cleanup_cache_dir(&cache_dir)?;
     run_blocking_update(move || {
         let target_str = target.to_string_lossy().into_owned();
-        maapetit_update::cleanup_update_artifacts(
+        nekomaapetit_update::cleanup_update_artifacts(
             target_str.clone(),
             cache.to_string_lossy().into_owned(),
         )?;
-        maapetit_update::cleanup_update_artifacts(
+        nekomaapetit_update::cleanup_update_artifacts(
             target_str,
             staging.to_string_lossy().into_owned(),
         )
@@ -1094,7 +1094,7 @@ pub async fn get_github_release_by_version(
     let proxy_url = state
         .update_proxy()
         .map_err(|message| GitHubFetchError::InvalidResponse { message })?;
-    maapetit_update::get_github_release_by_version(
+    nekomaapetit_update::get_github_release_by_version(
         &state,
         owner,
         repo,
@@ -1122,7 +1122,7 @@ pub async fn get_github_releases(
     let proxy_url = state
         .update_proxy()
         .map_err(|message| GitHubFetchError::InvalidResponse { message })?;
-    maapetit_update::get_github_releases(
+    nekomaapetit_update::get_github_releases(
         &state,
         owner,
         repo,
@@ -1149,7 +1149,7 @@ pub async fn download_file(
 ) -> Result<DownloadResult, String> {
     require_main_window(&window)?;
     let custom_mirrors = validate_custom_mirrors(custom_mirrors)?;
-    let host_rid = maapetit_update::host_mirrorchyan_rid(&state);
+    let host_rid = nekomaapetit_update::host_mirrorchyan_rid(&state);
     let prepared = prepare_verified_download_request(
         &url,
         &save_path,
@@ -1161,7 +1161,7 @@ pub async fn download_file(
         prepared.trusted_source == TrustedSourceKind::OfficialGitHub,
     )?;
     let source_url = url.clone();
-    let mut result = maapetit_update::download_file(
+    let mut result = nekomaapetit_update::download_file(
         move |progress| {
             use tauri::Emitter;
             if let Err(error) = app.emit("download-progress", progress) {
@@ -1198,7 +1198,7 @@ pub async fn download_file(
 pub fn cancel_download(window: WebviewWindow, save_path: String) -> Result<(), String> {
     require_main_window(&window)?;
     let staged_save = resolve_staging_cancel_path(&save_path)?;
-    maapetit_update::cancel_download(staged_save.to_string_lossy().into_owned())
+    nekomaapetit_update::cancel_download(staged_save.to_string_lossy().into_owned())
 }
 
 // ============================================================================
@@ -1280,7 +1280,7 @@ pub async fn wx_unlink(window: tauri::WebviewWindow) -> Result<(), Value> {
 pub fn private_webhook_access(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-    spec: maapetit_config::WebhookSpec,
+    spec: nekomaapetit_config::WebhookSpec,
     allow: Option<bool>,
 ) -> Result<bool, String> {
     if window.label() != "main" {
@@ -1297,7 +1297,7 @@ pub async fn send_external_notifications(
     content: String,
 ) -> Result<Vec<NotificationChannelResult>, &'static str> {
     check_direct_notification_ipc(&window, &configs, &title, &content, false)?;
-    Ok(maapetit_notification::send_external_notifications(configs, title, content).await)
+    Ok(nekomaapetit_notification::send_external_notifications(configs, title, content).await)
 }
 
 #[tauri::command]
@@ -1308,7 +1308,7 @@ pub async fn send_external_notifications_v2(
     content: String,
 ) -> Result<Vec<ChannelDeliveryResult>, &'static str> {
     check_direct_notification_ipc(&window, &configs, &title, &content, false)?;
-    Ok(maapetit_notification::send_external_notifications_v2(configs, title, content).await)
+    Ok(nekomaapetit_notification::send_external_notifications_v2(configs, title, content).await)
 }
 
 #[tauri::command]
@@ -1319,7 +1319,7 @@ pub async fn test_external_notification(
     content: String,
 ) -> Result<(), String> {
     check_direct_notification_ipc(&window, std::slice::from_ref(&config), &title, &content, false)?;
-    maapetit_notification::test_external_notification(config, title, content).await
+    nekomaapetit_notification::test_external_notification(config, title, content).await
 }
 
 #[tauri::command]
@@ -1330,7 +1330,7 @@ pub async fn test_external_notification_v2(
     locale: Option<String>,
 ) -> Result<ChannelDeliveryResult, &'static str> {
     check_direct_notification_ipc(&window, std::slice::from_ref(&config), "", "", true)?;
-    Ok(maapetit_app::test_notification(&state, config, locale).await)
+    Ok(nekomaapetit_app::test_notification(&state, config, locale).await)
 }
 
 #[tauri::command]
@@ -1343,12 +1343,12 @@ pub async fn desktop_notification(
 ) -> Result<
     (
         bool,
-        maapetit_notification::desktop::Capability,
+        nekomaapetit_notification::desktop::Capability,
         Option<ChannelDeliveryResult>,
     ),
     &'static str,
 > {
-    use maapetit_notification::desktop;
+    use nekomaapetit_notification::desktop;
     if window.label() != "main" || (test && enabled.is_some()) {
         return Err("Invalid desktop request");
     }
@@ -1359,7 +1359,7 @@ pub async fn desktop_notification(
     if !test {
         return Ok((active, capability, None));
     }
-    let receipt = maapetit_app::test_notification(&state, desktop::sample(), locale).await;
+    let receipt = nekomaapetit_app::test_notification(&state, desktop::sample(), locale).await;
     let (active, capability) = tokio::task::spawn_blocking(|| desktop::settings(None, false))
         .await
         .map_err(|_| "Desktop unavailable")?
@@ -1371,17 +1371,17 @@ pub async fn desktop_notification(
 pub fn notification_delivery_history(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-) -> Result<maapetit_app::DeliveryHistorySnapshot, &'static str> {
+) -> Result<nekomaapetit_app::DeliveryHistorySnapshot, &'static str> {
     if window.label() != "main" {
         return Err("Notification history requires the main window");
     }
-    Ok(maapetit_app::notification_delivery_history(&state))
+    Ok(nekomaapetit_app::notification_delivery_history(&state))
 }
 
 #[tauri::command]
 pub async fn qq_bind_start(window: WebviewWindow) -> Result<QqBindStartResult, String> {
     require_main_window(&window)?;
-    maapetit_notification::qq_bind_start().await
+    nekomaapetit_notification::qq_bind_start().await
 }
 
 #[tauri::command]
@@ -1390,17 +1390,17 @@ pub async fn qq_bind_poll(
     session_id: String,
 ) -> Result<QqBindPollResult, String> {
     require_main_window(&window)?;
-    maapetit_notification::qq_bind_poll(session_id).await
+    nekomaapetit_notification::qq_bind_poll(session_id).await
 }
 
 #[tauri::command]
 pub async fn qq_botkey_start(
     window: WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-    credentials: maapetit_app::qq_botkey::Credentials,
-) -> Result<maapetit_app::qq_botkey::Start, String> {
+    credentials: nekomaapetit_app::qq_botkey::Credentials,
+) -> Result<nekomaapetit_app::qq_botkey::Start, String> {
     require_main_window(&window)?;
-    Ok(maapetit_app::qq_botkey::start(state.inner().clone(), credentials))
+    Ok(nekomaapetit_app::qq_botkey::start(state.inner().clone(), credentials))
 }
 
 // ============================================================================
@@ -1420,19 +1420,19 @@ pub fn read_config(
 #[tauri::command]
 pub fn save_config(
     window: WebviewWindow,
-    events: State<'_, Arc<maapetit_maa::EventBus>>,
+    events: State<'_, Arc<nekomaapetit_maa::EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     revision: u64,
     config: serde_json::Value,
     change: Option<String>,
     degraded: Option<bool>,
-) -> Result<maapetit_config::CommitReceipt, maapetit_config::CommitError> {
+) -> Result<nekomaapetit_config::CommitReceipt, nekomaapetit_config::CommitError> {
     require_main_commit(&window)?;
     let next = state.save_desktop(revision, config, degraded.unwrap_or(false))?;
     // Keep the process-wide manual window in step with the saved settings so
     // overlay/UID-cover helpers follow the same window immediately.
-    maapetit_app::apply_window_selection(&state);
-    maapetit_maa::emit_config_changed(&events, next.revision, change);
+    nekomaapetit_app::apply_window_selection(&state);
+    nekomaapetit_maa::emit_config_changed(&events, next.revision, change);
     Ok(next)
 }
 
@@ -1451,7 +1451,7 @@ pub async fn telemetry_init(
     config: TelemetryInitConfig,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_telemetry::telemetry_init(config).await;
+    nekomaapetit_telemetry::telemetry_init(config).await;
     Ok(())
 }
 
@@ -1462,7 +1462,7 @@ pub async fn telemetry_set_enabled(
     route_telemetry_enabled: Option<bool>,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_telemetry::telemetry_set_enabled(enabled, route_telemetry_enabled).await;
+    nekomaapetit_telemetry::telemetry_set_enabled(enabled, route_telemetry_enabled).await;
     Ok(())
 }
 
@@ -1474,7 +1474,7 @@ pub fn import_background(
     path: std::path::PathBuf,
 ) -> Result<String, String> {
     require_main_window(&window)?;
-    maapetit_assets::import(state.data(), &path).map_err(|e| e.to_string())
+    nekomaapetit_assets::import(state.data(), &path).map_err(|e| e.to_string())
 }
 
 /// Resolve a managed background for the desktop WebView.
@@ -1485,7 +1485,7 @@ pub fn read_background(
     name: String,
 ) -> Result<tauri::ipc::Response, String> {
     require_main_window(&window)?;
-    maapetit_assets::background(state.data(), &name)
+    nekomaapetit_assets::background(state.data(), &name)
         .map(|asset| tauri::ipc::Response::new(asset.bytes))
         .map_err(|e| e.to_string())
 }
@@ -1496,12 +1496,12 @@ pub fn config_import(
     window: WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
     events: State<'_, Arc<EventBus>>,
-    payload: maapetit_config::ConfigChange,
-) -> Result<u64, maapetit_config::CommitError> {
+    payload: nekomaapetit_config::ConfigChange,
+) -> Result<u64, nekomaapetit_config::CommitError> {
     require_main_commit(&window)?;
     let revision = state.apply_web(payload)?.revision;
-    maapetit_app::apply_capture_settings(&state);
-    maapetit_maa::emit_config_changed(&events, revision, None);
+    nekomaapetit_app::apply_capture_settings(&state);
+    nekomaapetit_maa::emit_config_changed(&events, revision, None);
     Ok(revision)
 }
 
@@ -1509,9 +1509,9 @@ pub fn config_import(
 pub async fn aggregator_capture_shop_item(
     window: WebviewWindow,
     state: State<'_, Arc<MaaState>>,
-) -> Result<maapetit_maa::shop_ocr::ShopOcrCaptureResult, String> {
+) -> Result<nekomaapetit_maa::shop_ocr::ShopOcrCaptureResult, String> {
     require_main_window(&window)?;
-    maapetit_maa::shop_ocr::aggregator_capture_shop_item_impl(state.inner()).await
+    nekomaapetit_maa::shop_ocr::aggregator_capture_shop_item_impl(state.inner()).await
 }
 
 #[tauri::command]
@@ -1520,16 +1520,16 @@ pub async fn aggregator_market_image_ocr(
     state: State<'_, Arc<MaaState>>,
     image_b64: String,
     rois: Option<Vec<[i32; 4]>>,
-) -> Result<maapetit_maa::market_image_ocr::MarketImageOcrResult, String> {
+) -> Result<nekomaapetit_maa::market_image_ocr::MarketImageOcrResult, String> {
     require_main_window(&window)?;
-    maapetit_maa::market_image_ocr::aggregator_market_image_ocr_impl(state.inner(), image_b64, rois)
+    nekomaapetit_maa::market_image_ocr::aggregator_market_image_ocr_impl(state.inner(), image_b64, rois)
         .await
 }
 
 #[tauri::command]
 pub async fn aggregator_release_shop_ocr(window: WebviewWindow) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_maa::shop_ocr::aggregator_release_shop_ocr_impl().await;
+    nekomaapetit_maa::shop_ocr::aggregator_release_shop_ocr_impl().await;
     Ok(())
 }
 
@@ -1544,7 +1544,7 @@ pub async fn maa_capture_frame_size(
     // let `capture_frame_size_impl` release the instances lock before waiting.
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        maapetit_maa::capture_frame_size(&state, &instance_id)
+        nekomaapetit_maa::capture_frame_size(&state, &instance_id)
     })
     .await
     .map_err(|error| error.to_string())?
@@ -1553,14 +1553,14 @@ pub async fn maa_capture_frame_size(
 #[tauri::command]
 pub fn reset_locked_config_secrets(
     window: WebviewWindow,
-    events: State<'_, Arc<maapetit_maa::EventBus>>,
+    events: State<'_, Arc<nekomaapetit_maa::EventBus>>,
     state: State<'_, Arc<AppConfigState>>,
     revision: u64,
     change: String,
-) -> Result<u64, maapetit_config::CommitError> {
+) -> Result<u64, nekomaapetit_config::CommitError> {
     require_main_commit(&window)?;
     let next = state.reset_locked(revision)?;
-    maapetit_maa::emit_config_changed(&events, next, Some(change));
+    nekomaapetit_maa::emit_config_changed(&events, next, Some(change));
     Ok(next)
 }
 
@@ -1574,7 +1574,7 @@ pub async fn qq_stats_reply(
     markdown: Option<String>,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_app::bot::complete_stats(&project, &request_id, &plain, markdown.as_deref()).await
+    nekomaapetit_app::bot::complete_stats(&project, &request_id, &plain, markdown.as_deref()).await
 }
 
 /// 桌面端执行启动前复核请求 ID、期限、开关、绑定和实例。
@@ -1585,7 +1585,7 @@ pub fn qq_start_check(
     request_id: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    Ok(maapetit_app::bot::validate_start_request(&project, &request_id).is_ok())
+    Ok(nekomaapetit_app::bot::validate_start_request(&project, &request_id).is_ok())
 }
 
 /// 预检完成后认领一次性执行资格；失败会撤销尚未执行的请求。
@@ -1596,7 +1596,7 @@ pub fn qq_start_claim(
     request_id: String,
 ) -> Result<bool, String> {
     require_main_window(&window)?;
-    Ok(maapetit_app::bot::claim_start_request(&project, &request_id).is_ok())
+    Ok(nekomaapetit_app::bot::claim_start_request(&project, &request_id).is_ok())
 }
 
 /// 桌面端完成 QQ/微信启动请求后回传真实结果。
@@ -1609,7 +1609,7 @@ pub async fn qq_start_result(
     reason: Option<String>,
 ) -> Result<(), String> {
     require_main_window(&window)?;
-    maapetit_app::bot::complete_start(&project, &request_id, &status, reason.as_deref()).await
+    nekomaapetit_app::bot::complete_start(&project, &request_id, &status, reason.as_deref()).await
 }
 
 #[tauri::command]
@@ -1621,7 +1621,7 @@ pub async fn subscription_notification_available(
         return Ok(false);
     }
     let config = Arc::clone(state.inner());
-    tokio::task::spawn_blocking(move || maapetit_app::subscription_notification_available(&config))
+    tokio::task::spawn_blocking(move || nekomaapetit_app::subscription_notification_available(&config))
         .await
         .map_err(|_| "Subscription check failed")
 }
@@ -1630,17 +1630,17 @@ pub async fn subscription_notification_available(
 pub async fn begin_subscription_notification(
     window: tauri::WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
-    kind: maapetit_app::SubscriptionKind,
-) -> Result<Option<maapetit_app::SubscriptionNotification>, &'static str> {
+    kind: nekomaapetit_app::SubscriptionKind,
+) -> Result<Option<nekomaapetit_app::SubscriptionNotification>, &'static str> {
     if window.label() != "main" {
         return Ok(None);
     }
     let config = Arc::clone(state.inner());
-    let star = (kind == maapetit_app::SubscriptionKind::StarOrder)
+    let star = (kind == nekomaapetit_app::SubscriptionKind::StarOrder)
         .then(super::overlay::star_order::claim);
     tokio::task::spawn_blocking(move || match star {
-        Some(grant) => maapetit_app::begin_star_order(&config, grant?),
-        None => maapetit_app::begin_subscription_notification(&config, kind),
+        Some(grant) => nekomaapetit_app::begin_star_order(&config, grant?),
+        None => nekomaapetit_app::begin_subscription_notification(&config, kind),
     })
     .await
     .map_err(|_| "Subscription preparation failed")
@@ -1653,7 +1653,7 @@ pub async fn submit_subscription_notification(
     token: String,
     title: String,
     body: String,
-) -> Result<Vec<maapetit_notification::ChannelDeliveryResult>, String> {
+) -> Result<Vec<nekomaapetit_notification::ChannelDeliveryResult>, String> {
     if window.label() != "main" {
         return Err("仅桌面主窗口可提交订阅提醒".into());
     }
@@ -1662,13 +1662,13 @@ pub async fn submit_subscription_notification(
     {
         return Err("Notification content too large".into());
     }
-    Ok(maapetit_app::submit_subscription_notification(&state, &token, title, body).await)
+    Ok(nekomaapetit_app::submit_subscription_notification(&state, &token, title, body).await)
 }
 
 #[tauri::command]
 pub fn cancel_subscription_notification(window: tauri::WebviewWindow, token: String) {
     if window.label() == "main" {
-        maapetit_app::cancel_subscription_notification(&token);
+        nekomaapetit_app::cancel_subscription_notification(&token);
     }
 }
 
@@ -1693,12 +1693,12 @@ mod tests {
         let events = Arc::new(EventBus::new(16));
         let mut rx = events.subscribe();
 
-        let permit = maapetit_maa::Reservation::acquire(
+        let permit = nekomaapetit_maa::Reservation::acquire(
             &state,
             "inst-1",
-            maapetit_maa::ActiveRun {
+            nekomaapetit_maa::ActiveRun {
                 id: "run-desktop-cleanup".into(),
-                trigger: maapetit_maa::RunTrigger::Schedule,
+                trigger: nekomaapetit_maa::RunTrigger::Schedule,
                 started_at: 1,
                 policy: Some("night".into()),
             },
@@ -1706,8 +1706,8 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            maapetit_maa::stop_scheduled_task(&state, "inst-1", "run-desktop-cleanup").unwrap(),
-            maapetit_maa::StopOutcome::Requested
+            nekomaapetit_maa::stop_scheduled_task(&state, "inst-1", "run-desktop-cleanup").unwrap(),
+            nekomaapetit_maa::StopOutcome::Requested
         );
         permit
             .begin_cleanup_segment(&[Some("t-close")], &events)
@@ -1721,8 +1721,8 @@ mod tests {
             &events,
             &state,
             "inst-1",
-            maapetit_maa::TaskConfig {
-                entry: "MaaPetit_CoastalFishing".into(),
+            nekomaapetit_maa::TaskConfig {
+                entry: "NekoMaaPetit_CoastalFishing".into(),
                 pipeline_override: "{}".into(),
                 selected_task_id: Some("t-extra".into()),
                 task_name: Some("CoastalFishing".into()),
@@ -1733,20 +1733,20 @@ mod tests {
         .unwrap_err();
         assert!(err.contains("收尾"), "expected cleanup error, got: {err}");
         while let Ok(evt) = rx.try_recv() {
-            if let maapetit_maa::CoreEvent::StateChanged { kind, .. } = evt {
+            if let nekomaapetit_maa::CoreEvent::StateChanged { kind, .. } = evt {
                 assert_ne!(kind, "task-started");
             }
         }
 
         // Manual stop interrupts cleanup immediately.
         let outcome =
-            maapetit_maa::stop_task(&state, "inst-1", "run-desktop-cleanup").unwrap();
-        assert_eq!(outcome, maapetit_maa::StopOutcome::Requested);
+            nekomaapetit_maa::stop_task(&state, "inst-1", "run-desktop-cleanup").unwrap();
+        assert_eq!(outcome, nekomaapetit_maa::StopOutcome::Requested);
         assert!(permit.signal().hard_stopped());
         assert!(permit.signal().requested());
         assert_eq!(
             permit.signal().hard_reason(),
-            Some(maapetit_maa::StopReason::User)
+            Some(nekomaapetit_maa::StopReason::User)
         );
     }
 }

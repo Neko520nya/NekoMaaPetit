@@ -78,7 +78,7 @@ const allAgentFeatures = [
     key: 'AssistFlowerPairs',
     category: 'activity' as ExplorationCategory,
     label: '花卉杂交助手',
-    description: '同时开启物品名浮窗，按 Ctrl+D 在 MaaPetit 查看配对。先翻看背包花种，再看岛建植物。',
+    description: '同时开启物品名浮窗，按 Ctrl+D 在 NekoMaaPetit 查看配对。先翻看背包花种，再看岛建植物。',
     defaultValue: false,
   },
   {
@@ -193,7 +193,7 @@ export type ExplorationSettings = Record<ExplorationFeature, boolean> & {
   starOrderMuted?: boolean;
   starOrderOptions?: StarOrderOptions;
 };
-export const EXPLORATION_INSTANCE_ID = 'maapetit-exploration';
+export const EXPLORATION_INSTANCE_ID = 'nekomaapetit-exploration';
 
 export function hasAgentExploration(settings: ExplorationSettings): boolean {
   return agentExplorationFeatures.some(({ key }) => settings[key]);

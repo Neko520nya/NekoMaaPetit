@@ -37,7 +37,7 @@ export function PeekDialog({ name, icon, note, onClose, children, ...marks }: Pr
           aria-label={name}
           tabIndex={-1}
           {...marks}
-          className="mxu-overlay-surface max-h-[80vh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="neko-overlay-surface max-h-[80vh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">

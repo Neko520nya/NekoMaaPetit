@@ -187,7 +187,7 @@ export function SearchableSelect({
         aria-hidden={!open}
         data-mp-select-menu="true"
         className={clsx(
-          'mxu-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
+          'neko-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
           portalZClass,
         )}
         style={{

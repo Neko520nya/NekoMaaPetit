@@ -9,10 +9,10 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
-from maapetit.agent.cooking.ingredients.l2.stack_list import BACK_MARGIN, StackList
-from maapetit.agent.cooking.ingredients.l3.stack_reader import StackReader
-from maapetit.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, Page
-from maapetit.agent.cooking.vision.ingredient_grid import (
+from nekomaapetit.agent.cooking.ingredients.l2.stack_list import BACK_MARGIN, StackList
+from nekomaapetit.agent.cooking.ingredients.l3.stack_reader import StackReader
+from nekomaapetit.agent.cooking.screen.l2.cooking_page import LIST_LAYOUTS, Page
+from nekomaapetit.agent.cooking.vision.ingredient_grid import (
     COLUMN_X,
     EXPLORE_LIST,
     FREE_LIST,
@@ -26,11 +26,11 @@ from maapetit.agent.cooking.vision.ingredient_grid import (
     stack_rows,
     thumb_step,
 )
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.paging import Join, Sign, content_travel
-from maapetit.agent.layers.l3.coverage import SEEN, Part, Walk, Whole
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.layers.l1 import Observation
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l2.paging import Join, Sign, content_travel
+from nekomaapetit.agent.layers.l3.coverage import SEEN, Part, Walk, Whole
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.drawn_lists.stacks import RESTS, StackTable, stack_list
 
 GREYED = [(201, 213, 218), (207, 224, 215), (210, 229, 228)]  # as a slot shows what it does not take; the paper is (212, 234, 236)
@@ -268,9 +268,9 @@ def test_a_thumb_is_no_part_of_the_track():
 def test_a_clearer_star_reading_cannot_hide_conflicting_counts(first, last):
     from types import SimpleNamespace
 
-    from maapetit.agent.cooking.slots.l2.picker import ListCell
-    from maapetit.agent.cooking.slots.l3.slot_survey import _Rings
-    from maapetit.agent.layers.l2.closed_loop import DetectionFailed
+    from nekomaapetit.agent.cooking.slots.l2.picker import ListCell
+    from nekomaapetit.agent.cooking.slots.l3.slot_survey import _Rings
+    from nekomaapetit.agent.layers.l2.closed_loop import DetectionFailed
 
     rings = _Rings(SimpleNamespace(thumb=lambda _: None, layout=SimpleNamespace(view=(100, 650))))
     pages = SimpleNamespace(seen=SimpleNamespace(scales=(1., 1.)), place_in_frame=lambda _: (0, 0))

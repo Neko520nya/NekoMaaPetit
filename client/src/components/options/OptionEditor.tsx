@@ -26,7 +26,7 @@ import {
   createDefaultOptionValue,
   isControllerAllowed,
   isResourceAllowed,
-  findMxuOptionByKey,
+  findNekoOptionByKey,
   findSwitchCase,
   getCheckboxMaxCount,
   getCheckboxMinCount,
@@ -396,7 +396,7 @@ function InputField({
   resolveI18nText,
   basePath,
   disabled,
-  isMxuOption = false,
+  isNekoOption = false,
   isHotkey = false,
   labelContent,
   forceError = false,
@@ -414,7 +414,7 @@ function InputField({
   resolveI18nText: (text: string | undefined, lang: string) => string;
   basePath: string;
   disabled?: boolean;
-  isMxuOption?: boolean;
+  isNekoOption?: boolean;
   isHotkey?: boolean;
   labelContent?: ReactNode;
   forceError?: boolean;
@@ -423,26 +423,26 @@ function InputField({
   locked: boolean;
   t?: (key: string) => string;
 }) {
-  // 对于 MXU 内置选项，使用 t() 翻译
+  // 对于 NEKO 内置选项，使用 t() 翻译
   const errorId = useId();
   const inputLabel =
-    isMxuOption && t
+    isNekoOption && t
       ? t(input.label || input.name)
       : resolveI18nText(input.label, langKey) || input.name;
   const inputDescription =
-    isMxuOption && t
+    isNekoOption && t
       ? input.description
         ? t(input.description)
         : undefined
       : resolveI18nText(input.description, langKey);
   const patternMsg =
-    isMxuOption && t
+    isNekoOption && t
       ? input.pattern_msg
         ? t(input.pattern_msg)
         : undefined
       : resolveI18nText(input.pattern_msg, langKey);
   const inputPlaceholder =
-    isMxuOption && t
+    isNekoOption && t
       ? input.placeholder
         ? t(input.placeholder)
         : input.default || undefined
@@ -614,11 +614,11 @@ export function OptionEditor({
     })),
   );
 
-  // 支持 MXU 内置选项定义（检查 optionKey 是否以 __MXU_ 开头）
-  const isMxuOption = optionKey.startsWith('__MXU_');
+  // 支持 NEKO 内置选项定义（检查 optionKey 是否以 __NEKO_ 开头）
+  const isNekoOption = optionKey.startsWith('__NEKO_');
   // 通过 optionKey 从所有注册的特殊任务中反查选项定义
-  const mxuOptionDef = isMxuOption ? findMxuOptionByKey(optionKey) : null;
-  const optionDef = isMxuOption ? mxuOptionDef : projectInterface?.option?.[optionKey];
+  const nekoOptionDef = isNekoOption ? findNekoOptionByKey(optionKey) : null;
+  const optionDef = isNekoOption ? nekoOptionDef : projectInterface?.option?.[optionKey];
 
   // 获取当前任务的所有选项值（用于嵌套选项）；全局作用域下取 globalOptionValues
   const allOptionValues = useMemo(() => {
@@ -658,7 +658,7 @@ export function OptionEditor({
   };
 
   const langKey = getInterfaceLangKey(language);
-  // 对于 MXU 内置选项，使用 t() 翻译
+  // 对于 NEKO 内置选项，使用 t() 翻译
   const target = allOptionValues.NpcVisit_Target;
   const matrix = allOptionValues.NpcVisit_EditMatrix;
   const row = optionKey === 'NpcVisit_Special' && !(matrix?.type === 'switch' && matrix.value)
@@ -668,10 +668,10 @@ export function OptionEditor({
   const abilityLabel = ability && optionDef.label
     ? resolveI18nText(optionDef.label, langKey) + ' · ' + resolveI18nText(ability, langKey)
     : undefined;
-  const optionLabel = labelOverride ?? abilityLabel ?? (isMxuOption
+  const optionLabel = labelOverride ?? abilityLabel ?? (isNekoOption
     ? t(optionDef.label || optionKey)
     : resolveI18nText(optionDef.label, langKey) || optionKey);
-  const optionDescription = isMxuOption
+  const optionDescription = isNekoOption
     ? optionDef.description
       ? t(optionDef.description)
       : undefined
@@ -722,7 +722,7 @@ export function OptionEditor({
   const nestedOptionKeys = selectedCase?.option || [];
   // 选中项自带的说明（cases[].description）显示在控件下面；标了 caution 的是风险提醒，用红字
   const selectedCaseNote = selectedCase?.description
-    ? isMxuOption
+    ? isNekoOption
       ? t(selectedCase.description)
       : resolveI18nText(selectedCase.description, langKey)
     : '';
@@ -872,7 +872,7 @@ export function OptionEditor({
         />
         <div className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-1.5">
           {optionDef.cases.map((caseItem) => {
-            const caseLabel = isMxuOption
+            const caseLabel = isNekoOption
               ? t(caseItem.label || caseItem.name)
               : resolveI18nText(caseItem.label, langKey) || caseItem.name;
             const isChecked = selectedCases.includes(caseItem.name);
@@ -977,7 +977,7 @@ export function OptionEditor({
     const isBelowMinFilled = minFilled > 0 && filledCount < minFilled;
     const minFilledErrorText =
       isBelowMinFilled && optionDef.type === 'input'
-        ? (isMxuOption
+        ? (isNekoOption
             ? optionDef.min_filled_msg
               ? t(optionDef.min_filled_msg)
               : t('optionEditor.inputMinimumFilled', { min: minFilled })
@@ -998,8 +998,8 @@ export function OptionEditor({
           const rawVal = inputValues[input.name] ?? input.default ?? '';
           const rawInputValue = typeof rawVal === 'string' ? rawVal : normalizeInputFieldValue(rawVal);
           const isSensitiveSpecialField =
-            (optionKey === '__MXU_WEBHOOK_OPTION__' && input.name === 'url') ||
-            (optionKey === '__MXU_LAUNCH_OPTION__' && input.name === 'args');
+            (optionKey === '__NEKO_WEBHOOK_OPTION__' && input.name === 'url') ||
+            (optionKey === '__NEKO_LAUNCH_OPTION__' && input.name === 'args');
           const isFieldLocked =
             isDesktopSealedSecretValue(rawInputValue) ||
             (isSensitiveSpecialField &&
@@ -1017,7 +1017,7 @@ export function OptionEditor({
               ? {
                   ...input,
                   default: undefined,
-                  placeholder: isMxuOption ? 'config.lockedSecretPlaceholder' : t('config.lockedSecretPlaceholder'),
+                  placeholder: isNekoOption ? 'config.lockedSecretPlaceholder' : t('config.lockedSecretPlaceholder'),
                 }
               : input;
           const isHotkey = optionDef.type === 'hotkey';
@@ -1074,7 +1074,7 @@ export function OptionEditor({
               isHotkey={isHotkey}
               forceError={isBelowMinFilled}
               minimumId={isBelowMinFilled ? minimumId : undefined}
-              fieldName={stripInlineRichText(inline || !input.label ? optionLabel : isMxuOption ? t(input.label) : resolveI18nText(input.label, langKey) || optionLabel)}
+              fieldName={stripInlineRichText(inline || !input.label ? optionLabel : isNekoOption ? t(input.label) : resolveI18nText(input.label, langKey) || optionLabel)}
               locked={isFieldLocked || isDegradedSensitiveField}
               onChange={(newVal) => {
                 if (fieldDisabled) return;
@@ -1087,7 +1087,7 @@ export function OptionEditor({
               resolveI18nText={resolveI18nText}
               basePath={basePath}
               disabled={fieldDisabled}
-              isMxuOption={isMxuOption}
+              isNekoOption={isNekoOption}
               t={t}
             />
           );
@@ -1150,7 +1150,7 @@ export function OptionEditor({
           disabled={effectiveDisabled}
           basePath={basePath}
           options={optionDef.cases.map((caseItem) => {
-            const label = isMxuOption
+            const label = isNekoOption
               ? t(caseItem.label || caseItem.name)
               : resolveI18nText(caseItem.label, langKey) || caseItem.name;
             return {

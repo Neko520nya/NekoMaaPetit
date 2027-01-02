@@ -3,12 +3,12 @@
 在 `client/src-tauri` 构建带采集功能的客户端。只有设置了输出目录的进程才会录像。
 
 ```powershell
-cargo build --locked --release -p mxu -p maapetit-hdr --bin mxu --features maapetit-hdr/profile-frames
-$env:MAAPETIT_PROFILE_FRAMES = (New-Item -ItemType Directory -Force "$env:TEMP/maapetit-frames").FullName
+cargo build --locked --release -p neko -p nekomaapetit-hdr --bin neko --features nekomaapetit-hdr/profile-frames
+$env:NEKOMAAPETIT_PROFILE_FRAMES = (New-Item -ItemType Directory -Force "$env:TEMP/nekomaapetit-frames").FullName
 ```
 
 在同一终端按项目开发流程启动这个构建。完成后用
-`Remove-Item Env:MAAPETIT_PROFILE_FRAMES` 关闭后续进程的录像。
+`Remove-Item Env:NEKOMAAPETIT_PROFILE_FRAMES` 关闭后续进程的录像。
 
 每个共享帧流订阅有独立目录，包含连续 JPEG 流 `frames.mjpg` 和索引
 `frames.tsv`。编码线程排空并关闭文件之前，索引名为 `frames.part`。

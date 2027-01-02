@@ -5,12 +5,12 @@ use log::info;
 use std::sync::Arc;
 use tauri::{Manager, State, WebviewWindow};
 
-use maapetit_app::prepare::DesktopStartupQueue;
-use maapetit_core::{self as runtime, MouseHotkeyBinding, SystemInfo, WebView2DirInfo};
-use maapetit_maa::{EventBus, FailureNotice, MaaState};
+use nekomaapetit_app::prepare::DesktopStartupQueue;
+use nekomaapetit_core::{self as runtime, MouseHotkeyBinding, SystemInfo, WebView2DirInfo};
+use nekomaapetit_maa::{EventBus, FailureNotice, MaaState};
 
 /// The desktop owns at most one serving task.
-type Web = std::sync::Mutex<Option<maapetit_web::ServerHandle>>;
+type Web = std::sync::Mutex<Option<nekomaapetit_web::ServerHandle>>;
 
 fn listener(state: &Web) -> Option<(u16, bool)> {
     state.lock().ok()?.as_ref()?.listener()
@@ -53,7 +53,7 @@ pub fn cleanup_before_exit(app_handle: &tauri::AppHandle) {
         }
     }
     if let Some(state) = app_handle.try_state::<Arc<MaaState>>() {
-        tauri::async_runtime::block_on(maapetit_app::shutdown(&state));
+        tauri::async_runtime::block_on(nekomaapetit_app::shutdown(&state));
     }
     runtime::cleanup_core_before_exit(
         app_handle
@@ -66,13 +66,13 @@ pub fn cleanup_before_exit(app_handle: &tauri::AppHandle) {
     super::minimap::shutdown(app_handle);
     // 服务停止后再放锁。等待遥测期间的新启动不应被转交给即将退出的旧进程。
     release_single_instance_lock(app_handle);
-    maapetit_telemetry::on_app_exit();
+    nekomaapetit_telemetry::on_app_exit();
 }
 
 /// 幂等释放单实例锁：普通退出与 `restart_app` 在 `cleanup_before_exit` 末尾调用；
 /// `restart_as_admin` 因已先拉起新进程并由 `--replace-pid` 交接，可在清理前提前放锁避免超时。
 fn release_single_instance_lock(app_handle: &tauri::AppHandle) {
-    if let Some(guard) = app_handle.try_state::<maapetit_core::single_instance::InstanceGuard>() {
+    if let Some(guard) = app_handle.try_state::<nekomaapetit_core::single_instance::InstanceGuard>() {
         guard.release();
     }
 }
@@ -87,7 +87,7 @@ pub fn restart_app(
 ) -> Result<(), String> {
     require_main_window(&window)?;
     if after_update == Some(true) {
-        maapetit_maa::verify_update_restart(&state)?;
+        nekomaapetit_maa::verify_update_restart(&state)?;
     }
     relaunch(&app_handle)
 }
@@ -98,7 +98,7 @@ pub(crate) fn relaunch(app_handle: &tauri::AppHandle) -> ! {
     // Windows 下传递当前 PID 给新进程做重启交接兜底（Unix 在多线程环境下不调用 set_var，且锁已同步释放）。
     #[cfg(windows)]
     std::env::set_var(
-        maapetit_core::single_instance::REPLACE_PID_ENV,
+        nekomaapetit_core::single_instance::REPLACE_PID_ENV,
         std::process::id().to_string(),
     );
     app_handle.restart();
@@ -124,7 +124,7 @@ pub fn restart_as_admin(
 
         let replace_params = format!(
             "--wait-for-host {} {}",
-            maapetit_core::single_instance::REPLACE_PID_ARG,
+            nekomaapetit_core::single_instance::REPLACE_PID_ARG,
             std::process::id()
         );
         let result = ShellExecuteEx(&SHELLEXECUTEINFO {
@@ -166,7 +166,7 @@ pub fn get_system_info(window: WebviewWindow) -> Result<SystemInfo, String> {
 }
 
 // ============================================================================
-// 薄 Tauri 命令封装（委托给 maapetit_core）
+// 薄 Tauri 命令封装（委托给 nekomaapetit_core）
 // ============================================================================
 
 #[tauri::command]
@@ -182,7 +182,7 @@ pub async fn run_and_wait(window: WebviewWindow, file_path: String) -> Result<i3
 #[tauri::command]
 pub fn is_process_running(window: WebviewWindow, program: String) -> Result<bool, String> {
     require_main_window(&window)?;
-    Ok(maapetit_platform::check_process_running(&program))
+    Ok(nekomaapetit_platform::check_process_running(&program))
 }
 
 #[tauri::command]
@@ -263,7 +263,7 @@ pub fn get_maa_library_failure(
 #[tauri::command]
 pub fn check_vcredist_missing(window: WebviewWindow) -> Result<bool, String> {
     require_main_window(&window)?;
-    Ok(maapetit_maa::check_vcredist_missing())
+    Ok(nekomaapetit_maa::check_vcredist_missing())
 }
 
 #[tauri::command]
@@ -396,14 +396,14 @@ pub fn get_web_server_port(window: WebviewWindow, web: State<'_, Web>) -> Result
 pub async fn get_web_server_info(
     window: WebviewWindow,
     web: State<'_, Web>,
-) -> Result<maapetit_web::WebServerInfo, String> {
+) -> Result<nekomaapetit_web::WebServerInfo, String> {
     require_main_window(&window)?;
     let (addr, public_origin, public_origin_source) = match web_snapshot(&web) {
         Some((port, lan, origin, source)) => (Some((port, lan)), origin, source),
         None => (None, None, "none"),
     };
     tauri::async_runtime::spawn_blocking(move || {
-        maapetit_web::web_server_info(addr, public_origin, public_origin_source)
+        nekomaapetit_web::web_server_info(addr, public_origin, public_origin_source)
     })
     .await
     .map_err(|e| e.to_string())
@@ -529,7 +529,7 @@ fn render_pairing_qr_data_url(url: &str) -> Result<String, String> {
 pub fn web_sessions(
     window: WebviewWindow,
     web: State<'_, Web>,
-) -> Result<maapetit_web::SessionSnapshot, String> {
+) -> Result<nekomaapetit_web::SessionSnapshot, String> {
     require_main_window(&window)?;
     Ok(web
         .lock()
@@ -558,15 +558,15 @@ mod tests {
     fn only_main_can_claim_and_begin_the_deferred_instance_once() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let data = tempfile::tempdir().unwrap();
-        let store = maapetit_config::AppConfigState::open(&root, data.path());
+        let store = nekomaapetit_config::AppConfigState::open(&root, data.path());
         let mut snapshot = store.snapshot();
         snapshot.value = std::sync::Arc::new(serde_json::json!({
             "instances": [
-                {"id":"mixed", "tasks":[{"id":"a","taskName":"__MXU_SLEEP__","enabled":true}]},
+                {"id":"mixed", "tasks":[{"id":"a","taskName":"__NEKO_SLEEP__","enabled":true}]},
                 {"id":"regular", "tasks":[{"id":"b","taskName":"claim_mail","enabled":true}]}
             ]
         }));
-        let load = |id: &str| maapetit_app::prepare::desktop_startup_queue(&store, &snapshot, id);
+        let load = |id: &str| nekomaapetit_app::prepare::desktop_startup_queue(&store, &snapshot, id);
         let mut native = Some("mixed".into());
         let startup = super::DesktopStartup::split(&mut native, load);
         assert!(native.is_none());

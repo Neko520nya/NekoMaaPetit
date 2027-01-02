@@ -1,5 +1,5 @@
 {
-  "entry": "MaaPetit_FootprintScan",
+  "entry": "NekoMaaPetit_FootprintScan",
   "params": {
     "scan_overlay": true,
     "session": "0123456789abcdef0123456789abcdef"

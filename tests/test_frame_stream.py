@@ -11,8 +11,8 @@ from uuid import uuid4
 import numpy as np
 import pytest
 
-from maapetit.agent import frame_stream as stream
-from maapetit.agent.frame_stream import ReadFrame, StreamStatus
+from nekomaapetit.agent import frame_stream as stream
+from nekomaapetit.agent.frame_stream import ReadFrame, StreamStatus
 
 
 def test_input_advances_watermark(monkeypatch):
@@ -74,7 +74,7 @@ def test_missing_subscription_uses_controller_and_propagates_task_error(monkeypa
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Win32 kernel events")
 def test_event_handoff_exclusive_reader_and_reconnect():
-    name = "Local\\MaaPetitFrames-v4-" + uuid4().hex
+    name = "Local\\NekoMaaPetitFrames-v4-" + uuid4().hex
     k = ctypes.WinDLL("kernel32", use_last_error=True)
     k.CreateEventW.restype = k.OpenEventW.restype = k.OpenMutexW.restype = (
         wintypes.HANDLE

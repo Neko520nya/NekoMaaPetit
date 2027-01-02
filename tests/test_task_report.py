@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.task_control import TaskStopped
 
 
 @pytest.fixture

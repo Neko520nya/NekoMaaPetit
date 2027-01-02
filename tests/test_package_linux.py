@@ -26,18 +26,18 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             stage = root / "stage"
             for name in (
                 "interface.json", "tasks/a.json", "options/a.json", "resource/pipeline/a.json",
-                "python/lib/python3.12/site-packages/maapetit/__init__.py",
+                "python/lib/python3.12/site-packages/nekomaapetit/__init__.py",
             ):
                 (stage / name).parent.mkdir(parents=True, exist_ok=True)
                 (stage / name).touch()
 
-            executable = root / "mxu"
+            executable = root / "neko"
             subprocess.run(
                 ["cc", "-g", "-x", "c", "-o", executable, "-"],
                 input=b"int main(void) { return 0; }\n", check=True,
             )
-            shutil.copy2(executable, root / "maapetitd")
-            library = root / "libmaapetit_inventory.so"
+            shutil.copy2(executable, root / "nekomaapetitd")
+            library = root / "libnekomaapetit_inventory.so"
             shutil.copy2(executable, library)
             original = executable.read_bytes()
             self.assertIn(b".debug_info\0", original)
@@ -54,7 +54,7 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             with tarfile.open(archive) as tar:
                 tar.extractall(unpacked, filter="data")
             manifest = json.loads((unpacked / "integrity-manifest.json").read_bytes())
-            for source, name in ((executable, "MaaPetit"), (root / "maapetitd", "maapetitd"), (library, library.name)):
+            for source, name in ((executable, "NekoMaaPetit"), (root / "nekomaapetitd", "nekomaapetitd"), (library, library.name)):
                 with self.subTest(name=name):
                     self.assertEqual(source.read_bytes(), original)
                     binary = unpacked / name
@@ -111,8 +111,8 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             (stage / "screenshots/fishing").mkdir(parents=True)
             (stage / "maafw").mkdir(parents=True)
 
-            (stage / "MaaPetit").write_bytes(b"elf")
-            (stage / "MaaPetit.sh").write_text(package_linux.LAUNCHER_SCRIPT, encoding="utf-8", newline="\n")
+            (stage / "NekoMaaPetit").write_bytes(b"elf")
+            (stage / "NekoMaaPetit.sh").write_text(package_linux.LAUNCHER_SCRIPT, encoding="utf-8", newline="\n")
             (stage / "interface.json").write_text('{"version": "0.2.5-beta.1"}', encoding="utf-8")
             (stage / "agent/main.py").write_text("print('ok')\n", encoding="utf-8")
             (stage / "agent/__pycache__/main.cpython-312.pyc").write_bytes(b"pyc")
@@ -126,10 +126,10 @@ class TestPackageLinuxHelpers(unittest.TestCase):
             rel_names = [p.relative_to(stage).as_posix() for p in entries]
             self.assertEqual(
                 rel_names,
-                ["MaaPetit", "MaaPetit.sh", "agent/main.py", "interface.json", "maafw/libMaaFramework.so"],
+                ["NekoMaaPetit", "NekoMaaPetit.sh", "agent/main.py", "interface.json", "maafw/libMaaFramework.so"],
             )
 
-            tar_path = root / "artifacts/MaaPetit-v0.2.5-beta.1-linux-x86_64.tar.gz"
+            tar_path = root / "artifacts/NekoMaaPetit-v0.2.5-beta.1-linux-x86_64.tar.gz"
             package_linux.write_tar_gz(tar_path, entries, stage)
             self.assertTrue(tar_path.is_file())
             with tarfile.open(tar_path, "r:gz") as tar:

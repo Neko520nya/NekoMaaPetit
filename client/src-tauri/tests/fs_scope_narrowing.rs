@@ -5,7 +5,7 @@
 //! `cargo:rustc-link-arg-tests=/MANIFEST:EMBED` embeds the Windows Common Controls v6
 //! manifest required by `tauri::tauri_build_context!()`.
 
-use mxu_lib::fs_scope_test_support::{authorize_slot, configure_scope, is_directory_authorized};
+use neko_lib::fs_scope_test_support::{authorize_slot, configure_scope, is_directory_authorized};
 use std::path::Path;
 use tauri_plugin_fs::FsExt;
 

@@ -217,7 +217,7 @@ class MainAndApiTests(unittest.TestCase):
             ]
             env = {
                 "GITHUB_EVENT_PATH": str(event_path),
-                "GITHUB_REPOSITORY": "architect9331/MaaPetit",
+                "GITHUB_REPOSITORY": "neko520nya/NekoMaaPetit",
                 "GITHUB_TOKEN": "token",
                 "GITHUB_STEP_SUMMARY": str(summary_path),
             }

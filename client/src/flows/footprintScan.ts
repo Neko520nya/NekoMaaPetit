@@ -5,9 +5,9 @@ import { createScanRun, type RunProgress } from '@/runs';
 export const useFootprintScan = create<RunProgress>(() => ({ busy: false, stopping: false, lines: [] }));
 
 const scan = createScanRun({
-  instanceId: 'maapetit-footprint-scan',
+  instanceId: 'nekomaapetit-footprint-scan',
   taskName: 'footprint_scan',
-  entry: 'MaaPetit_FootprintScan',
+  entry: 'NekoMaaPetit_FootprintScan',
   texts: 'footprints.scan',
   store: useFootprintScan,
   report: 'footprint-scan',

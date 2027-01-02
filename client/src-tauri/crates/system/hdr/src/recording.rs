@@ -33,9 +33,9 @@ fn counter() -> i64 {
 
 impl Recording {
     pub fn start(id: u64, size: (u32, u32)) -> Option<Self> {
-        let root = PathBuf::from(std::env::var_os("MAAPETIT_PROFILE_FRAMES")?);
+        let root = PathBuf::from(std::env::var_os("NEKOMAAPETIT_PROFILE_FRAMES")?);
         if !root.is_absolute() {
-            log::warn!("MAAPETIT_PROFILE_FRAMES requires an absolute directory");
+            log::warn!("NEKOMAAPETIT_PROFILE_FRAMES requires an absolute directory");
             return None;
         }
         let dir = root.join(format!("{}-{id:016x}", std::process::id()));

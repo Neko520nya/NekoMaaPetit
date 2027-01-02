@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation.bundle_stitcher import largest_valid_rect
-from maapetit.agent.navigation.seam_compositor import _apply_gain
+from nekomaapetit.agent.navigation.bundle_stitcher import largest_valid_rect
+from nekomaapetit.agent.navigation.seam_compositor import _apply_gain
 
 
 def test_flat_histogram_runs_do_not_change_maximum_area_or_break_ties():

@@ -2,8 +2,8 @@
 import cv2
 import numpy as np
 
-from maapetit.agent.footprints.l2.journal import Journal
-from maapetit.agent.layers.l1 import Command, Observation, Sent, TextHit
+from nekomaapetit.agent.footprints.l2.journal import Journal
+from nekomaapetit.agent.layers.l1 import Command, Observation, Sent, TextHit
 from tests.drawn_lists import Drawn
 
 LIST = "Journal"

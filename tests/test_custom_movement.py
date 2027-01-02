@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import Mock, call, patch
 
-from maapetit.agent.action import custom_movement
-from maapetit.agent.action.custom_movement import CustomMovementAction
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from nekomaapetit.agent.action import custom_movement
+from nekomaapetit.agent.action.custom_movement import CustomMovementAction
+from nekomaapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
 
 
 class MovementStepsTests(TestCase):
@@ -35,8 +35,8 @@ class MovementStepsTests(TestCase):
             ["pickup_hold", 0.65], ["left_tap", 0.08], ["left_hold", 2.5],
         ]})
         runtime.capture.return_value = np.zeros((720, 1280, 3), np.uint8)
-        with patch("maapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=10), \
-                patch("maapetit.agent.action.exit_turn.relative_camera") as move:
+        with patch("nekomaapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=10), \
+                patch("nekomaapetit.agent.action.exit_turn.relative_camera") as move:
             self.assertTrue(run_movement_steps(runtime, steps))
             self.assertEqual([c.args[1] for c in move.call_args_list], [-120] * 7 + [-60] + [120] * 3 + [90])
             runtime.reset_mock()
@@ -178,7 +178,7 @@ class CustomMovementActionTests(TestCase):
 
 
 def test_saved_precision_contract():
-    from maapetit.agent.action import movement_steps as steps
+    from nekomaapetit.agent.action import movement_steps as steps
 
     levels = json.loads((Path(__file__).parent / "fixtures/movement_precision.json").read_text("utf8"))
     for level, expected in levels.items():
@@ -201,7 +201,7 @@ def test_saved_precision_contract():
 
 
 def test_failed_or_interrupted_pitch_blocks_alignment_and_walking():
-    from maapetit.agent.action import movement_steps as steps
+    from nekomaapetit.agent.action import movement_steps as steps
 
     for reason in ("failed", "stopped", "expired"):
         runtime = Mock(stopped=False)

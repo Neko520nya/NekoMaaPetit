@@ -9,27 +9,27 @@ from typing import get_args
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.dish.l4.account import Account
-from maapetit.agent.cooking.free.l3.free_cook import FreeCookResult
-from maapetit.agent.cooking.ingredients.l3.ingredient_list import IngredientListMacros
-from maapetit.agent.cooking.names import MaterialIndex
-from maapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
-from maapetit.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, TabReading
-from maapetit.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, scan_inventory
-from maapetit.agent.cooking.recipes.l4.recipe_scan import RecipeReport, scan_recipes
-from maapetit.agent.cooking.stock.ledger import stock_time
-from maapetit.agent.cooking.stock.units import Used
-from maapetit.agent.cooking.stove.l3.cook import CookRun
-from maapetit.agent.layers.l3.coverage import Part, Whole
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.layers.l4.task_report import run_task
-from maapetit.agent.shared import account_files
-from maapetit.agent.shared.backpack_record import backpack_path
-from maapetit.agent.shared.current_account import AccountUnknown, GameAccount, RunAccount, Unread
-from maapetit.agent.shared.l4.reading import AccountReport, KeptReport
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.cooking import record
+from nekomaapetit.agent.cooking.dish.l4.account import Account
+from nekomaapetit.agent.cooking.free.l3.free_cook import FreeCookResult
+from nekomaapetit.agent.cooking.ingredients.l3.ingredient_list import IngredientListMacros
+from nekomaapetit.agent.cooking.names import MaterialIndex
+from nekomaapetit.agent.cooking.plans.l4.auto_cook import auto_cook_task
+from nekomaapetit.agent.cooking.recipes.l3.recipe_list import RECIPE_TABS, TabReading
+from nekomaapetit.agent.cooking.ingredients.l4.inventory_scan import InventoryReport, scan_inventory
+from nekomaapetit.agent.cooking.recipes.l4.recipe_scan import RecipeReport, scan_recipes
+from nekomaapetit.agent.cooking.stock.ledger import stock_time
+from nekomaapetit.agent.cooking.stock.units import Used
+from nekomaapetit.agent.cooking.stove.l3.cook import CookRun
+from nekomaapetit.agent.layers.l3.coverage import Part, Whole
+from nekomaapetit.agent.layers.l3.failure import MacroFailed
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.layers.l4.task_report import run_task
+from nekomaapetit.agent.shared import account_files
+from nekomaapetit.agent.shared.backpack_record import backpack_path
+from nekomaapetit.agent.shared.current_account import AccountUnknown, GameAccount, RunAccount, Unread
+from nekomaapetit.agent.shared.l4.reading import AccountReport, KeptReport
+from nekomaapetit.agent.task_control import TaskStopped
 from tests.backpack_file import put_stock
 from tests.cooking_stock_parts import survey
 from tests.test_cooking_inventory_scan import FakeList, distinct_rows
@@ -49,7 +49,7 @@ def reads(*uids):
 @pytest.fixture
 def two_accounts(tmp_path, monkeypatch):
     """The client treats the first one as current. It has learned the fish soup and has fish, the other one nothing."""
-    monkeypatch.setattr("maapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
+    monkeypatch.setattr("nekomaapetit.agent.shared.account_files._root", lambda root=None: tmp_path)
     for key in (FIRST, OTHER):
         put_stock(key, {GRASS_CARP: [9, 0, 0], SALMON: [9, 0, 0]})
     record.mark_unlocked(FIRST, [FISH_SOUP], explored=True)

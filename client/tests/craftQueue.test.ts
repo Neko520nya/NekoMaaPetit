@@ -304,7 +304,7 @@ describe('a run', () => {
     ];
     mocks.apiGet.mockImplementation(async () => (reports.length > 1 ? reports.shift() : reports[0]));
     mocks.runWorkbenchTask.mockImplementation(async (run: Run) => {
-      expect(run).toMatchObject({ entry: 'MaaPetit_CraftQueue', params: { queue: [{ id: chair, name: '灿烂月亮椅', count: 3 }, { id: sofa, name: '灿烂星双人椅', count: 1 }] } });
+      expect(run).toMatchObject({ entry: 'NekoMaaPetit_CraftQueue', params: { queue: [{ id: chair, name: '灿烂月亮椅', count: 3 }, { id: sofa, name: '灿烂星双人椅', count: 1 }] } });
       expect(run.params.session).toMatch(/^[a-f0-9]{32}$/);
       await run.onSubmit!('run-1');
       await run.poll!();
@@ -383,7 +383,7 @@ describe('a run', () => {
     mocks.apiGet.mockImplementation(() => new Promise((resolve) => { answers.push(resolve); }));
     const report = (made: number, status: string) => ({ status, lines: [`made ${made}`], queue: [line(chair, made, 3, 'working')] });
     mocks.runWorkbenchTask.mockImplementation(async (run: Run) => {
-      expect(run).toMatchObject({ instanceId: 'maapetit-craft-queue', taskName: 'craft_queue', label: 'craftQueue.task', allowWeb: true, pollIntervalMs: 750 });
+      expect(run).toMatchObject({ instanceId: 'nekomaapetit-craft-queue', taskName: 'craft_queue', label: 'craftQueue.task', allowWeb: true, pollIntervalMs: 750 });
       await run.onSubmit!('run-1');
       const asked = [run.poll!(), run.poll!()];
       expect(answers).toHaveLength(1);

@@ -1,6 +1,6 @@
 {
-  "MaaPetit_MusicPlay": {
+  "NekoMaaPetit_MusicPlay": {
     "action": "Custom",
-    "custom_action": "maapetit.music_play"
+    "custom_action": "nekomaapetit.music_play"
   }
 }

@@ -4,7 +4,7 @@ from itertools import pairwise
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import _panorama_planar as grid
+from nekomaapetit.agent.navigation import _panorama_planar as grid
 
 
 @pytest.mark.parametrize("delta", [0, 13, 24])

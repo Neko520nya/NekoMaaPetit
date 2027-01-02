@@ -7,10 +7,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import building_movement as building
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.action import building_movement as building
+from nekomaapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.img_types import OCRHit
 
 
 def test_travel_contract():
@@ -43,7 +43,7 @@ def test_wrong_prompt_and_timeout():
     runtime.ocr.return_value = [hit("离开房间")]
     assert not run_movement_steps(runtime, (("enter_building", 0),))
     runtime.press_key.assert_not_called()
-    with patch("maapetit.agent.action.building_movement.monotonic", side_effect=[0, 1, 27]):
+    with patch("nekomaapetit.agent.action.building_movement.monotonic", side_effect=[0, 1, 27]):
         assert not run_movement_steps(runtime, (("exit_building", 0), ("right", 1)))
     runtime.hold_key.assert_not_called()
 
@@ -233,9 +233,9 @@ def test_anchor_waits_for_exit_then_turns(saved, ppd):
 
     runtime.ui.is_main_hud.side_effect = world
     route = parse_movement_steps({"movements": [["neighbor_anchor", "绵朵莉"], ["forward", "1"]]})
-    with patch("maapetit.agent.action.movement_steps.travel_to_room", return_value=True) as travel, \
-            patch("maapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=saved), \
-            patch("maapetit.agent.action.movement_steps.turn_from_exit",
+    with patch("nekomaapetit.agent.action.movement_steps.travel_to_room", return_value=True) as travel, \
+            patch("nekomaapetit.agent.action.movement_steps._load_saved_yaw_px_per_deg", return_value=saved), \
+            patch("nekomaapetit.agent.action.movement_steps.turn_from_exit",
                   side_effect=lambda *args, **kw: events.append("turn") or True) as rotate:
         assert run_movement_steps(runtime, route)
     assert travel.call_args.args[1] == "绵朵莉"
@@ -253,9 +253,9 @@ def test_failed_anchor_does_not_turn_or_continue(failure):
     def expired():
         return failure == "cancel" and "S down" in events
 
-    with patch("maapetit.agent.action.movement_steps.travel_to_room", return_value=failure != "visit"), \
+    with patch("nekomaapetit.agent.action.movement_steps.travel_to_room", return_value=failure != "visit"), \
             patch.object(building, "monotonic", side_effect=times), \
-            patch("maapetit.agent.action.movement_steps.turn_from_exit") as rotate:
+            patch("nekomaapetit.agent.action.movement_steps.turn_from_exit") as rotate:
         assert not run_movement_steps(runtime, (("neighbor_anchor", "any"), ("left", 1)), expired=expired)
     assert events == ([] if failure == "visit" else ["S down", "S up"] + (["interact"] if failure == "loading" else []))
     rotate.assert_not_called()
@@ -272,7 +272,7 @@ def test_exit_in_range_does_not_back_up():
 
 def test_plain_visit_stays_inside():
     runtime, events = _anchor_runtime()
-    with patch("maapetit.agent.action.movement_steps.travel_to_room", return_value=True):
+    with patch("nekomaapetit.agent.action.movement_steps.travel_to_room", return_value=True):
         assert run_movement_steps(runtime, (("neighbor_room", "any"),))
     assert events == []
 

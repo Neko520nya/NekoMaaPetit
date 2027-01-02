@@ -16,17 +16,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent import account_state, file_io, fishing_stats, harvest_stats, redeem_codes
-from maapetit.agent.cooking import groups, record
-from maapetit.agent.cooking.plans.l4.auto_cook import Account
-from maapetit.agent.cooking.stove.l3.stove import Used
-from maapetit.agent.file_io import RecordError
-from maapetit.agent.orchard import Point, Tree, ledger as orchard
-from maapetit.agent.shared import account_files, marks
+from nekomaapetit.agent import account_state, file_io, fishing_stats, harvest_stats, redeem_codes
+from nekomaapetit.agent.cooking import groups, record
+from nekomaapetit.agent.cooking.plans.l4.auto_cook import Account
+from nekomaapetit.agent.cooking.stove.l3.stove import Used
+from nekomaapetit.agent.file_io import RecordError
+from nekomaapetit.agent.orchard import Point, Tree, ledger as orchard
+from nekomaapetit.agent.shared import account_files, marks
 from tests._fake_msvcrt import FakeMsvcrt
 from tests.backpack_file import put_stock
 
-AGENT = Path(__file__).parents[1] / "src" / "maapetit" / "agent"
+AGENT = Path(__file__).parents[1] / "src" / "nekomaapetit" / "agent"
 UID = "100000001"
 KEY = f"CN:{UID}"
 

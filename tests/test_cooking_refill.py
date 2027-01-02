@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking.dish.l4.cooker import NotCooked
-from maapetit.agent.cooking.stock import refill
-from maapetit.agent.cooking.stock.ledger import Badge
-from maapetit.agent.cooking.stock.units import StackKey
-from maapetit.agent.cooking.stove.l3.cook import CookOrder, CookRules, CookRun
-from maapetit.agent.cooking.stove.l4.stove import Stove
-from maapetit.agent.layers.l3.coverage import Part, Whole
+from nekomaapetit.agent.cooking.dish.l4.cooker import NotCooked
+from nekomaapetit.agent.cooking.stock import refill
+from nekomaapetit.agent.cooking.stock.ledger import Badge
+from nekomaapetit.agent.cooking.stock.units import StackKey
+from nekomaapetit.agent.cooking.stove.l3.cook import CookOrder, CookRules, CookRun
+from nekomaapetit.agent.cooking.stove.l4.stove import Stove
+from nekomaapetit.agent.layers.l3.coverage import Part, Whole
 from tests.cooking_stock_parts import found, slot_choice, stacks, survey
 from tests.cooking_task_parts import FakeAccount
 

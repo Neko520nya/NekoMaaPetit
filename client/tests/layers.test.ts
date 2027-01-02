@@ -24,7 +24,7 @@ import { report } from './report';
  * Store or Record, and in hooks. All its other files only calculate, from what they are handed, as `catalog` does.
  *
  * Every task goes through `runs`, so it knows nobody's record. What a task has read is put into one by its flow, or by the host
- * (`maapetit-account/src/scan_reports.rs`). In the end `runs` says for whom it was, and the open pages read their records again by themselves.
+ * (`nekomaapetit-account/src/scan_reports.rs`). In the end `runs` says for whom it was, and the open pages read their records again by themselves.
  *
  * Where a new file goes is asked in `docs/zh-cn/develop/layered-framework.md`. Of a wrong answer this test sees four things. Three
  * are in a folder that sorts by kind: a file whose name says that it is about these pages and that has to do with their files,
@@ -89,7 +89,7 @@ const OWNERS: {
     word: /\b(?:localStorage|sessionStorage|indexedDB)\b/ },
   // They are in the record of each account since then, and nobody keeps these lists up any more
   { certain: true, decides: 'what becomes of the marks from before each account had its own', files: ['records/marks/oldMarksStore.ts'],
-    word: /\bmaapetit-(?:(?:creature|crop|flower|furniture|clothing)-owned|neighbor-met|starsea-(?:visited|chest))-v1\b/ },
+    word: /\bnekomaapetit-(?:(?:creature|crop|flower|furniture|clothing)-owned|neighbor-met|starsea-(?:visited|chest))-v1\b/ },
   { certain: true, decides: 'how many there are of a thing', word: /\bHost(?:Inventory|Item|Level)\b/, files: ['records/inventory/inventory.ts'] },
   // Two changes sent by themselves can be saved the wrong way round
   { certain: true, decides: 'how a change to a record is sent to the host, and in which order (`createAccountRecordStore`, or `createHostRecord` for what is no account\'s)',
@@ -649,7 +649,7 @@ describe('client layers', () => {
     const refusing = (file: string, source: string) => secondAnswers(new Map([...tidy, [file, source]])).certain;
     expect(refusing('records/kinds/kinds.ts', "import type { HostInventory } from '@/records/inventory';\nexport const sum = ({ items }: HostInventory) => Object.values(items).length;")).toHaveLength(1);
     expect(refusing('records/kinds/kinds.ts', "import { heldCount, type Inventory } from '@/records/inventory';\nexport const some = (inventory: Inventory | null) => heldCount(inventory, '1').known > 0;")).toEqual([]);
-    expect(refusing('records/catchPlan/catchPlanStore.ts', "import { savedText } from '@/records/device';\nexport const caught = () => new Set(JSON.parse(savedText('maapetit-creature-owned-v1') ?? '[]'));")[0]).toContain('decided in records/marks/oldMarksStore.ts');
+    expect(refusing('records/catchPlan/catchPlanStore.ts', "import { savedText } from '@/records/device';\nexport const caught = () => new Set(JSON.parse(savedText('nekomaapetit-creature-owned-v1') ?? '[]'));")[0]).toContain('decided in records/marks/oldMarksStore.ts');
     expect(refusing('records/catchPlan/catchPlanStore.ts', "import { creatureHandbook } from '@/catalog/handbookCreatures';\nimport { useMarks } from '@/records/marks/store';\nexport const useCaught = () => useMarks(creatureHandbook);")).toEqual([]);
     expect(refusing('records/wishWatch/wishWatchStore.ts', "watchJournal('account-record-changed', () => void read());")).toHaveLength(1);
     expect(refusing('records/umbrellas/umbrellaStore.ts', "watchJournal('umbrellas-changed', () => void read());")).toEqual([]);
@@ -696,8 +696,8 @@ describe('client layers', () => {
     expect(adding('features/cooking/note.ts', '// not localStorage')).toEqual([]);
     // The control of an option keeps nothing either: the option has its place in the queue, and what goes beyond that has one in `records`. What it asks the host is reported
     const control = (source: string) => secondAnswers(new Map([...tidy, ['components/options/LastCastPicker.tsx', source]]));
-    expect(control("export const last = () => localStorage.getItem('maapetit-last-cast-v1');").certain[0]).toContain('LastCastPicker.tsx: what is kept on this device goes to records/');
-    expect(control("import { savedText } from '@/records/device';\nexport const last = () => savedText('maapetit-last-cast-v1');").certain).toHaveLength(1);
+    expect(control("export const last = () => localStorage.getItem('nekomaapetit-last-cast-v1');").certain[0]).toContain('LastCastPicker.tsx: what is kept on this device goes to records/');
+    expect(control("import { savedText } from '@/records/device';\nexport const last = () => savedText('nekomaapetit-last-cast-v1');").certain).toHaveLength(1);
     expect(control("import { apiPost } from '@/services/hostClient';\nexport const forget = () => apiPost('/fishing/last-cast/reset', {});"))
       .toEqual({ certain: [], likely: ['components/options/LastCastPicker.tsx: what the host is asked for goes to records/ or services/'] });
     expect(control("import { useCookingRecordStore } from '@/records/cooking/store';\nexport const Picker = ({ value, onChange }: FieldControlProps) => <RecipeList picked={value} onPick={onChange} />;"))
@@ -706,9 +706,9 @@ describe('client layers', () => {
     expect(adding('components/items/Photo.tsx', "import { getApiBase } from '@/utils/hostClient';\nexport const url = (id) => `${getApiBase()}/background-image?name=${id}`;")).toEqual([]);
     expect(adding('components/items/Photo.tsx', "import { getApiBase, query } from '@/utils/hostClient';")).toHaveLength(1);
     // Under a key of its own a flow finds its last run again also where that one has not started, and the next flow does it once more in its own way
-    expect(refusing('flows/giveGifts.ts', "import { saveText } from '@/records/device';\nexport const begin = (session) => saveText('maapetit-gifts-session-v1', session);")[0]).toContain('goes to records/');
-    expect(refusing('flows/giveGifts.ts', "const run = createReportRun({ read: reportReader('gifts'), lastKey: 'maapetit-gifts-session-v1' });\nexport const again = () => run.last();")).toEqual([]);
-    expect(refusing('features/neighbors/GiftDays.tsx', "import { createDeviceRecord } from '@/records/device';\nconst days = createDeviceRecord('maapetit-gift-days-v1', { read: Number });")).toHaveLength(1);
+    expect(refusing('flows/giveGifts.ts', "import { saveText } from '@/records/device';\nexport const begin = (session) => saveText('nekomaapetit-gifts-session-v1', session);")[0]).toContain('goes to records/');
+    expect(refusing('flows/giveGifts.ts', "const run = createReportRun({ read: reportReader('gifts'), lastKey: 'nekomaapetit-gifts-session-v1' });\nexport const again = () => run.last();")).toEqual([]);
+    expect(refusing('features/neighbors/GiftDays.tsx', "import { createDeviceRecord } from '@/records/device';\nconst days = createDeviceRecord('nekomaapetit-gift-days-v1', { read: Number });")).toHaveLength(1);
     expect(refusing('features/neighbors/GiftDays.tsx', "import { useDeviceRecord } from '@/records/device';\nimport { giftPlanOptions } from '@/records/giftPlan/store';\nconst { days } = useDeviceRecord(giftPlanOptions);")).toEqual([]);
     expect(adding('records/lastTab/lastTab.ts', "export const tab = () => localStorage.getItem('tab');")[0]).toContain('createDeviceRecord');
     expect(adding('runs/lastRun.ts', "export const keep = (session) => localStorage.setItem('last', session);")).toHaveLength(1);
@@ -944,7 +944,7 @@ describe('client layers', () => {
     expect(adding('export function enough({ stock, recipe }: { stock?: Stock; recipe: Recipe }) {}')).toHaveLength(1);
     expect(adding('export const ripe = (planted: ReadonlyMap<string, Date>) => [];')).toHaveLength(1);
     expect(adding('export interface Score { planted: number }')).toEqual([]);
-    expect(adding("// owned: by the player\nexport const birdHandbook = { marksKey: 'maapetit-bird-owned-v1' };")).toEqual([]);
+    expect(adding("// owned: by the player\nexport const birdHandbook = { marksKey: 'nekomaapetit-bird-owned-v1' };")).toEqual([]);
     expect(adding("export const LISTS = { shop: 'shop_items', wanted: 'wanted_items' };")).toEqual([]);
   });
 

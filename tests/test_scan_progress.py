@@ -7,10 +7,10 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent.layers.l1.overlay import _thumbnails, guarded
-from maapetit.agent.layers.l3.failure import MacroFailed
-from maapetit.agent.shared.l4.scan_progress import scan_progress
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.layers.l1.overlay import _thumbnails, guarded
+from nekomaapetit.agent.layers.l3.failure import MacroFailed
+from nekomaapetit.agent.shared.l4.scan_progress import scan_progress
+from nekomaapetit.agent.task_control import TaskStopped
 
 
 def test_hidden_scans_never_open_a_window_or_consult_a_clock():
@@ -76,7 +76,7 @@ def test_invalid_crop_does_not_drop_other_pictures_and_focus_loss_hides_the_wind
 
 @pytest.mark.parametrize("width,height", [(1280, 720), (1440, 900), (1920, 1080), (2560, 1600), (3440, 1440)])
 def test_six_previews_fit_a_single_row(width, height):
-    from maapetit.agent.layers.l1.overlay import GAP, MAX_PICTURES, PADDING, _thumbnail_side
+    from nekomaapetit.agent.layers.l1.overlay import GAP, MAX_PICTURES, PADDING, _thumbnail_side
 
     panel = min(round(width * .31), 480)
     side = _thumbnail_side(panel, max(15, min(27, round(height * .023))))

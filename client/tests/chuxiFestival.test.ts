@@ -111,7 +111,7 @@ describe('Chuxi Direction M-A accent preset & visibility', () => {
   });
 });
 
-describe('Per-page Chuxi surprises across all 18 MaaPetit pages', () => {
+describe('Per-page Chuxi surprises across all 18 NekoMaaPetit pages', () => {
   const allPages = Object.keys(PAGES) as PageView[];
 
   it('defines bespoke Chuxi badge, title, and 3 blessings for every single page in all 6 languages', () => {

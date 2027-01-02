@@ -1,4 +1,4 @@
-"""The backpack scan (``maapetit.next.bag_scan``), from the parameters to the report.
+"""The backpack scan (``nekomaapetit.next.bag_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the backpack's curved grid, answers keys,
 clicks, drags and the wheel, and "reads" text it knows is there. The items are made up; how well
@@ -18,37 +18,37 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.album import pictures as album_pictures
-from maapetit.agent.album.pictures import album_picture
-from maapetit.agent.shared import backpack_grid as bag_grid
-from maapetit.agent.shared.backpack_grid import BackpackCells
-from maapetit.agent.shared.backpack_tabs import BACKPACK_TABS, PAGE_ROI, TITLE_ROI
-from maapetit.agent.shared.l2 import backpack_panel as backpack
-from maapetit.agent.backpack.l2.backpack import BackpackVision
-from maapetit.agent.backpack.l3.backpack import BackpackMacros
-from maapetit.agent.backpack.l4 import backpack_scan as bag_scan
-from maapetit.agent.backpack.l4.backpack_scan import BackpackPlan, backpack_scan_task
-from maapetit.agent.backpack.names import BackpackNames
-from maapetit.agent.game_view import GameViewport, hud_roi
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.layers.l1 import Observation
-from maapetit.agent.layers.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.layers.l2.closed_loop import DetectionFailed
-from maapetit.agent.layers.l2.paging import Join, JoinedRows, Move, Sign
-from maapetit.agent.layers.l3.coverage import SEEN, Walk
-from maapetit.agent.layers.l4 import task_report
-from maapetit.agent.shared import current_account, item_cell, item_lists, item_names, item_pictures, kept_pictures
-from maapetit.agent.shared.item_icons import DISH_ATLAS, INGREDIENT_ATLAS, icon_atlas
-from maapetit.agent.shared.item_lists import NEIGHBOR_VERSION, ListedItems, backpack_goods
-from maapetit.agent.shared.item_matching import ItemMatcher, Look
-from maapetit.agent.shared.item_pictures import DISC_COLOURS, EARED_WHITE, cell_picture, icon_picture
-from maapetit.agent.shared.kept_pictures import load_pictures, save_pictures
-from maapetit.agent.shared.seen_cells import SeenCells
-from maapetit.agent.shared.world_hud import NAMES_ROI
-from maapetit.agent.stats_accounts import compute_uid_ocr_roi
-from maapetit.agent.task_control import TaskStopped
-from maapetit.agent.vision import read_image
-from maapetit.agent.zh_text import normalize_zh_ocr
+from nekomaapetit.agent.album import pictures as album_pictures
+from nekomaapetit.agent.album.pictures import album_picture
+from nekomaapetit.agent.shared import backpack_grid as bag_grid
+from nekomaapetit.agent.shared.backpack_grid import BackpackCells
+from nekomaapetit.agent.shared.backpack_tabs import BACKPACK_TABS, PAGE_ROI, TITLE_ROI
+from nekomaapetit.agent.shared.l2 import backpack_panel as backpack
+from nekomaapetit.agent.backpack.l2.backpack import BackpackVision
+from nekomaapetit.agent.backpack.l3.backpack import BackpackMacros
+from nekomaapetit.agent.backpack.l4 import backpack_scan as bag_scan
+from nekomaapetit.agent.backpack.l4.backpack_scan import BackpackPlan, backpack_scan_task
+from nekomaapetit.agent.backpack.names import BackpackNames
+from nekomaapetit.agent.game_view import GameViewport, hud_roi
+from nekomaapetit.agent.img_types import OCRHit
+from nekomaapetit.agent.layers.l1 import Observation
+from nekomaapetit.agent.layers.l1.runtime_adapter import RuntimeOps
+from nekomaapetit.agent.layers.l2.closed_loop import DetectionFailed
+from nekomaapetit.agent.layers.l2.paging import Join, JoinedRows, Move, Sign
+from nekomaapetit.agent.layers.l3.coverage import SEEN, Walk
+from nekomaapetit.agent.layers.l4 import task_report
+from nekomaapetit.agent.shared import current_account, item_cell, item_lists, item_names, item_pictures, kept_pictures
+from nekomaapetit.agent.shared.item_icons import DISH_ATLAS, INGREDIENT_ATLAS, icon_atlas
+from nekomaapetit.agent.shared.item_lists import NEIGHBOR_VERSION, ListedItems, backpack_goods
+from nekomaapetit.agent.shared.item_matching import ItemMatcher, Look
+from nekomaapetit.agent.shared.item_pictures import DISC_COLOURS, EARED_WHITE, cell_picture, icon_picture
+from nekomaapetit.agent.shared.kept_pictures import load_pictures, save_pictures
+from nekomaapetit.agent.shared.seen_cells import SeenCells
+from nekomaapetit.agent.shared.world_hud import NAMES_ROI
+from nekomaapetit.agent.stats_accounts import compute_uid_ocr_roi
+from nekomaapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.vision import read_image
+from nekomaapetit.agent.zh_text import normalize_zh_ocr
 from tests.blank import blank
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -594,7 +594,7 @@ def test_a_uid_of_another_account_that_reads_only_once_is_not_ignored(kept, monk
 
 
 def test_an_account_is_certain_when_active_or_the_only_one(tmp_path):
-    from maapetit.agent.shared.current_account import certain_account_key, default_account_key
+    from nekomaapetit.agent.shared.current_account import certain_account_key, default_account_key
     assert certain_account_key(tmp_path) == "default"
     folder = tmp_path / "config" / "backpack" / "CN"
     folder.mkdir(parents=True)
@@ -1736,7 +1736,7 @@ def test_icons_come_from_the_pack_and_what_it_lacks_from_the_client(tmp_path):
 
 
 def test_icons_are_looked_for_where_the_client_keeps_its_data(tmp_path, monkeypatch):
-    monkeypatch.setenv("MAAPETIT_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("NEKOMAAPETIT_DATA_DIR", str(tmp_path))
     installed = tmp_path / "cache/resource-packs/living-icons.npz"
     single = tmp_path / "cache/aggregator/icons/肤色 #2.png"
     for path in (installed, single):
@@ -1845,7 +1845,7 @@ def test_recheck_only_uses_unambiguous_creature_views_and_respects_opt_out():
     plan = {"session": SESSION, "tabs": ["creatures"]}
     assert BackpackPlan.parse(plan).multi_frame
     assert not BackpackPlan.parse({**plan, "multi_frame": False}).multi_frame
-    from maapetit.agent.shared.item_matching import Match
+    from nekomaapetit.agent.shared.item_matching import Match
     from unittest.mock import Mock
 
     items = goods(GOODS)["creatures"]
@@ -1959,7 +1959,7 @@ def test_four_different_unread_cards_stop_opening_across_pages(kept):
 
 
 def test_bad_join_does_not_publish_a_partial_tab_as_a_new_scan(kept, monkeypatch):
-    from maapetit.agent.layers.l2.paging import Gap
+    from nekomaapetit.agent.layers.l2.paging import Gap
 
     def gap(*args):
         raise Gap("测试拼接失败")
@@ -2031,7 +2031,7 @@ def test_stop_midway_through_inline_cards_keeps_only_tabs_already_read(kept):
 
 
 def test_creature_rechecks_wait_for_overlap_or_return_to_a_missed_card(kept, monkeypatch):
-    from maapetit.agent.shared.item_matching import Match
+    from nekomaapetit.agent.shared.item_matching import Match
 
     seeds = [i for i in range(100) if quality_of(i) != item_pictures.SHIMMER][:70]
     first, overlapping = seeds[0], seeds[20]
@@ -2107,7 +2107,7 @@ def test_an_already_selected_stack_with_the_same_art_but_different_digits_is_not
 
 
 def test_overlapping_cells_emit_only_one_name_result_per_position(kept, monkeypatch):
-    import maapetit.agent.backpack.names as naming
+    import nekomaapetit.agent.backpack.names as naming
 
     seeds = [i for i in range(80) if quality_of(i) != item_pictures.SHIMMER][:52]
     game = Bag({"种植及材料": [(i, 2) for i in seeds]})

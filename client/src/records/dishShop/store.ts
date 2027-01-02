@@ -10,7 +10,7 @@ export interface DishDraft {
   edits: ReadonlyMap<string, number>;
 }
 
-const DISH_SETTINGS = 'maapetit.dishShop';
+const DISH_SETTINGS = 'nekomaapetit.dishShop';
 
 export function restoreDraft(initial: DishDraft, food: DishScan | null) {
   const draft = { ...initial };

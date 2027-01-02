@@ -26,7 +26,7 @@ export function MovementStepFiles({ steps, disabled, invalid, save }: {
         if (!parsed) toast.error(t('movementSteps.badFile'));
         else setPending(parsed);
       } else {
-        await exportTextFile('MaaPetit-steps', JSON.stringify(steps, null, 2), 'json');
+        await exportTextFile('NekoMaaPetit-steps', JSON.stringify(steps, null, 2), 'json');
       }
     } catch {
       toast.error(t(read ? 'movementSteps.badFile' : 'preset.exportFileFailed'));

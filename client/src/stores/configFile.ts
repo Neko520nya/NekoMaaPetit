@@ -1,8 +1,8 @@
 import type { ConfigEvent } from '@/types/configEvent';
 import type { OpenConfigResponse, SaveConfigResult } from '@/utils/lockedSecrets';
 import { apiPost, command, commitConfig, importHostConfig, query } from '@/utils/hostClient';
-import type { MxuConfig } from '@/types/config';
-import { defaultConfig, isValidMxuConfig } from '@/types/config';
+import type { NekoConfig } from '@/types/config';
+import { defaultConfig, isValidNekoConfig } from '@/types/config';
 import { loggers } from '@/utils/logger';
 import { parseJsonc, parseJsoncStrict } from '@/utils/jsonc';
 import { joinPath, isTauri, getCacheDir } from '@/utils/paths';
@@ -45,7 +45,7 @@ function acceptSnapshot(snapshot: OpenConfigResponse & { revision: number }) {
 
 
 /** Shared by regular saves and the page-unload beacon. */
-export function configChange(config: MxuConfig) {
+export function configChange(config: NekoConfig) {
   client ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   return { revision, config, change: client + ':' + (++sequence).toString(16) };
 }
@@ -197,7 +197,7 @@ function isCorruptContent(content: string): boolean {
 
 /** 生成配置文件名 */
 function getConfigFileName(projectName?: string): string {
-  return projectName ? `mxu-${projectName}.json` : 'mxu.json';
+  return projectName ? `neko-${projectName}.json` : 'neko.json';
 }
 
 /** 获取配置文件完整路径（同步版本，用于已知 dataPath 的场景） */
@@ -226,8 +226,8 @@ export async function loadConfig(basePath: string, projectName?: string, options
         const contentType = response.headers.get('content-type');
         if (contentType?.includes('application/json')) {
           const content = await response.text();
-          const config = parseJsonc<MxuConfig>(content, fetchPath);
-          if (isValidMxuConfig(config)) {
+          const config = parseJsonc<NekoConfig>(content, fetchPath);
+          if (isValidNekoConfig(config)) {
             log.info('配置加载成功（浏览器环境静态文件）');
             return { config, lockedSecrets: [] };
           }
@@ -249,7 +249,7 @@ export async function loadConfig(basePath: string, projectName?: string, options
  */
 export function saveConfig(
   basePath: string,
-  config: MxuConfig,
+  config: NekoConfig,
   projectName?: string,
 ): Promise<SaveConfigResult> {
   const queueKey = isTauri()
@@ -270,7 +270,7 @@ export function saveConfig(
 
 async function saveConfigInternal(
   _basePath: string,
-  config: MxuConfig,
+  config: NekoConfig,
   projectName?: string,
 ): Promise<SaveConfigResult> {
   try {
@@ -314,7 +314,7 @@ async function saveConfigInternal(
         return { ok: false };
       }
       try {
-        localStorage.setItem(projectName ? `mxu-config-${projectName}` : 'mxu-config', JSON.stringify(config));
+        localStorage.setItem(projectName ? `neko-config-${projectName}` : 'neko-config', JSON.stringify(config));
         return { ok: true };
       } catch { return { ok: false }; }
     }
@@ -326,14 +326,14 @@ async function saveConfigInternal(
  * 浏览器环境下从 localStorage 加载配置
  * @param projectName 项目名称（来自 interface.json 的 name 字段）
  */
-export function loadConfigFromStorage(projectName?: string): MxuConfig | null {
+export function loadConfigFromStorage(projectName?: string): NekoConfig | null {
   if (isTauri()) return null;
 
   try {
-    const storageKey = projectName ? `mxu-config-${projectName}` : 'mxu-config';
+    const storageKey = projectName ? `neko-config-${projectName}` : 'neko-config';
     const stored = localStorage.getItem(storageKey);
     if (stored) {
-      return JSON.parse(stored) as MxuConfig;
+      return JSON.parse(stored) as NekoConfig;
     }
   } catch {
     // ignore
@@ -381,7 +381,7 @@ interface BackupEntry {
   time: Date;
 }
 
-/** 备份文件名前缀，例如 mxu-MaaEnd- */
+/** 备份文件名前缀，例如 neko-MaaEnd- */
 function getBackupPrefix(projectName?: string): string {
   return `${getConfigFileName(projectName).replace(/\.json$/, '')}-`;
 }
@@ -489,19 +489,19 @@ export async function backupConfigBeforeUpdate(
 
 /** The host applies the portable subset, then broadcasts the new snapshot revision. */
 export async function importConfiguration(config: unknown): Promise<void> {
-  if (!isValidMxuConfig(config)) throw new Error('Invalid MaaPetit configuration');
+  if (!isValidNekoConfig(config)) throw new Error('Invalid NekoMaaPetit configuration');
   await importHostConfig({ revision, config });
 }
 
 async function fetchSnapshot() {
   const snapshot = await query<OpenConfigResponse & { revision: number }>('read_config', '/config');
-  if (!isValidMxuConfig(snapshot.config)) throw new Error('Invalid host configuration');
+  if (!isValidNekoConfig(snapshot.config)) throw new Error('Invalid host configuration');
   if (snapshot.revision < revision) throw new Error('Stale configuration response');
   return snapshot;
 }
 
 /** Never advance the base revision of edits made during a read. */
-export async function refreshConfiguration(apply: (config: MxuConfig, status: OpenConfigResponse) => boolean): Promise<boolean> {
+export async function refreshConfiguration(apply: (config: NekoConfig, status: OpenConfigResponse) => boolean): Promise<boolean> {
   const snapshot = await fetchSnapshot();
   if (snapshot.revision < revision || !apply(snapshot.config, snapshot)) return false;
   acceptSnapshot(snapshot);

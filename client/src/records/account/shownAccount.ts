@@ -4,7 +4,7 @@
  * the backpack of another.
  *
  * As long as nobody is picked the pages go along with the game: they show the account in use. The host knows which that is, the same one for every
- * record (`account_in_use` in `maapetit-account/src/account_files.rs`). A manual sidebar choice survives game sign-ins and task results.
+ * record (`account_in_use` in `nekomaapetit-account/src/account_files.rs`). A manual sidebar choice survives game sign-ins and task results.
  */
 import { create } from 'zustand';
 import i18n from '@/i18n';

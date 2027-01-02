@@ -1,8 +1,8 @@
 import { restoreLoopRows } from '@/utils/taskLoop';
 import {
   migrateSpotFlow,
-  isMxuSpecialTask,
-  MXU_SPECIAL_TASKS,
+  isNekoSpecialTask,
+  NEKO_SPECIAL_TASKS,
   getPretaskItems,
   pretaskName,
   isPretaskName,
@@ -15,7 +15,7 @@ import {
 } from '@/tasks';
 import { getInterfaceLangKey } from '@/i18n';
 import { clearCustomAccents, type CustomAccent, registerCustomAccent } from '@/themes';
-import type { MirrorChyanSettings, MxuConfig, SavedInstance } from '@/types/config';
+import type { MirrorChyanSettings, NekoConfig, SavedInstance } from '@/types/config';
 import type { Instance, OptionValue, SelectedTask } from '@/types/interface';
 import { generateId } from '@/utils/generateId';
 import { loggers } from '@/utils/logger';
@@ -32,9 +32,9 @@ import {
 import { syncPresetInstanceNames } from './interfaceI18n';
 
 // 内置任务使用独立选项表。缺失的开关须与预检和执行时采用的默认值一致。
-function restoreMxuSwitches(taskName: string, saved: Record<string, OptionValue>) {
+function restoreNekoSwitches(taskName: string, saved: Record<string, OptionValue>) {
   const values = { ...saved };
-  for (const [key, def] of Object.entries(MXU_SPECIAL_TASKS[taskName]?.optionDefs ?? {})) {
+  for (const [key, def] of Object.entries(NEKO_SPECIAL_TASKS[taskName]?.optionDefs ?? {})) {
     if (def.type === 'switch') values[key] ??= createDefaultOptionValue(def);
   }
   return values;
@@ -48,8 +48,8 @@ function legacyFishingOptions(instances: { tasks: { taskName: string; optionValu
 
 export function prepareConfigImport(
   get: AppStore['getState'],
-  config: MxuConfig,
-  withoutCredentials: (saved: MxuConfig['settings']['mirrorChyan']) => MirrorChyanSettings,
+  config: NekoConfig,
+  withoutCredentials: (saved: NekoConfig['settings']['mirrorChyan']) => MirrorChyanSettings,
   options?: ImportConfigOptions,
 ) {
   const currentState = get();
@@ -95,10 +95,10 @@ export function prepareConfigImport(
     });
   }
 
-  // 获取有效的任务名称集合（包含 interface 任务、MXU 特殊任务与 pretask 伪任务）
+  // 获取有效的任务名称集合（包含 interface 任务、NEKO 特殊任务与 pretask 伪任务）
   const validTaskNames = new Set([
     ...(pi?.task.map((t) => t.name) || []),
-    ...Object.keys(MXU_SPECIAL_TASKS),
+    ...Object.keys(NEKO_SPECIAL_TASKS),
     ...getPretaskItems(pi).map((item) => pretaskName(item)),
   ]);
 
@@ -120,7 +120,7 @@ export function prepareConfigImport(
   }
 
   const instances: Instance[] = config.instances.filter((inst) => !(
-    pi?.name === 'MaaPetit' && inst.name === '开荒辅助' &&
+    pi?.name === 'NekoMaaPetit' && inst.name === '开荒辅助' &&
     inst.tasks.some((task) => task.taskName === 'exploration') &&
     inst.tasks.every((task) => task.taskName === 'exploration' || !task.enabled) &&
     !inst.schedulePolicies?.length && !inst.preActions?.length && !inst.preAction
@@ -160,12 +160,12 @@ export function prepareConfigImport(
       );
     }
 
-    // 恢复已保存的任务，过滤掉无效任务（taskName 在 interface 或 MXU
+    // 恢复已保存的任务，过滤掉无效任务（taskName 在 interface 或 NEKO
     // 特殊任务中不存在的），并清理已删除的 option
     const savedTasks: SelectedTask[] = normalizedTasks
       .filter((t) => validTaskNames.has(t.taskName))
       .map((t) => {
-        if (isMxuSpecialTask(t.taskName)) {
+        if (isNekoSpecialTask(t.taskName)) {
           return {
             id: t.id,
             taskName: t.taskName,
@@ -173,7 +173,7 @@ export function prepareConfigImport(
             loop: t.loop,
             enabled: t.enabled,
             enabledByController: t.enabledByController,
-            optionValues: restoreMxuSwitches(t.taskName, t.optionValues),
+            optionValues: restoreNekoSwitches(t.taskName, t.optionValues),
             expanded: prevExpandedByTask.get(t.id) ?? t.expanded ?? false,
             collapsedOptions: prevCollapsedByTask.get(t.id) ?? t.collapsedOptions,
             ...(preserveLocal && prevRunOnceByTask.get(t.id) ? { runOnce: true } : {}),
@@ -355,8 +355,8 @@ export function prepareConfigImport(
       ...rc,
       tasks: rc.tasks.map((t) => {
         const taskName = normalizeLegacyTaskName(t.taskName);
-        return isMxuSpecialTask(taskName)
-          ? { ...t, taskName, optionValues: restoreMxuSwitches(taskName, t.optionValues) }
+        return isNekoSpecialTask(taskName)
+          ? { ...t, taskName, optionValues: restoreNekoSwitches(taskName, t.optionValues) }
           : {
               ...t,
               taskName,

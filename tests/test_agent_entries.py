@@ -10,8 +10,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENT = ROOT / "src" / "maapetit" / "agent"
-ASK = ("import json; from maapetit.agent import main, registration as r; main.register_actions(None); "
+AGENT = ROOT / "src" / "nekomaapetit" / "agent"
+ASK = ("import json; from nekomaapetit.agent import main, registration as r; main.register_actions(None); "
        "print(json.dumps({'custom_action': [*r._ACTION_TYPES], 'custom_recognition': [*r._RECOGNITION_TYPES]}))")
 
 

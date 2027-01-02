@@ -1,6 +1,6 @@
 # 料理功能统一框架
 
-本文描述料理相关功能（智能体任务和「料理食谱工作台」）共用的结构：按账号的料理记录、工作台，以及在 Agent 分层框架（`maapetit.agent.layers`）上实现的扫描和做菜。讨论见 [#842](https://github.com/architect9331/MaaPetit/issues/842)，起因是 [#606](https://github.com/architect9331/MaaPetit/issues/606)。
+本文描述料理相关功能（智能体任务和「料理食谱工作台」）共用的结构：按账号的料理记录、工作台，以及在 Agent 分层框架（`nekomaapetit.agent.layers`）上实现的扫描和做菜。讨论见 [#842](https://github.com/neko520nya/NekoMaaPetit/issues/842)，起因是 [#606](https://github.com/neko520nya/NekoMaaPetit/issues/606)。
 
 > [!NOTE]
 > 第 1 到 5 步的主要部分已经实现，见下文「实现情况」；其余内容仍是计划，随实现更新本文。「自动做菜」任务已经改由新的智能体实现；两个扫描任务在「实验性任务」分组；「菜谱探索与配方提示」没有改动。
@@ -49,7 +49,7 @@
 
 ### 自动做菜
 
-已发布的「自动做菜」任务（`auto_cook`、节点 `MaaPetit_AutoCook`）和工作台的「自动做菜」「自动探索」页签都用它。「食材品质范围」、高品质确认框、轮数上限和奇迹盛宴截图都和原来一样；认不出跳过按钮时会补按一次 Esc（#687）。实验期的任务 `auto_cook_next` 并了进来，后台读存档时（`maapetit-config` 的 `renamed_tasks.rs`）和客户端导入分享的自动流时（`client/src/tasks/autoCookMigration.ts`）把它换成 `auto_cook`，选项名 `AutoCookNext_*` 换成 `AutoCook_*`。
+已发布的「自动做菜」任务（`auto_cook`、节点 `NekoMaaPetit_AutoCook`）和工作台的「自动做菜」「自动探索」页签都用它。「食材品质范围」、高品质确认框、轮数上限和奇迹盛宴截图都和原来一样；认不出跳过按钮时会补按一次 Esc（#687）。实验期的任务 `auto_cook_next` 并了进来，后台读存档时（`nekomaapetit-config` 的 `renamed_tasks.rs`）和客户端导入分享的自动流时（`client/src/tasks/autoCookMigration.ts`）把它换成 `auto_cook`，选项名 `AutoCookNext_*` 换成 `AutoCook_*`。
 
 - **做什么**：当前选中的菜，或一份清单上的菜（在菜谱列表里依次找到并选中）。
 - 清单和工作台新增菜品的**目标份数**默认为 5。填 0 跳过该菜，`planParam` 保存为 `"skip"`。填 `-1`、`inf` 或在 0 时按下箭头显示 ∞，保存为 `-1`。`parse_plan` 把它和普通做菜旧方案的数字 `0` 都转换成内部的 0，做到可用食材用完。正数目标每轮最多做 5 份，最后一轮只做剩余份数。「当前选中的菜」用「制作上限」限定：不限、几轮或几份，三者选一，只在这个做菜范围下出现，所以不会和清单里的份数冲突。按轮数时不看每轮几份。熟练度没到「掌握」的菜没有数量条，每轮只做 1 份：连续两帧看到「开始烹饪」可用、没有数量条和「+」才这样认定；账号记录说已经掌握，画面上却没有数量条时停下。调量先按读到的份数算出差几份，在同一位置连点，点完再读一次，最多补三轮、共 12 下。
@@ -78,7 +78,7 @@
 
 ### 性价比做饭
 
-`value_cook` 任务（节点 `MaaPetit_ValueCook`，[#1001](https://github.com/architect9331/MaaPetit/issues/1001)）做灶台上当前选中的「完美」菜，先做售价四舍五入后多卖最多的食材搭配。它自成一个包 `cooking/value/`：只有怎么挑食材是自己的，做菜、能用多少、怎么结束都和自动做菜用同一处。
+`value_cook` 任务（节点 `NekoMaaPetit_ValueCook`，[#1001](https://github.com/neko520nya/NekoMaaPetit/issues/1001)）做灶台上当前选中的「完美」菜，先做售价四舍五入后多卖最多的食材搭配。它自成一个包 `cooking/value/`：只有怎么挑食材是自己的，做菜、能用多少、怎么结束都和自动做菜用同一处。
 
 - **搭配**在 `cooking/value/l4/value_plan.py`，不看画面。「完美」的菜售价是 `(12 * S + 5) // 10`，`S` 是各格食材回收价的合计（分星级的按星级），所以凑整只看 `S` 除以 5 的余数。各格放的食材都不同，同一种食材的两个星级也不放在一起：每轮做完由游戏自动续料，两格放同一种食材时，下一轮可能被换成别的。只有几格都只收同一种食材时例外（`only_choice`，例如珍蟹腌笃鲜的两格竹笋）。`best` 取凑整最多的搭配；凑整相同时，依次优先食材最容易得到的（`Unit.tier`，先比搭配里最难得的那一种）、够做满一轮的、不占用窄槽位所需食材的（例如一格只能放淡水鱼、另一格任意鱼都行）、能连着做得最多的。两格的菜还限制每种搭配的份数（`_room`），免得两种鱼先用完，第三种没有搭档。`tests/test_cooking_value_cook.py` 用随机的小库存和穷举比对两格的菜，凑整总额几乎都等于最高值。
 - **食材分档**在 `resource/data/ingredient_tiers.json`，用 `cooking.catalog.load_tiers` 读：水果、蔬菜、鱼和海鲜、花各从最容易得到的一档排到最难的，任务选项决定每类用到哪一档。`allowed` 按它筛每格的食材；格子不收放开的食材时用它收的最低一档，比较难易也从这一档算起，不会连带放开别的格子。加了新食材就按来源补进表里，`tests/test_ingredient_tiers.py` 拿槽位资料和图鉴数据核对，漏了或放错档会报出来。
@@ -100,7 +100,7 @@
 - 没有记录时，图鉴已收集的菜算作已解锁，按等级解锁的菜按烹饪等级推算。手动修改优先于扫描和推算。
 - 原来的三个页签合并为「料理图鉴」「库存」「自动做菜」：图鉴收集进度并入菜谱页；库存页按食材品质着色，可按品质或数量排序。
 - 去掉三样旧功能：库存页下方的「手头食材反查」由菜谱页的「库存可做」筛选代替；菜谱详情里按槽位自选食材（存在 `config/cuisine-custom.json`）由「自动做菜」页签为每个槽位指定食材代替，旧文件不再读取，也不删除；卡片上的材料价和性价比一度去掉，后来按用户反馈加回（`catalog/recipeValue.ts`），并补上卖出收益；材料固定按每格最便宜的算，按自己选的食材算用菜谱详情里的售价试算。
-- 库存页可以手动修改：按单种食材改各星级的数量、删掉一种或添加一种，增量写入账号记录，库存来源记为手动；完整扫描仍整表替换，只覆盖一部分的扫描只更新看到的星级；手动修改也只写填过的星级，这一级沿用的旧数量和没读清的格子随之去掉，没填的星级保持原样。库存里还没有这种食材时，页面同样只交填过的星级，没填的在写入时按当时的库存决定（`maapetit-inventory/src/ingredients.rs` 的 `unlisted`）：最后一次查看能看到它的地方时没有留下疑问，就算 0，否则算没盘点过。
+- 库存页可以手动修改：按单种食材改各星级的数量、删掉一种或添加一种，增量写入账号记录，库存来源记为手动；完整扫描仍整表替换，只覆盖一部分的扫描只更新看到的星级；手动修改也只写填过的星级，这一级沿用的旧数量和没读清的格子随之去掉，没填的星级保持原样。库存里还没有这种食材时，页面同样只交填过的星级，没填的在写入时按当时的库存决定（`nekomaapetit-inventory/src/ingredients.rs` 的 `unlisted`）：最后一次查看能看到它的地方时没有留下疑问，就算 0，否则算没盘点过。
 - 库存页区分三种状态：读到或填过的数量；看到了但没读全的（数量标「?」，没认出是哪种食材的格子单列，带底色、星级和数量）；最后一次查看没看到、又说不准用完没有的（以斜体灰色显示以前的数量和读到它的时间）。还有说不准的食材时页面上方有提示。
 - 「图鉴收集」的勾选按账号存在记录里，每次只改一道菜。本机浏览器里旧版本的勾选在第一次打开时迁进当前账号一次，迁到哪个账号记在本机；迁进 `default.json` 的，识别到游戏账号后再迁一次。「同步万象收藏」读的是扫描时登录的账号的图鉴，菜也写进那个账号的记录，和工作台、作物手册看到的是同一份，存好以后各页面显示这个账号的；没认准是哪个账号时先不存，问过玩家再说。别的图鉴的标记在 `config/marks/`，同样按账号分开。
 - 「库存可做」只看库存里的食材够不够，不管解锁状态，和「未解锁」一起用可以找只差解锁的菜。未知不当成有货，也不当成没有：只算读到的数量就够时算够，把未知都按有货算也不够时才算不够，其余不列入。自动做菜页签估算份数只算读到的数量。
@@ -137,10 +137,10 @@
 
 ### 账号记录
 
-- 存放在 `config/cuisine/`：每个账号一个文件 `CN/<UID>.json`，和 `config/accounts/` 的账号键一致；还没有账号时用 `default.json`。客户端（`maapetit-account/src/cooking.rs`）和智能体（`cooking/record.py`）共用同一格式和锁文件 `store.lock`。智能体在 Windows 上只锁这个文件的第一个字节，不往里写内容；客户端占用超过约 10 秒时，智能体这次不写入并报错。
+- 存放在 `config/cuisine/`：每个账号一个文件 `CN/<UID>.json`，和 `config/accounts/` 的账号键一致；还没有账号时用 `default.json`。客户端（`nekomaapetit-account/src/cooking.rs`）和智能体（`cooking/record.py`）共用同一格式和锁文件 `store.lock`。智能体在 Windows 上只锁这个文件的第一个字节，不往里写内容；客户端占用超过约 10 秒时，智能体这次不写入并报错。
 - 内容：烹饪等级、菜谱状态（未解锁、已解锁）和熟练度、库存（材料编号和各星级数量）、图鉴收集的菜（`collected_recipes`，`since` 里写着每道从什么时候起标着；旧记录没有这个字段时读作未记录）。以前的版本还把已收集的食材抄在这里（`collected`），现在没有人写它，留在文件里的那份只在账号还没有收集标记时有用（智能体的 `cooking/collected.py`）。每条带记录时间和来源（扫描或手动修改）。
-- 库存单独存放在同一账号的背包文件 `config/backpack/CN/<UID>.json`（没有账号时用 `default.json`），料理记录里没有它：页面两份都要时，各问各的，问的是同一个账号；智能体读料理记录时才把食材合并成 `inventory` 字段。两个文件共用锁文件 `store.lock`。背包分节（`sections`）：食材是 `ingredients` 一节，不管由哪种扫描、从背包的哪个页签读到，都只记在这里，所以一种食材只有一个数量；其余物品按背包的六个页签各一节。旧记录里的库存在第一次写入时搬进背包：先写背包，写好就算存下，再从料理记录里去掉；这时去不掉也算存下了，留到下次写入时再去，不然同一次用掉的会扣两遍；两边都有时以背包为准。读写在主机端的 `backpack.rs` 和智能体的 `backpack_record.py`；智能体里只有做菜读它，别的任务要按背包里有几件来做，开始时当参数收进来。页签这几节（`consumables`、`planting`、`creatures`、`clothing`、`furniture`、`others`）由「扫描背包」写入：智能体逐格报读到的物品编号、件数和星级，任务一结束主机端就存进来，食材由它分出来，和页签一次写进文件（`maapetit-inventory/src/inventory.rs`、`maapetit-inventory/src/tab.rs`），同时记下这是哪一次扫描（`last_scan`），同一次不会存两遍；没看清的件数是空值，`unknown` 是没认准的格数，不能确认整栏都看全时多算一格，还有这样的格子时，这次没看到的物品在 `carried` 里沿用旧件数。
-- `maapetit-inventory` 统一处理食材的数量、星级和可信度。存档保留各星级数量、没读清的格子以及每个地方最后一次盘点的范围（`item_places.json`）。完整盘点未看到的算零，部分盘点未看到的保留旧数或未知。开火后没看到结果时，暂扣可能用掉的量，余量标为不确定。手填和盘点建立新的余量，后续消耗仍要扣。校准与操作时间重叠时保留对应数量并提示核对。
+- 库存单独存放在同一账号的背包文件 `config/backpack/CN/<UID>.json`（没有账号时用 `default.json`），料理记录里没有它：页面两份都要时，各问各的，问的是同一个账号；智能体读料理记录时才把食材合并成 `inventory` 字段。两个文件共用锁文件 `store.lock`。背包分节（`sections`）：食材是 `ingredients` 一节，不管由哪种扫描、从背包的哪个页签读到，都只记在这里，所以一种食材只有一个数量；其余物品按背包的六个页签各一节。旧记录里的库存在第一次写入时搬进背包：先写背包，写好就算存下，再从料理记录里去掉；这时去不掉也算存下了，留到下次写入时再去，不然同一次用掉的会扣两遍；两边都有时以背包为准。读写在主机端的 `backpack.rs` 和智能体的 `backpack_record.py`；智能体里只有做菜读它，别的任务要按背包里有几件来做，开始时当参数收进来。页签这几节（`consumables`、`planting`、`creatures`、`clothing`、`furniture`、`others`）由「扫描背包」写入：智能体逐格报读到的物品编号、件数和星级，任务一结束主机端就存进来，食材由它分出来，和页签一次写进文件（`nekomaapetit-inventory/src/inventory.rs`、`nekomaapetit-inventory/src/tab.rs`），同时记下这是哪一次扫描（`last_scan`），同一次不会存两遍；没看清的件数是空值，`unknown` 是没认准的格数，不能确认整栏都看全时多算一格，还有这样的格子时，这次没看到的物品在 `carried` 里沿用旧件数。
+- `nekomaapetit-inventory` 统一处理食材的数量、星级和可信度。存档保留各星级数量、没读清的格子以及每个地方最后一次盘点的范围（`item_places.json`）。完整盘点未看到的算零，部分盘点未看到的保留旧数或未知。开火后没看到结果时，暂扣可能用掉的量，余量标为不确定。手填和盘点建立新的余量，后续消耗仍要扣。校准与操作时间重叠时保留对应数量并提示核对。
 - 智能体把选料读数和本轮消耗交给 `shared/inventory.py`，由本进程内的 Rust 库计算。试算只改快照。落盘时重新取得账号锁，在最新快照上执行同一操作，再把余量和写入保护一次保存。写入失败保留待写记录，下轮重试。
 - 修改方式：图鉴收集的菜按单道菜勾选（`collected_recipes`），菜谱状态按单道菜修改。
 - 库存除了 `items`，其余各项只在有内容时写出：`unresolved` 是看到了但没读全的格子（品质、星级、数量，认出了食材时带材料编号，漏检的位置品质为空）；`coverage` 为 `partial` 表示不是每种食材都看全了，从手动填的几种开始、还没完整扫描过的库存也这样记；这时 `carried` 是旧数量（形状同 `items`），`carried_at` 是其中最早的读取时间；`unread_levels` 列出没看过的星级，它们在 `items` 里先写 0。这几项是给不认识 `looks` 的旧版本看的结论，照旧写出。`looks` 是每个地方最后一次查看（`place`、`at`、`whole`），按先后排；`read_at` 和 `edited` 是各个数量自己的时间，后者是手动填的，只写和最后一次查看（旧数量则是 `carried_at`）不同的。没有 `looks` 时，就是在 `updated_at` 看过一次灶台的列表，`coverage` 不是 `partial` 就算看全了，和加这几项之前的记录含义相同。`given` 和 `used` 记送出去的礼物，页签各节也用这两项：`given` 是每位友邻最近一次收到的，按物品编号和友邻编号记从各个数量里拿了几件（`counts`）、从没看清数量的里面拿了几件（`unread`），撤销时照着加回去；`used` 是没看清数量的物品一共送出去几件，数量仍然是未知。某个数量重新读到或手动填过，和它有关的就不在了；没有这两项的旧记录，撤销时什么都不加回去。旧版本改过的记录会丢掉不认识的几项，读到的仍是它写的结论。
@@ -177,7 +177,7 @@
 | 做菜时看到的一件事，要拿来做点什么 | 三处。怎么认：一张图就能说的写进 `cooking/vision/`；要读文字的，烹饪台上的写进 `cooking/stove/l2/stove.py`，点开始以后的写进 `cooking/start/l2/start.py`，游戏说选中的菜怎么样的写进 `cooking/screen/l2/selected_dish.py`。在哪看，各加一行：结算的一页在 `cook_round.py` 的 `_pages` 交出去的 `looks`；烹饪界面上的，点开始前和做完后在 `_Rounds`；游戏说选中的菜怎么样，是 `cooking/recipes/l4/listed_dishes.py` 的 `Stands`，一种说法一行。算什么：L4 的一个模块。做完再说的记进 `CookRun`；当场说的加到 `CookListener`，在 `Stove`（`cooking/stove/l4/stove.py`）的 `_listener` 里接上，选中的菜、清单和食材组就都听得到。不管在哪做的，一次运行都要知道的，加到 `Made`，每个 `Cooker` 都填。照着写：每格用掉的食材，`_UseNotes` 记进 `CookRun.used`，`Spending` 从库存里扣 |
 | 菜不从清单来，或者做菜是为了别的事 | L4 的一个模块写一种 `Plan`（`cooking/plans/l4/plan.py`），`auto_cook.asked_for` 里选它。它回答：有哪些菜，做完一道记什么，哪种结束只是跳过这一道，怎样算做完，最后说什么；没写的和菜谱清单一样。照着写：`ExplorePlan`（`cooking/plans/l4/explore.py`） |
 | 另一个任务也在灶台上做菜，每次放什么由它自己定 | 自成一个包，照着 `cooking/value/`（性价比做饭）写：把每一次写成 `CookOrder` 交给 `Stove`（`cooking/stove/l4/stove.py`），能用多少问 `cooking/plans/l4/limits.py`，怎么结束用 `cooking/dish/l4/endings.py` 的说法。`cooking/wiring/` 里登记，`cooking/wiring/kitchen.py` 组装好的灶台直接拿来用 |
-| 账号记录加字段 | 智能体的 `cooking/record.py` 和主机端的 `maapetit-account/src/cooking.rs` 都会写这份文件，用例 `tests/fixtures/records/cooking.json` 里加上它，两边的测试会说谁还不认识；缺省即原含义的可选字段直接加；改变已有字段含义时结构版本号加 1，写一段迁移 |
+| 账号记录加字段 | 智能体的 `cooking/record.py` 和主机端的 `nekomaapetit-account/src/cooking.rs` 都会写这份文件，用例 `tests/fixtures/records/cooking.json` 里加上它，两边的测试会说谁还不认识；缺省即原含义的可选字段直接加；改变已有字段含义时结构版本号加 1，写一段迁移 |
 
 ## 后续
 
@@ -201,7 +201,7 @@
 
 | 旧代码 | 被什么取代 | 删除前要做的事 |
 | --- | --- | --- |
-| `action/recipe_explore.py` | 读菜谱列表：「扫描料理菜谱」，卡片识别在 `cooking/vision/recipe_cards.py`，前台点击和滚轮在 `layers/l1/native_input.py`；探索：自动做菜的探索步骤（「自动探索」页签发起），只替代了一部分，见下一节 | `maapetit.recipe_explore` 的注册挪到 `recipe_hint.py`，只留「只显示浮窗」。用例在 `tests/test_recipe_hint.py`，识别函数的用例在 `tests/test_cooking_pictures.py` 已经另有一份 |
+| `action/recipe_explore.py` | 读菜谱列表：「扫描料理菜谱」，卡片识别在 `cooking/vision/recipe_cards.py`，前台点击和滚轮在 `layers/l1/native_input.py`；探索：自动做菜的探索步骤（「自动探索」页签发起），只替代了一部分，见下一节 | `nekomaapetit.recipe_explore` 的注册挪到 `recipe_hint.py`，只留「只显示浮窗」。用例在 `tests/test_recipe_hint.py`，识别函数的用例在 `tests/test_cooking_pictures.py` 已经另有一份 |
 | `recipe_vision.py` | 食材图标、星级、数量和减号的识别：`cooking/vision/ingredients.py`；库存和选料列表：`cooking/ingredients/l2/ingredient_list.py`、`cooking/slots/l2/picker.py` | 无 |
 | `recipe_inventory.py` | 食材列表的分类：`cooking/vision/ingredients.py`；选料和解锁规则：`cooking/free/l3/free.py`、`cooking/free/l4/explorer.py` | 无 |
 
@@ -211,12 +211,12 @@
 
 | 旧代码 | 被什么取代 | 删除前要做的事 |
 | --- | --- | --- |
-| 「菜谱探索与配方提示」的「只显示浮窗」：`action/recipe_hint.py`（`maapetit.recipe_hint`）、`recipe_survey.py` | 没有替代：工作台能看菜谱详情，但不在游戏画面上提示 | 保留 `recipe_explore` 任务、`MaaPetit_RecipeExplore` 和 `RecipeExplore_Mode`（默认就是只显示浮窗）。以后要去掉浮窗，先定下这个已发布的任务怎么下线。新代码不用这两个文件，`tests/test_zh_tw_ocr.py` 里有它们的用例 |
+| 「菜谱探索与配方提示」的「只显示浮窗」：`action/recipe_hint.py`（`nekomaapetit.recipe_hint`）、`recipe_survey.py` | 没有替代：工作台能看菜谱详情，但不在游戏画面上提示 | 保留 `recipe_explore` 任务、`NekoMaaPetit_RecipeExplore` 和 `RecipeExplore_Mode`（默认就是只显示浮窗）。以后要去掉浮窗，先定下这个已发布的任务怎么下线。新代码不用这两个文件，`tests/test_zh_tw_ocr.py` 里有它们的用例 |
 | 「菜谱探索与配方提示」的三个自动模式（自动解锁本道菜谱、批量解锁菜谱、批量自由烹饪）：`action/recipe_explore.py` 的 `_ExploreSession` 等，`recipe_result.py`、`recipe_history.py`，以及 `recipe_vision.py`、`recipe_inventory.py` 的其余部分 | 自动做菜的探索步骤，由「自动探索」页签发起 | 原来缺的三样（四格的菜、不在菜谱列表里的自由烹饪专属菜、批量探索）都由「自动探索」页签补上：四格菜在它的「探索菜肴」页做，什锦类直接到自由烹饪试做，菜谱页筛「可探索」后可以一次全加进清单。自动探索已经合入，三格、四格和什锦类都在实机上跑过。删的时候 `RecipeExplore_Mode` 去掉这三个选项值，用户存的值迁到默认的「只显示浮窗」并写进更新说明；只给自动模式用的另外五个 `RecipeExplore_*` 选项和文案一起去掉。`config/recipe_history/` 不迁移：重构版的菜谱扫描直接从游戏读解锁状态和熟练度 |
 | `cooking/vision/`、`cooking/after_start.py` | 不会被取代，是料理的识别和过场 | 重构版的烹饪台识别建在它们上面，几乎整份在用，常驻辅助「辅助做菜」也在用。它们只说一张图上有什么，所以在层的旁边 |
 | `recipe_hint_window.py` | 不会被取代，是共用的 Windows 浮窗 | 重构版的 `layers/l1/overlay.py`、`progress_overlay.py`（菜谱探索和果园砍树用）和「只显示浮窗」都用它。以后可以改个不带菜谱的名字，不删 |
 | 数据文件和图片：`cuisine_recipes.json`、`cuisine_slot_items.json`、`cuisine_unlocks.json`、`material_prices.json`、`cooking_ingredients.json`、`cuisine_ingredient_icons.npz`、`resource/image/cooking/` | 不会被取代 | 游戏目录、重构版任务、客户端和别的功能都在读（见下一节的 #817），不删。`cooking_ingredients.json` 只有 `tests/test_cooking_data.py` 核对标签和价格时在读，留作数据的对照 |
-| 本机旧勾选 `maapetit-cuisine-owned-v1` 的迁移：`cookingRecordStore.ts` 的 `moveOldMarks` 和标记 `maapetit-cuisine-owned-migrated-v1` | 图鉴收集已经按账号存在记录里，旧键只在迁移时读 | 保留几个版本，让多数用户用新版打开过一次工作台，保留多久由维护者定。删了以后，还没迁移的本机勾选不再读，可以用「同步万象收藏」从游戏重新读。使用手册「本地进度与保存提示」的表跟着改 |
+| 本机旧勾选 `nekomaapetit-cuisine-owned-v1` 的迁移：`cookingRecordStore.ts` 的 `moveOldMarks` 和标记 `nekomaapetit-cuisine-owned-migrated-v1` | 图鉴收集已经按账号存在记录里，旧键只在迁移时读 | 保留几个版本，让多数用户用新版打开过一次工作台，保留多久由维护者定。删了以后，还没迁移的本机勾选不再读，可以用「同步万象收藏」从游戏重新读。使用手册「本地进度与保存提示」的表跟着改 |
 
 真正删除时建议按这个顺序，每步一个 PR，删完跑全量检查：
 
@@ -227,8 +227,8 @@
 
 ## 与现有工作的关系
 
-- [#822](https://github.com/architect9331/MaaPetit/pull/822)（已合并）：改善菜谱扫描和食材识别，库存扫描复用其中的识别代码。
-- [#812](https://github.com/architect9331/MaaPetit/pull/812)（已合并）：识别已掌握但缺料的灰暗卡片，菜谱扫描一并识别。
-- [#909](https://github.com/architect9331/MaaPetit/issues/909)、[#910](https://github.com/architect9331/MaaPetit/pull/910)、[#911](https://github.com/architect9331/MaaPetit/issues/911)、[#912](https://github.com/architect9331/MaaPetit/pull/912)、[#352](https://github.com/architect9331/MaaPetit/pull/352)、[#687](https://github.com/architect9331/MaaPetit/issues/687)：计轮、背包满停机和自定义轮数先在旧版「自动做菜」里实现（#910、#912），新版相同，还可以按份数限定；按清单做菜（#352）和认不出跳过按钮时补按一次 Esc（#687）只在新版里。
-- [#817](https://github.com/architect9331/MaaPetit/pull/817)（已关闭，未合并）：曾打算移除自动解锁和批量自由烹饪，并删除 `cuisine_slot_items.json`、`cuisine_unlocks.json`、食材图标集和 `recipe_vision.py`、`recipe_inventory.py`。#822 合并后作者关闭了它。重构版的库存扫描、指定食材和菜谱扫描都用到这些数据和模块，以后再有类似的删除，需要先把它们迁到游戏目录或新代码里。
-- [#717](https://github.com/architect9331/MaaPetit/pull/717)：万象收藏的读取；库存扫描会参考它同步来的已收集食材。
+- [#822](https://github.com/neko520nya/NekoMaaPetit/pull/822)（已合并）：改善菜谱扫描和食材识别，库存扫描复用其中的识别代码。
+- [#812](https://github.com/neko520nya/NekoMaaPetit/pull/812)（已合并）：识别已掌握但缺料的灰暗卡片，菜谱扫描一并识别。
+- [#909](https://github.com/neko520nya/NekoMaaPetit/issues/909)、[#910](https://github.com/neko520nya/NekoMaaPetit/pull/910)、[#911](https://github.com/neko520nya/NekoMaaPetit/issues/911)、[#912](https://github.com/neko520nya/NekoMaaPetit/pull/912)、[#352](https://github.com/neko520nya/NekoMaaPetit/pull/352)、[#687](https://github.com/neko520nya/NekoMaaPetit/issues/687)：计轮、背包满停机和自定义轮数先在旧版「自动做菜」里实现（#910、#912），新版相同，还可以按份数限定；按清单做菜（#352）和认不出跳过按钮时补按一次 Esc（#687）只在新版里。
+- [#817](https://github.com/neko520nya/NekoMaaPetit/pull/817)（已关闭，未合并）：曾打算移除自动解锁和批量自由烹饪，并删除 `cuisine_slot_items.json`、`cuisine_unlocks.json`、食材图标集和 `recipe_vision.py`、`recipe_inventory.py`。#822 合并后作者关闭了它。重构版的库存扫描、指定食材和菜谱扫描都用到这些数据和模块，以后再有类似的删除，需要先把它们迁到游戏目录或新代码里。
+- [#717](https://github.com/neko520nya/NekoMaaPetit/pull/717)：万象收藏的读取；库存扫描会参考它同步来的已收集食材。

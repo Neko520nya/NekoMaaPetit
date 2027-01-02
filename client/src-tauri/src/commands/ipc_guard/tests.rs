@@ -163,21 +163,21 @@ fn window_label_guards_allow_only_authorized_windows() {
 #[test]
 fn download_url_and_custom_mirrors_reject_ssrf_and_expanded_ip_ranges() {
     for valid in [
-        "https://github.com/architect9331/MaaPetit/releases/download/v2.7.0/MaaPetit-v2.7.0-win-x86_64.zip",
+        "https://github.com/neko520nya/NekoMaaPetit/releases/download/v2.7.0/NekoMaaPetit-v2.7.0-win-x86_64.zip",
         "https://aka.ms/vc14/vc_redist.x64.exe",
         "https://mirrorchyan.com/downloads/package.zip",
-        "https://gh-proxy.org/https://github.com/architect9331/MaaPetit/releases/download/v1.0.0/app.zip",
+        "https://gh-proxy.org/https://github.com/neko520nya/NekoMaaPetit/releases/download/v1.0.0/app.zip",
     ] {
         assert!(validate_download_url(valid).is_ok(), "should allow {valid}");
     }
 
     for invalid in [
         "",
-        "http://github.com/architect9331/MaaPetit/releases/download/v1/a.zip",
+        "http://github.com/neko520nya/NekoMaaPetit/releases/download/v1/a.zip",
         "file:///C:/Windows/win.ini",
         "ftp://example.com/file.zip",
         "javascript:alert(1)",
-        "https://user:pass@github.com/architect9331/MaaPetit/a.zip",
+        "https://user:pass@github.com/neko520nya/NekoMaaPetit/a.zip",
         "https://localhost/payload.zip",
         "https://sub.localhost/payload.zip",
         "https://printer.local/payload.zip",
@@ -270,10 +270,10 @@ fn config_import_and_web_config_never_expand_runtime_fs_scope() {
         None,
     );
 
-    // Built-in working dirs & default MaaPetit_Photos are allowed.
+    // Built-in working dirs & default NekoMaaPetit_Photos are allowed.
     assert!(scope.path_is_allowed(&data_dir.join("screenshots").join("fishing")));
     assert!(scope.path_is_allowed(&data_dir.join("config")));
-    assert!(scope.path_is_allowed(&pic_dir.join("MaaPetit_Photos")));
+    assert!(scope.path_is_allowed(&pic_dir.join("NekoMaaPetit_Photos")));
 
     // Host security dir, updater staging dir, and WebView dirs are strictly forbidden.
     assert!(!scope.path_is_allowed(&data_dir.join(HOST_SECURITY_DIR)));
@@ -583,7 +583,7 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
     let mut reg = UpdateSessionRegistry::default();
 
     // 1. Download target is always mapped into isolated `<data_dir>/cache/update_staging/`.
-    let legacy_req = cache_dir.join("MaaPetit-v2.8.0.zip");
+    let legacy_req = cache_dir.join("NekoMaaPetit-v2.8.0.zip");
     let staged_zip =
         prepare_staging_download_target_in(&legacy_req.to_string_lossy(), &data_dir).unwrap();
     assert!(!staged_zip.to_string_lossy().starts_with(r"\\?\"));
@@ -596,31 +596,31 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
     let rogue_exe = cache_dir.join("evil.exe");
     std::fs::write(&rogue_exe, b"MZ-rogue").unwrap();
     assert!(reg
-        .verify_installer(&data_dir, &rogue_exe.to_string_lossy(), Some("MaaPetit"))
+        .verify_installer(&data_dir, &rogue_exe.to_string_lossy(), Some("NekoMaaPetit"))
         .is_err());
     assert!(reg
         .verify_vcredist(&data_dir, &rogue_exe.to_string_lossy())
         .is_err());
 
     let dropped_staging_exe = staging_dir_for(&data_dir).join(if cfg!(windows) {
-        "MaaPetit-Setup.exe"
+        "NekoMaaPetit-Setup.exe"
     } else if cfg!(target_os = "macos") {
-        "MaaPetit.dmg"
+        "NekoMaaPetit.dmg"
     } else {
-        "MaaPetit.AppImage"
+        "NekoMaaPetit.AppImage"
     });
     std::fs::write(&dropped_staging_exe, b"unverified").unwrap();
     assert!(reg
         .verify_installer(
             &data_dir,
             &dropped_staging_exe.to_string_lossy(),
-            Some("MaaPetit")
+            Some("NekoMaaPetit")
         )
         .is_err());
     assert!(!reg.verify_pending(
         &data_dir,
         &dropped_staging_exe.to_string_lossy(),
-        Some("MaaPetit")
+        Some("NekoMaaPetit")
     ));
 
     // 2. Register verified UpdateArchive, verify round-trip + extract session binding + tamper detection.
@@ -628,11 +628,11 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
     let recorded = reg
         .register_download(
             &data_dir,
-            "https://github.com/architect9331/MaaPetit/releases/download/v2.8.0/MaaPetit-v2.8.0.zip",
+            "https://github.com/neko520nya/NekoMaaPetit/releases/download/v2.8.0/NekoMaaPetit-v2.8.0.zip",
             &staged_zip.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Official),
+            Some(nekomaapetit_update::IntegritySource::Official),
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
         )
         .expect("verified archive registration must succeed");
     assert_eq!(recorded.kind, UpdateArtifactKind::UpdateArchive);
@@ -641,7 +641,7 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
         recorded.integrity_source,
         Some(RecordedIntegritySource::Official)
     );
-    assert!(reg.verify_pending(&data_dir, &recorded.path, Some("MaaPetit")));
+    assert!(reg.verify_pending(&data_dir, &recorded.path, Some("NekoMaaPetit")));
 
     let extract_dir = PathBuf::from(&recorded.path)
         .parent()
@@ -657,7 +657,7 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
             &data_dir,
             &recorded.path,
             &extract_dir.to_string_lossy(),
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
         )
         .expect("verified archive must pass extraction check");
     assert!(!verified_zip.to_string_lossy().starts_with(r"\\?\"));
@@ -671,17 +671,17 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
 
     // Simulating restart: fresh registry reloads `<data_dir>/security/update_sessions.json` and verifies SHA-256.
     let mut fresh_reg = UpdateSessionRegistry::default();
-    assert!(fresh_reg.verify_pending(&data_dir, &recorded.path, Some("MaaPetit")));
+    assert!(fresh_reg.verify_pending(&data_dir, &recorded.path, Some("NekoMaaPetit")));
 
     // Tampering with bytes on disk MUST immediately fail SHA-256 re-verification!
     std::fs::write(&staged_zip, b"PK\x03\x04TAMPERED").unwrap();
-    assert!(!fresh_reg.verify_pending(&data_dir, &recorded.path, Some("MaaPetit")));
+    assert!(!fresh_reg.verify_pending(&data_dir, &recorded.path, Some("NekoMaaPetit")));
     assert!(fresh_reg
         .verify_archive_and_dest(
             &data_dir,
             &recorded.path,
             &extract_dir.to_string_lossy(),
-            Some("MaaPetit")
+            Some("NekoMaaPetit")
         )
         .is_err());
 
@@ -712,7 +712,7 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
             &vc_path.to_string_lossy(),
             None,
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
         )
         .is_err(),
         "non-Microsoft VC++ URL must be rejected even with matching filename"
@@ -726,7 +726,7 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
             &vc_path.to_string_lossy(),
             None,
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
         )
         .expect("official Microsoft VC++ download must register");
     assert_eq!(vc_rec.kind, UpdateArtifactKind::VcRedistInstaller);
@@ -745,41 +745,41 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
 
     // 4. Verified UpdateInstaller survives restart, fails if tampered.
     let inst_name = if cfg!(windows) {
-        "MaaPetit-v2.8.0-setup.exe"
+        "NekoMaaPetit-v2.8.0-setup.exe"
     } else if cfg!(target_os = "macos") {
-        "MaaPetit-v2.8.0.dmg"
+        "NekoMaaPetit-v2.8.0.dmg"
     } else {
-        "MaaPetit-v2.8.0.AppImage"
+        "NekoMaaPetit-v2.8.0.AppImage"
     };
     let inst_path = staging_dir_for(&data_dir).join(inst_name);
     std::fs::write(&inst_path, b"installer-payload").unwrap();
     let inst_rec = reg
         .register_download(
             &data_dir,
-            "https://github.com/architect9331/MaaPetit/releases/download/v2.8.0/MaaPetit-v2.8.0-setup.exe",
+            "https://github.com/neko520nya/NekoMaaPetit/releases/download/v2.8.0/NekoMaaPetit-v2.8.0-setup.exe",
             &inst_path.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Official),
+            Some(nekomaapetit_update::IntegritySource::Official),
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
         )
         .expect("verified installer must register");
     assert_eq!(inst_rec.kind, UpdateArtifactKind::UpdateInstaller);
     let mut restarted_after_installer = UpdateSessionRegistry::default();
     let inst_verified = restarted_after_installer
-        .verify_installer(&data_dir, &inst_rec.path, Some("MaaPetit"))
+        .verify_installer(&data_dir, &inst_rec.path, Some("NekoMaaPetit"))
         .expect("persisted installer must verify after restart");
     assert!(!inst_verified.to_string_lossy().starts_with(r"\\?\"));
     std::fs::write(&inst_path, b"installer-TAMPERED").unwrap();
     assert!(restarted_after_installer
-        .verify_installer(&data_dir, &inst_rec.path, Some("MaaPetit"))
+        .verify_installer(&data_dir, &inst_rec.path, Some("NekoMaaPetit"))
         .is_err());
 
     // 5. Strict trusted-source enforcement pre-flight AND at registration/verification:
     //    arbitrary public HTTPS `.exe`/`.zip` URLs MUST be rejected!
     for attacker_url in [
         "https://attacker.example/evil.exe",
-        "https://attacker.example/MaaPetit-v9.9.9-win-x86_64.zip",
-        "https://github.com/other-owner/other-repo/releases/download/v1.0.0/MaaPetit-v1.0.0.exe",
+        "https://attacker.example/NekoMaaPetit-v9.9.9-win-x86_64.zip",
+        "https://github.com/other-owner/other-repo/releases/download/v1.0.0/NekoMaaPetit-v1.0.0.exe",
         "https://attacker.example/vc_redist.x64.exe",
     ] {
         assert!(
@@ -800,9 +800,9 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
                 &data_dir,
                 attacker_url,
                 &rogue_staged.to_string_lossy(),
-                Some(maapetit_update::IntegritySource::Official),
+                Some(nekomaapetit_update::IntegritySource::Official),
                 true,
-                Some("MaaPetit"),
+                Some("NekoMaaPetit"),
                 |_| None,
             )
             .is_err(),
@@ -816,10 +816,10 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
 
     // Official GitHub asset succeeds pre-flight and ignores untrusted client-supplied sha256.
     let gh_url =
-        "https://github.com/architect9331/MaaPetit/releases/download/v2.8.0/MaaPetit-v2.8.0-win-x86_64.zip";
+        "https://github.com/neko520nya/NekoMaaPetit/releases/download/v2.8.0/NekoMaaPetit-v2.8.0-win-x86_64.zip";
     let gh_req = prepare_verified_download_request_in(
         gh_url,
-        &cache_dir.join("MaaPetit-v2.8.0-win-x86_64.zip").to_string_lossy(),
+        &cache_dir.join("NekoMaaPetit-v2.8.0-win-x86_64.zip").to_string_lossy(),
         Some("f".repeat(64)),
         &data_dir,
         |_| None,
@@ -830,10 +830,10 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
 
     // Host-recorded MirrorChyan URL succeeds pre-flight, binds host SHA-256 (rejects client conflict),
     // and enforces exact SHA-256 at registration!
-    let mc_url = "https://cdn.mirrorchyan.com/pkg/MaaPetit-v2.8.0-patch.zip";
-    let mc_staged = staging_dir_for(&data_dir).join("MaaPetit-v2.8.0-patch.zip");
+    let mc_url = "https://cdn.mirrorchyan.com/pkg/NekoMaaPetit-v2.8.0-patch.zip";
+    let mc_staged = staging_dir_for(&data_dir).join("NekoMaaPetit-v2.8.0-patch.zip");
     std::fs::write(&mc_staged, b"PK\x03\x04mirrorchyan-payload").unwrap();
-    let (mc_sha256, _) = maapetit_update::sha256_file_hex(&mc_staged).unwrap();
+    let (mc_sha256, _) = nekomaapetit_update::sha256_file_hex(&mc_staged).unwrap();
     let lookup_mc = |u: &str| {
         if u == mc_url {
             Some(Some(mc_sha256.clone()))
@@ -868,18 +868,18 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
             &data_dir,
             mc_url,
             &mc_staged.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Supplied),
+            Some(nekomaapetit_update::IntegritySource::Supplied),
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
             lookup_mc,
         )
         .expect("matching MirrorChyan artifact must register");
     assert_eq!(mc_rec.trusted_source, TrustedSourceKind::MirrorChyan);
-    assert_eq!(mc_rec.mirrorchyan_rid.as_deref(), Some("MaaPetit"));
-    assert!(reg.verify_pending(&data_dir, &mc_rec.path, Some("MaaPetit")));
+    assert_eq!(mc_rec.mirrorchyan_rid.as_deref(), Some("NekoMaaPetit"));
+    assert!(reg.verify_pending(&data_dir, &mc_rec.path, Some("NekoMaaPetit")));
     assert!(
         !reg.verify_pending(&data_dir, &mc_rec.path, Some("OtherProject")),
-        "MirrorChyan session bound to MaaPetit must be rejected under a different mirrorchyan_rid"
+        "MirrorChyan session bound to NekoMaaPetit must be rejected under a different mirrorchyan_rid"
     );
     // Missing or blank host_mirrorchyan_rid MUST reject MirrorChyan artifacts across all verifiers!
     for missing_rid in [None, Some(""), Some("   ")] {
@@ -901,29 +901,29 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
         );
     }
     let mc_inst_name = if cfg!(windows) {
-        "MaaPetit-mc-setup.exe"
+        "NekoMaaPetit-mc-setup.exe"
     } else if cfg!(target_os = "macos") {
-        "MaaPetit-mc.dmg"
+        "NekoMaaPetit-mc.dmg"
     } else {
-        "MaaPetit-mc.AppImage"
+        "NekoMaaPetit-mc.AppImage"
     };
     let mc_inst_url = format!("https://cdn.mirrorchyan.com/pkg/{mc_inst_name}");
     let mc_inst_staged = staging_dir_for(&data_dir).join(mc_inst_name);
     std::fs::write(&mc_inst_staged, b"mirrorchyan-installer").unwrap();
-    let (mc_inst_sha, _) = maapetit_update::sha256_file_hex(&mc_inst_staged).unwrap();
+    let (mc_inst_sha, _) = nekomaapetit_update::sha256_file_hex(&mc_inst_staged).unwrap();
     let mc_inst_rec = reg
         .register_download_with(
             &data_dir,
             &mc_inst_url,
             &mc_inst_staged.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Supplied),
+            Some(nekomaapetit_update::IntegritySource::Supplied),
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
             |u| (u == mc_inst_url).then(|| Some(mc_inst_sha.clone())),
         )
         .expect("matching MirrorChyan installer must register");
     assert!(reg
-        .verify_installer(&data_dir, &mc_inst_rec.path, Some("MaaPetit"))
+        .verify_installer(&data_dir, &mc_inst_rec.path, Some("NekoMaaPetit"))
         .is_ok());
     for missing_rid in [None, Some(""), Some("   ")] {
         assert!(
@@ -933,16 +933,16 @@ fn update_session_isolates_staging_verifies_sha256_and_enforces_vcredist_source(
         );
     }
 
-    let bad_mc_staged = staging_dir_for(&data_dir).join("MaaPetit-bad-mc.zip");
+    let bad_mc_staged = staging_dir_for(&data_dir).join("NekoMaaPetit-bad-mc.zip");
     std::fs::write(&bad_mc_staged, b"wrong-bytes").unwrap();
     assert!(reg
         .register_download_with(
             &data_dir,
             mc_url,
             &bad_mc_staged.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Supplied),
+            Some(nekomaapetit_update::IntegritySource::Supplied),
             true,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
             lookup_mc,
         )
         .is_err());
@@ -1362,8 +1362,8 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
     std::fs::create_dir_all(&staging).unwrap();
 
     let gh_url =
-        "https://github.com/architect9331/MaaPetit/releases/download/v2.9.0/MaaPetit-v2.9.0-win-x86_64.zip";
-    let zip_path = staging.join("MaaPetit-v2.9.0-win-x86_64.zip");
+        "https://github.com/neko520nya/NekoMaaPetit/releases/download/v2.9.0/NekoMaaPetit-v2.9.0-win-x86_64.zip";
+    let zip_path = staging.join("NekoMaaPetit-v2.9.0-win-x86_64.zip");
     std::fs::write(&zip_path, b"PK\x03\x04mirror-verified-archive").unwrap();
 
     let mut reg = UpdateSessionRegistry::default();
@@ -1375,9 +1375,9 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
             &data_dir,
             gh_url,
             &zip_path.to_string_lossy(),
-            Some(maapetit_update::IntegritySource::Mirror),
+            Some(nekomaapetit_update::IntegritySource::Mirror),
             false,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
             |_| None,
         )
         .expect("mirror-verified archive should register with mirror trust level");
@@ -1396,13 +1396,13 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
         &data_dir,
         &mirror_rec.path,
         &[UpdateArtifactKind::UpdateArchive],
-        Some("MaaPetit"),
+        Some("NekoMaaPetit"),
         |_| None,
         |_| {
-            Some(maapetit_update::AssetIntegrity {
+            Some(nekomaapetit_update::AssetIntegrity {
                 size: mirror_rec.size,
                 sha256: "f".repeat(64),
-                source: maapetit_update::IntegritySource::Official,
+                source: nekomaapetit_update::IntegritySource::Official,
             })
         },
     );
@@ -1413,7 +1413,7 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
 
     // 3. An unverified mirror download (no integrity source and not from original GitHub TLS)
     //    MUST be rejected and deleted immediately!
-    let unverified_zip = staging.join("MaaPetit-v2.9.0-unverified.zip");
+    let unverified_zip = staging.join("NekoMaaPetit-v2.9.0-unverified.zip");
     std::fs::write(&unverified_zip, b"PK\x03\x04unverified").unwrap();
     assert!(reg
         .register_download_with(
@@ -1422,7 +1422,7 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
             &unverified_zip.to_string_lossy(),
             None,
             false,
-            Some("MaaPetit"),
+            Some("NekoMaaPetit"),
             |_| None,
         )
         .is_err());
@@ -1446,7 +1446,7 @@ fn update_session_propagates_true_integrity_source_and_blocks_mirror_impersonati
     std::fs::write(&sessions_file, serde_json::to_vec(&spoofed).unwrap()).unwrap();
     let mut reloaded = UpdateSessionRegistry::default();
     assert!(
-        !reloaded.verify_pending(&data_dir, &mirror_rec.path, Some("MaaPetit")),
+        !reloaded.verify_pending(&data_dir, &mirror_rec.path, Some("NekoMaaPetit")),
         "spoofed OfficialGitHub session with mirror integrity_source must be rejected"
     );
 }

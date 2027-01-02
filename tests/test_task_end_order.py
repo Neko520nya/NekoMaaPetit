@@ -1,11 +1,11 @@
 """Check the ordering that the desktop runner relies on for account records.
 
 The host consumes a scan report in on_task_ended before starting the next task. The runner
-waits for the queue to drain (finished_segment in maapetit-maa) before returning results.
+waits for the queue to drain (finished_segment in nekomaapetit-maa) before returning results.
 In Maa 6 an individual job.done can already be true while the listener is still working.
 
 A task out of the queue has the session under which it reports from the host, which sees in its node that it takes one
-(``session.rs`` in ``maapetit-maa``): how the framework gives a node is asked here as well.
+(``session.rs`` in ``nekomaapetit-maa``): how the framework gives a node is asked here as well.
 """
 
 import json

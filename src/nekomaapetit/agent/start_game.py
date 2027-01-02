@@ -1,0 +1,1229 @@
+"""Prepare the official launcher and game before submitting the daily queue."""
+from __future__ import annotations
+
+from nekomaapetit.agent.runtime_paths import data_directory
+
+import configparser
+from contextlib import contextmanager
+import ctypes
+from ctypes import wintypes
+from dataclasses import dataclass
+from datetime import datetime
+import json
+import logging
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from threading import Timer
+
+
+from nekomaapetit.agent.file_io import file_error_reason, write_json
+from nekomaapetit.paths import app_root
+
+_LOG = logging.getLogger(__name__)
+ROOT = app_root()
+REPORT = data_directory(ROOT) / "logs/startup" / (datetime.now().strftime("%Y%m%d-%H%M%S-%f")+"-launch.json")
+
+PROGRAMS = ("PetitPlanet.exe",)
+GAME_CLASSES = ("UnityWndClass", "UnrealWindow")
+GAME_TITLE_PATTERN = re.compile(r"\s*(Petit\s*Planet|星布谷地)\s*")
+LAUNCHER_EXECUTABLES = {"hyp.exe", "launcher.exe"}
+HYP_GAME_BIZ = "hyg_cn"
+HYP_REGISTRY = r"Software\miHoYo\HYP"
+HYP_GLOBAL_REGISTRY = r"Software\Cognosphere\HYP"
+HYP_REGISTRIES = (HYP_REGISTRY, HYP_GLOBAL_REGISTRY)
+HYP_FALLBACK_VERSION_KEYS = ("1_1", "1_0")
+HYP_FALLBACK_BIZ_NAMES = (HYP_GAME_BIZ, "hyg_global", "hyg_os")
+_UNSET = object()
+
+
+@dataclass(frozen=True)
+class _HypGameEntry:
+    registry_root: str
+    version_key: str
+    biz: str
+    install_path: Path | None
+    game_path: Path | None
+    has_executable: bool
+    is_valid_dir: bool
+
+
+@dataclass(frozen=True)
+class _HypVersionEntry:
+    registry_root: str
+    version_key: str
+    install_path: Path | None
+    games: tuple[_HypGameEntry, ...]
+
+
+@dataclass(frozen=True)
+class _HypBizResolution:
+    biz: str | None
+    registry_root: str | None = None
+    version_key: str | None = None
+    source: str = "none"
+
+    @property
+    def hive_label(self) -> str | None:
+        if self.registry_root is None:
+            return None
+        if self.version_key is None:
+            return rf"HKCU\{self.registry_root}"
+        return rf"HKCU\{self.registry_root}\{self.version_key}"
+
+
+def save_record(record):
+    try:
+        REPORT.parent.mkdir(parents=True, exist_ok=True)
+        write_json(REPORT, record)
+    except (OSError, ValueError):
+        pass
+
+
+@contextmanager
+def startup_step(record, stage):
+    """Bound native initialization, including cleanup that can block on a stuck job."""
+    record.update(success=False, stage=stage)
+    save_record(record)
+
+    def timed_out():
+        record.update(success=False, reason=f"启动初始化超时（{stage}），本轮停止。")
+        save_record(record)
+        # This is the owned prerequisite process, with no daily tasks queued.
+        # Native destructors can block on the same job; leave the game untouched.
+        os._exit(1)
+
+    timer = Timer(30, timed_out)
+    timer.daemon = True
+    timer.start()
+    try:
+        yield
+    finally:
+        timer.cancel()
+
+
+def focus_window(hwnd, *, sleep=time.sleep):
+    """Activate once at startup, then verify without repeatedly stealing focus."""
+    if sys.platform == "darwin":
+        from nekomaapetit.agent.mac.window import focus_window as mac_focus
+        return mac_focus(hwnd)
+    if os.name != "nt":
+        return False
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    user32.IsWindow.argtypes = [wintypes.HWND]
+    user32.IsWindow.restype = wintypes.BOOL
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.IsIconic.restype = wintypes.BOOL
+    user32.GetForegroundWindow.argtypes = []
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
+    user32.AttachThreadInput.restype = wintypes.BOOL
+    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.BringWindowToTop.argtypes = [wintypes.HWND]
+    user32.BringWindowToTop.restype = wintypes.BOOL
+    user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.SetForegroundWindow.restype = wintypes.BOOL
+    kernel32.GetCurrentThreadId.argtypes = []
+    kernel32.GetCurrentThreadId.restype = wintypes.DWORD
+    if not user32.IsWindow(hwnd):
+        return False
+    if user32.GetForegroundWindow() == hwnd and not user32.IsIconic(hwnd):
+        return True
+
+    current_thread = kernel32.GetCurrentThreadId()
+    foreground_thread = user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)
+    target_thread = user32.GetWindowThreadProcessId(hwnd, None)
+    attached = []
+    try:
+        # The helper is launched in the background. Share the foreground input
+        # queue during activation so Windows can grant it foreground access.
+        for thread in dict.fromkeys((foreground_thread, target_thread)):
+            if thread and thread != current_thread and user32.AttachThreadInput(current_thread, thread, True):
+                attached.append(thread)
+        if user32.IsIconic(hwnd):
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE; preserve maximized windows.
+        user32.BringWindowToTop(hwnd)
+        user32.SetForegroundWindow(hwnd)
+    finally:
+        for thread in reversed(attached):
+            user32.AttachThreadInput(current_thread, thread, False)
+
+    deadline, stable_since = time.monotonic()+3, None
+    while time.monotonic() < deadline:
+        if not user32.IsWindow(hwnd):
+            return False
+        now = time.monotonic()
+        if user32.GetForegroundWindow() == hwnd and not user32.IsIconic(hwnd):
+            stable_since = now if stable_since is None else stable_since
+            if now-stable_since >= .15:
+                return True
+        else:
+            stable_since = None
+        sleep(.05)
+    return False
+
+
+def game_window():
+    if sys.platform == "darwin":
+        from nekomaapetit.agent.mac.host import active
+        return active().game_window()
+    if os.name != "nt":
+        return None
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user32.EnumWindows.argtypes = [callback_type, wintypes.LPARAM]
+    user32.EnumWindows.restype = wintypes.BOOL
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.IsIconic.restype = wintypes.BOOL
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowTextW.restype = ctypes.c_int
+    user32.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetClassNameW.restype = ctypes.c_int
+    user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetClientRect.restype = wintypes.BOOL
+    prev_dpi = None
+    try:
+        user32.SetThreadDpiAwarenessContext.argtypes = [wintypes.HANDLE]
+        user32.SetThreadDpiAwarenessContext.restype = wintypes.HANDLE
+        prev_dpi = user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+    except Exception:
+        prev_dpi = None
+    found = []
+
+    @callback_type
+    def visit(hwnd, _):
+        title = ctypes.create_unicode_buffer(257)
+        class_name = ctypes.create_unicode_buffer(257)
+        if (user32.IsWindowVisible(hwnd)
+                and user32.GetClassNameW(hwnd, class_name, len(class_name))
+                and class_name.value in GAME_CLASSES
+                and user32.GetWindowTextW(hwnd, title, len(title))
+                and GAME_TITLE_PATTERN.fullmatch(title.value)):
+            rect = wintypes.RECT()
+            if user32.IsIconic(hwnd):
+                # Minimized game windows may report an empty client area.
+                found.append((int(hwnd), class_name.value))
+            elif user32.GetClientRect(hwnd, ctypes.byref(rect)):
+                width, height = rect.right-rect.left, rect.bottom-rect.top
+                if width >= 640 and height >= 360:
+                    found.append((int(hwnd), class_name.value))
+        return True
+
+    try:
+        if not user32.EnumWindows(visit, 0):
+            raise OSError("无法枚举游戏窗口。")
+    finally:
+        if prev_dpi:
+            try:
+                user32.SetThreadDpiAwarenessContext(prev_dpi)
+            except Exception:
+                pass
+    return found[0] if found else None
+
+
+def _norm_path_str(path: Path) -> str:
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = path
+    return os.path.normcase(os.path.normpath(str(resolved)))
+
+
+def _same_folder(a: Path | None, b: Path | None) -> bool:
+    if a is None or b is None:
+        return False
+    return _norm_path_str(a) == _norm_path_str(b)
+
+
+def _is_under_folder(child: Path | None, parent: Path | None) -> bool:
+    if child is None or parent is None:
+        return False
+    child_norm = _norm_path_str(child)
+    parent_norm = _norm_path_str(parent)
+    if child_norm == parent_norm:
+        return True
+    prefix = parent_norm if parent_norm.endswith(os.sep) else parent_norm + os.sep
+    return child_norm.startswith(prefix)
+
+
+def _is_petitplanet_biz(biz: str) -> bool:
+    lower = biz.lower()
+    return lower == "hyg" or lower.startswith("hyg_")
+
+
+def _is_explicit_global_biz(biz: str) -> bool:
+    lower = biz.lower()
+    return lower.endswith("_global") or lower.endswith("_os")
+
+
+def _has_live_other_launcher(install_path: Path | None) -> bool:
+    if install_path is None:
+        return False
+    try:
+        return install_path.is_dir() or (install_path / "launcher.exe").is_file()
+    except OSError:
+        return False
+
+
+def _looks_like_petitplanet_dir(folder: Path) -> bool:
+    try:
+        if (folder / "PetitPlanet_Data").is_dir():
+            return True
+    except OSError:
+        pass
+    name = folder.name.lower()
+    return "petitplanet" in name or "petit planet" in name or "星布谷地" in name
+
+
+def _looks_like_global_launcher_path(path: Path) -> bool:
+    return any("hoyoplay" in part.lower() or "cognosphere" in part.lower() for part in path.parts)
+
+
+def _looks_like_cn_launcher_path(path: Path) -> bool:
+    return any("mihoyo" in part.lower() or "米哈游" in part for part in path.parts)
+
+
+def _registry_key_exists(subkey: str) -> bool:
+    try:
+        import winreg
+    except ImportError:
+        return False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey):
+            return True
+    except OSError:
+        return False
+
+
+def _read_registry_folder(subkey, name):
+    try:
+        import winreg
+    except ImportError:
+        return None
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as key:
+            raw, kind = winreg.QueryValueEx(key, name)
+        if not isinstance(raw, str) or "\0" in raw:
+            return None
+        if kind == winreg.REG_EXPAND_SZ:
+            raw = winreg.ExpandEnvironmentStrings(raw)
+    except OSError:
+        return None
+    folder = Path(raw.strip().strip('"'))
+    return folder if folder.is_absolute() and folder != folder.parent else None
+
+
+def _hyp_registry_keys(registry_root: str = HYP_REGISTRY) -> list[str]:
+    try:
+        import winreg
+    except ImportError:
+        return []
+
+    # Keep known default version keys available even if enumeration is denied.
+    keys = set(HYP_FALLBACK_VERSION_KEYS)
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, registry_root) as root:
+            for index in range(winreg.QueryInfoKey(root)[0]):
+                try:
+                    keys.add(winreg.EnumKey(root, index))
+                except OSError:
+                    continue
+    except OSError:
+        pass
+    # Stable tie-break only. The key names need not represent version numbers.
+    return sorted(keys, key=lambda name: (name != "1_1", name))
+
+
+def _hyp_biz_keys(subkey: str) -> tuple[list[str], bool]:
+    """Enumerate game_biz child subkeys under a HYP version key."""
+    try:
+        import winreg
+    except ImportError:
+        return [], False
+
+    keys: set[str] = set()
+    had_error = False
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey) as root:
+            count = winreg.QueryInfoKey(root)[0]
+            for index in range(count):
+                try:
+                    keys.add(winreg.EnumKey(root, index))
+                except OSError:
+                    had_error = True
+    except FileNotFoundError:
+        return [], True
+    except OSError:
+        had_error = True
+
+    if had_error:
+        keys.update(HYP_FALLBACK_BIZ_NAMES)
+    return sorted(keys, key=lambda name: (name != HYP_GAME_BIZ, name)), not had_error
+
+
+def _scan_hyp_registry() -> list[_HypVersionEntry]:
+    try:
+        import winreg  # noqa: F401
+    except ImportError:
+        return []
+
+    entries: list[_HypVersionEntry] = []
+    for registry_root in HYP_REGISTRIES:
+        for version_key in _hyp_registry_keys(registry_root):
+            subkey = rf"{registry_root}\{version_key}"
+            install_path = _read_registry_folder(subkey, "InstallPath")
+            biz_names, enumerated_all = _hyp_biz_keys(subkey)
+            games: list[_HypGameEntry] = []
+            for biz in biz_names:
+                biz_subkey = rf"{subkey}\{biz}"
+                game_path = _read_registry_folder(biz_subkey, "GameInstallPath")
+                is_valid_dir = False
+                has_executable = False
+                if game_path is not None:
+                    try:
+                        if game_path.is_dir():
+                            is_valid_dir = True
+                            has_executable = any((game_path / name).is_file() for name in PROGRAMS)
+                    except OSError:
+                        pass
+                if has_executable:
+                    matched = True
+                elif is_valid_dir and game_path is not None:
+                    matched = _is_petitplanet_biz(biz) or _looks_like_petitplanet_dir(game_path)
+                elif _is_petitplanet_biz(biz) and (
+                    enumerated_all or game_path is not None or _registry_key_exists(biz_subkey)
+                ):
+                    matched = True
+                else:
+                    matched = False
+                if matched:
+                    games.append(_HypGameEntry(
+                        registry_root=registry_root,
+                        version_key=version_key,
+                        biz=biz,
+                        install_path=install_path,
+                        game_path=game_path,
+                        has_executable=has_executable,
+                        is_valid_dir=is_valid_dir,
+                    ))
+            if install_path is not None or games:
+                entries.append(_HypVersionEntry(
+                    registry_root=registry_root,
+                    version_key=version_key,
+                    install_path=install_path,
+                    games=tuple(games),
+                ))
+    return entries
+
+
+def _best_game_entry(entries: list[_HypGameEntry]) -> _HypGameEntry | None:
+    if not entries:
+        return None
+    return min(entries, key=lambda item: (not item.has_executable, not item.is_valid_dir))
+
+
+def _resolve_hyp_game_biz(program_path: Path) -> _HypBizResolution:
+    """Resolve the HoYoPlay --game=<biz> argument for the chosen launcher."""
+    entries = _scan_hyp_registry()
+    launcher_dir = program_path.parent
+
+    # 1. Direct match against a registered launcher InstallPath:
+    #    exact folder match takes priority; otherwise keep only the deepest ancestor(s).
+    exact_matches = [
+        entry for entry in entries
+        if _same_folder(entry.install_path, launcher_dir)
+    ]
+    if exact_matches:
+        matched_versions = exact_matches
+    else:
+        ancestor_matches = [
+            entry for entry in entries
+            if entry.install_path is not None and _is_under_folder(launcher_dir, entry.install_path)
+        ]
+        if ancestor_matches:
+            deepest_len = max(
+                len(_norm_path_str(entry.install_path))
+                for entry in ancestor_matches
+                if entry.install_path is not None
+            )
+            matched_versions = [
+                entry for entry in ancestor_matches
+                if entry.install_path is not None
+                and len(_norm_path_str(entry.install_path)) == deepest_len
+            ]
+        else:
+            matched_versions = []
+
+    if matched_versions:
+        direct_games = [game for entry in matched_versions for game in entry.games]
+        best = _best_game_entry(direct_games)
+        if best is not None:
+            return _HypBizResolution(
+                biz=best.biz,
+                registry_root=best.registry_root,
+                version_key=best.version_key,
+                source="registry_launcher_match",
+            )
+        matched_roots = {entry.registry_root for entry in matched_versions}
+        search_roots = [launcher_dir]
+        for entry in matched_versions:
+            if entry.install_path is not None:
+                search_roots.append(entry.install_path)
+        nearby_same_hive = [
+            game for entry in entries
+            if entry.registry_root in matched_roots
+            for game in entry.games
+            if game.game_path is not None
+            and any(
+                base != base.parent and _is_under_folder(game.game_path, base)
+                for base in search_roots
+            )
+        ]
+        best = _best_game_entry(nearby_same_hive)
+        if best is not None:
+            return _HypBizResolution(
+                biz=best.biz,
+                registry_root=best.registry_root,
+                version_key=best.version_key,
+                source="registry_game_nearby",
+            )
+        unowned_same_hive = [
+            game for entry in entries
+            if entry.registry_root in matched_roots and entry.install_path is None
+            for game in entry.games
+            if game.has_executable or game.is_valid_dir
+        ]
+        best = _best_game_entry(unowned_same_hive)
+        if best is not None:
+            return _HypBizResolution(
+                biz=best.biz,
+                registry_root=best.registry_root,
+                version_key=best.version_key,
+                source="registry_hive_match",
+            )
+        first_match = matched_versions[0]
+        return _HypBizResolution(
+            biz=None,
+            registry_root=first_match.registry_root,
+            version_key=first_match.version_key,
+            source="registry_hive_without_game",
+        )
+
+    # 2. Launcher InstallPath not registered: match PetitPlanet GameInstallPath under launcher_dir
+    #    (or parent folder for nested hyp.exe next to launcher.exe), never climbing to drive root.
+    nearby_bases: list[Path] = []
+    if launcher_dir != launcher_dir.parent:
+        nearby_bases.append(launcher_dir)
+    if program_path.name.lower() == "hyp.exe":
+        parent = launcher_dir.parent
+        try:
+            if parent != parent.parent and (parent / "launcher.exe").is_file():
+                nearby_bases.append(parent)
+        except OSError:
+            pass
+    all_games = [game for entry in entries for game in entry.games]
+    nearby_games = [
+        game for game in all_games
+        if game.game_path is not None
+        and any(_is_under_folder(game.game_path, base) for base in nearby_bases)
+    ]
+    best = _best_game_entry(nearby_games)
+    if best is not None:
+        return _HypBizResolution(
+            biz=best.biz,
+            registry_root=best.registry_root,
+            version_key=best.version_key,
+            source="registry_game_nearby",
+        )
+
+    # 3. Unlinked launcher path: exclude entries owned by a different live launcher directory,
+    #    narrow strictly by path hint (Global vs CN), and require an unambiguous biz.
+    is_global_path = _looks_like_global_launcher_path(program_path)
+    is_cn_path = _looks_like_cn_launcher_path(program_path) and not is_global_path
+    valid_games = [
+        game for game in all_games
+        if (game.has_executable or game.is_valid_dir)
+        and not _has_live_other_launcher(game.install_path)
+    ]
+    if is_global_path:
+        scoped = [
+            game for game in valid_games
+            if game.registry_root == HYP_GLOBAL_REGISTRY or _is_explicit_global_biz(game.biz)
+        ]
+    elif is_cn_path:
+        scoped = [
+            game for game in valid_games
+            if game.registry_root == HYP_REGISTRY and not _is_explicit_global_biz(game.biz)
+        ]
+    else:
+        scoped = valid_games
+
+    installed_scoped = [game for game in scoped if game.has_executable]
+    pool = installed_scoped if installed_scoped else scoped
+    distinct_biz = {game.biz for game in pool}
+    if len(distinct_biz) == 1:
+        best = _best_game_entry(pool)
+        if best is not None:
+            return _HypBizResolution(
+                biz=best.biz,
+                registry_root=best.registry_root,
+                version_key=best.version_key,
+                source="registry_single",
+            )
+    if len(distinct_biz) > 1:
+        return _HypBizResolution(biz=None, source="ambiguous")
+
+    # 4. No matching PetitPlanet registry subkey exists. Do not blindly pass
+    #    --game=hyg_cn, which triggers a "game removed" dialog on Global HoYoPlay.
+    return _HypBizResolution(biz=None, source="none")
+
+
+def _log_hyp_biz_resolution(resolution: _HypBizResolution) -> None:
+    hive = resolution.hive_label
+    if resolution.biz is not None:
+        _LOG.info(
+            "Resolved HoYoPlay game_biz=%s from %s (%s)",
+            resolution.biz,
+            hive if hive is not None else "unknown",
+            resolution.source,
+        )
+    else:
+        _LOG.info(
+            "No matching PetitPlanet game_biz resolved (%s, hive=%s); launching without --game",
+            resolution.source,
+            hive if hive is not None else "none",
+        )
+
+
+def _nearby_launchers(folder):
+    # Support <launcher>/games/PetitPlanet Game without climbing to the drive root.
+    for base in (folder, folder.parent, folder.parent.parent):
+        if base != base.parent:
+            yield base / "launcher.exe"
+
+
+def _windows_launcher_candidates():
+    incomplete = []
+    unassociated = []
+    installed_games = []
+    incomplete_games = []
+    for entry in _scan_hyp_registry():
+        entry_installed = [
+            game.game_path for game in entry.games
+            if game.has_executable and game.game_path is not None
+        ]
+        if entry_installed:
+            installed_games.extend(entry_installed)
+            if entry.install_path:
+                yield entry.install_path / "launcher.exe"
+            continue
+        entry_incomplete = [
+            game.game_path for game in entry.games
+            if not game.has_executable and game.is_valid_dir and game.game_path is not None
+        ]
+        if entry_incomplete:
+            incomplete_games.extend(entry_incomplete)
+            if entry.install_path:
+                incomplete.append(entry.install_path / "launcher.exe")
+            continue
+        if entry.install_path:
+            unassociated.append(entry.install_path / "launcher.exe")
+
+    # A game library can contain unrelated launchers. Exhaust explicit paths first.
+    yield from incomplete
+    yield from unassociated
+    for game in installed_games + incomplete_games:
+        yield from _nearby_launchers(game)
+    legacy = _read_registry_folder(r"Software\PetitPlanet Launcher", "")
+    if legacy:
+        yield from _nearby_launchers(legacy)
+
+
+def resolve_program(value):
+    """Accept the official miHoYo Launcher (HoYoPlay), or locate it from PetitPlanet.exe."""
+    if sys.platform == "darwin":
+        from nekomaapetit.agent.mac.host import active
+        return active().resolve_program(value)
+    if value:
+        path = Path(os.path.expandvars(value.strip().strip('"'))).expanduser()
+        if path.is_file():
+            if path.name.lower() in LAUNCHER_EXECUTABLES:
+                return path.resolve()
+            if path.name.lower() in {name.lower() for name in PROGRAMS}:
+                for folder in path.resolve().parents:
+                    candidate = folder / "launcher.exe"
+                    if candidate.is_file():
+                        return candidate
+        raise ValueError("请选择米哈游官方启动器 launcher.exe（或游戏目录内的 PetitPlanet.exe）。")
+    seen = set()
+    for candidate in _windows_launcher_candidates():
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        try:
+            if candidate.is_file():
+                return candidate.resolve()
+        except OSError:
+            continue
+    config_path = Path(os.environ.get("LOCALAPPDATA", "")) / "PetitPlanet Launcher/config.ini"
+    config = configparser.ConfigParser(interpolation=None)
+    if config_path.is_file():
+        config.read(config_path, encoding="utf-8-sig")
+        directory = config.get("Download", "gameDir", fallback="").strip().strip('"')
+        if directory:
+            folder = Path(directory)
+            for base in (folder, folder.parent):
+                if base == base.parent:
+                    continue
+                candidate = base / "launcher.exe"
+                if candidate.is_file():
+                    return candidate.resolve()
+    raise ValueError("未找到米哈游官方启动器，请在启动游戏任务中选择 launcher.exe。")
+
+
+class LauncherWindows:
+    def __init__(self, folder):
+        self.folder = folder.resolve()
+        self.user32 = ctypes.WinDLL("user32", use_last_error=True)
+        self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+        self.user32.EnumWindows.argtypes = [self.callback_type, wintypes.LPARAM]
+        self.user32.EnumWindows.restype = wintypes.BOOL
+        self.user32.IsWindowVisible.argtypes = [wintypes.HWND]
+        self.user32.IsWindowVisible.restype = wintypes.BOOL
+        self.user32.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+        self.user32.GetClientRect.restype = wintypes.BOOL
+        self.user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+        self.user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+        self.user32.GetForegroundWindow.restype = wintypes.HWND
+        self.user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+        self.user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+        self.user32.SetForegroundWindow.restype = wintypes.BOOL
+        self.user32.IsIconic.argtypes = [wintypes.HWND]
+        self.user32.IsIconic.restype = wintypes.BOOL
+        self.kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        self.kernel32.OpenProcess.restype = wintypes.HANDLE
+        self.kernel32.QueryFullProcessImageNameW.argtypes = [
+            wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+        self.kernel32.QueryFullProcessImageNameW.restype = wintypes.BOOL
+        self.kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        self.kernel32.CloseHandle.restype = wintypes.BOOL
+
+    def find(self):
+        found = []
+
+        @self.callback_type
+        def visit(hwnd, _):
+            rect = wintypes.RECT()
+            if not (self.user32.IsWindowVisible(hwnd) and self.user32.GetClientRect(hwnd, ctypes.byref(rect))):
+                return True
+            width, height = rect.right-rect.left, rect.bottom-rect.top
+            if width < 640 or height < 360:
+                return True
+            pid = wintypes.DWORD()
+            self.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            process = self.kernel32.OpenProcess(0x1000, False, pid.value)
+            if process:
+                try:
+                    name, length = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+                    if self.kernel32.QueryFullProcessImageNameW(process, 0, name, ctypes.byref(length)):
+                        path = Path(name.value)
+                        if (path.name.lower() in LAUNCHER_EXECUTABLES
+                                and path.is_relative_to(self.folder)):
+                            found.append((width*height, int(hwnd)))
+                finally:
+                    self.kernel32.CloseHandle(process)
+            return True
+
+        if not self.user32.EnumWindows(visit, 0):
+            raise OSError("无法查找官方启动器窗口。")
+        return max(found)[1] if found else None
+
+    def foreground(self, hwnd):
+        return self.user32.GetForegroundWindow() == hwnd and not self.user32.IsIconic(hwnd)
+
+    def focus(self, hwnd):
+        if not focus_window(hwnd):
+            raise RuntimeError("未能自动将官方启动器切到前台，请检查窗口状态和权限后重试。")
+
+
+class LauncherRuntime:
+    """A separate Maa session because the game controller does not exist yet."""
+
+    def __init__(self, windows, hwnd):
+        from maa.controller import Win32Controller
+        from maa.define import MaaWin32InputMethodEnum, MaaWin32ScreencapMethodEnum
+        from maa.resource import Resource
+        from maa.tasker import Tasker
+        self.windows, self.hwnd = windows, hwnd
+        self.image = None
+        self.resource = Resource()
+        # DirectML OCR can initialize in a corrupted state during launcher startup and
+        # emit "_ _" for every detected box; CPU inference is fast and deterministic.
+        self.resource.use_cpu()
+        if not self.resource.post_bundle(ROOT / "resource").wait().succeeded:
+            raise RuntimeError("无法加载启动器识别所需的项目资源。")
+        if sys.platform == "darwin":
+            from maa.controller import MacOSController
+            controller = MacOSController(hwnd)
+        else:
+            controller = Win32Controller(
+                hwnd, MaaWin32ScreencapMethodEnum.PrintWindow,
+                MaaWin32InputMethodEnum.Seize, MaaWin32InputMethodEnum.Seize)
+        controller.set_screenshot_target_long_side(1280)
+        if not controller.post_connection().wait().succeeded:
+            raise RuntimeError("无法连接官方启动器窗口。")
+        self.tasker = Tasker()
+        if not self.tasker.bind(self.resource, controller):
+            raise RuntimeError("无法建立官方启动器识别会话。")
+        from nekomaapetit.agent.navigation.controller import adapt_controller
+        self.controller = adapt_controller(controller)
+
+    def button(self):
+        from maa.define import OCRResult
+        from maa.pipeline import JOCR, JRecognitionType
+        if not self.windows.foreground(self.hwnd):
+            return None
+        captured = self.controller.post_screencap().wait()
+        if not captured.succeeded:
+            return None
+        self.image = self.controller.cached_image
+        if self.image is None or not self.windows.foreground(self.hwnd):
+            return None
+        height, width = self.image.shape[:2]
+        # Only the lower-right game button area, excluding top-bar launcher updates.
+        roi = (width//2, height*3//4, width-width//2, height-height*3//4)
+        job = self.tasker.post_recognition(JRecognitionType.OCR, JOCR(
+            roi=roi, expected=[r"^\s*(启动(游戏)?|啟動(遊戲)?|开始游戏|開始遊戲|更新(游戏)?|游戏更新|更新遊戲|遊戲更新|运行中|運行中|執行中|[Ss][Tt][Aa][Rr][Tt]( [Gg][Aa][Mm][Ee])?|[Uu][Pp][Dd][Aa][Tt][Ee]( [Gg][Aa][Mm][Ee])?|[Rr][Uu][Nn][Nn][Ii][Nn][Gg])\s*$"],
+            threshold=.6), self.image)
+        detail = job.wait().get()
+        if not detail or not detail.nodes:
+            return None
+        recognition = detail.nodes[-1].recognition
+        if not recognition or not recognition.hit or not isinstance(recognition.best_result, OCRResult):
+            return None
+        text = re.sub(r"\s+", "", recognition.best_result.text).lower()
+        state = ("update" if "更新" in text or "update" in text
+                 else "running" if "运行" in text or "運行" in text or "執行" in text or "running" in text
+                 else "start")
+        return state, recognition.box
+
+    def action(self, state, box):
+        from maa.pipeline import JActionType, JClick
+        if not box or not self.windows.foreground(self.hwnd):
+            return False
+        point = (box[0]+box[2]//2, box[1]+box[3]//2, 1, 1)
+        # Use a window-bound Maa click, and guard focus again after mouse movement.
+        if not self.controller.post_touch_move(point[0], point[1]).wait().succeeded:
+            return False
+        time.sleep(.2)
+        if not self.windows.foreground(self.hwnd):
+            return False
+        current = self.button()
+        if not current or current[0] != state or not current[1]:
+            return False
+        box = current[1]
+        point = (box[0]+box[2]//2, box[1]+box[3]//2, 1, 1)
+        if not self.windows.foreground(self.hwnd):
+            return False
+        if sys.platform == "darwin":
+            return self.controller.post_click(point[0], point[1]).wait().succeeded
+        return self.tasker.post_action(JActionType.Click, JClick(target=point)).wait().succeeded
+
+
+def _wait_direct_launch(host, program, timeout, record):
+    host.launch_game(program)
+    record["stage"] = "wait_game"
+    save_record(record)
+    deadline = time.monotonic() + float(timeout)
+    while time.monotonic() < deadline:
+        found_game = game_window()
+        if found_game:
+            game_hwnd, game_class = found_game
+            record.update(success=True, stage="game_window",
+                          game_hwnd=game_hwnd, game_class=game_class,
+                          remaining_seconds=max(0, deadline - time.monotonic()))
+            save_record(record)
+            return
+        time.sleep(.5)
+    raise RuntimeError(f"等待 {host.name} 启动游戏超时，请检查启动器状态；记录见 logs/startup。")
+
+
+def _configure_maafw_dir() -> Path | None:
+    """Use packaged `maafw` when present; otherwise let `maa` load its wheel `bin`."""
+    env_dir = os.environ.get("MAAFW_BINARY_PATH")
+    if env_dir:
+        path = Path(env_dir)
+        if path.is_dir():
+            return path
+        # maa reads this variable at import time, even when the directory is gone.
+        del os.environ["MAAFW_BINARY_PATH"]
+    for candidate in (ROOT / "maafw", Path.cwd() / "maafw"):
+        if candidate.is_dir():
+            os.environ["MAAFW_BINARY_PATH"] = str(candidate)
+            return candidate
+    return None
+
+
+def _is_launcher_executable(program) -> bool:
+    if not program:
+        return False
+    return Path(program).name.lower() in LAUNCHER_EXECUTABLES
+
+
+def _launch_windows_program(
+    program: Path | str,
+    *,
+    existing_launcher: bool,
+    timeout: float,
+    game_biz: str | None | object = _UNSET,
+) -> None:
+    program_path = Path(program)
+    is_launcher = _is_launcher_executable(program_path)
+    if existing_launcher and not is_launcher:
+        return
+    resolved_biz: str | None
+    if not is_launcher:
+        resolved_biz = None
+    elif game_biz is _UNSET:
+        resolution = _resolve_hyp_game_biz(program_path)
+        _log_hyp_biz_resolution(resolution)
+        resolved_biz = resolution.biz
+    else:
+        resolved_biz = game_biz if isinstance(game_biz, str) and game_biz else None
+    if existing_launcher and resolved_biz is None:
+        return
+    command = (
+        [str(program_path), f"--game={resolved_biz}"]
+        if is_launcher and resolved_biz is not None
+        else [str(program_path)]
+    )
+    try:
+        proc = subprocess.Popen(command, cwd=str(program_path.parent))
+    except OSError as error:
+        if existing_launcher:
+            raise RuntimeError(f"切换官方启动器至星布谷地页面失败：{file_error_reason(error)}") from None
+        label = "官方启动器" if is_launcher else "游戏程序"
+        raise RuntimeError(f"启动{label}失败：{file_error_reason(error)}") from None
+    if existing_launcher:
+        # HoYoPlay is single-instance: re-invoking with --game=<biz> forwards the
+        # game selection to the running launcher and exits once the handoff completes.
+        switch_started = time.monotonic()
+        wait_limit = min(3.0, max(0.5, float(timeout)))
+        wait = getattr(proc, "wait", None)
+        if callable(wait):
+            try:
+                wait(timeout=wait_limit)
+            except subprocess.TimeoutExpired:
+                pass
+        remaining_after_wait = float(timeout) - (time.monotonic() - switch_started)
+        settle = min(1.0, max(0.0, remaining_after_wait))
+        if settle > 0:
+            time.sleep(settle)
+
+
+def launch_game(program, timeout, record):
+    if sys.platform == "darwin":
+        from nekomaapetit.agent.mac.host import active
+        host = active()
+        if not host.supports_launcher_ui:
+            _wait_direct_launch(host, program, timeout, record)
+            return
+    maafw_dir = _configure_maafw_dir()
+    from maa.library import Library
+    from maa.tasker import Tasker
+    if maafw_dir is not None:
+        Library.open(maafw_dir)
+    Tasker.set_log_dir(str(data_directory(ROOT) / "logs/startup/framework"))
+    Tasker.set_save_on_error(False)
+    if sys.platform == "darwin":
+        from nekomaapetit.agent.mac.host import active
+        windows = active().launcher_windows()
+    else:
+        windows = LauncherWindows(Path(program).parent)
+    clicks = {"start": 0, "update": 0}
+    found_game = game_window()
+    if found_game:
+        game_hwnd, game_class = found_game
+        record.update(success=True, stage="game_window", clicks=clicks,
+                      game_hwnd=game_hwnd, game_class=game_class,
+                      remaining_seconds=max(0, float(timeout)))
+        save_record(record)
+        return
+    hwnd = windows.find()
+    remaining = float(timeout)
+    last_tick = time.monotonic()
+    if sys.platform == "darwin":
+        if not hwnd:
+            active().launch_game(program)
+    elif not hwnd or _is_launcher_executable(program):
+        resolution = _resolve_hyp_game_biz(Path(program)) if _is_launcher_executable(program) else None
+        if resolution is not None:
+            _log_hyp_biz_resolution(resolution)
+            record["hyp_game_biz"] = resolution.biz
+            if resolution.hive_label is not None:
+                record["hyp_registry_hive"] = resolution.hive_label
+            record["hyp_biz_source"] = resolution.source
+        switched = bool(hwnd)
+        if switched and resolution is not None and resolution.biz is None:
+            record["launcher_switched"] = False
+            save_record(record)
+        else:
+            if switched:
+                record["stage"] = "switch_launcher"
+                record["launcher_switched"] = True
+                save_record(record)
+            _launch_windows_program(
+                program,
+                existing_launcher=switched,
+                timeout=remaining,
+                game_biz=resolution.biz if resolution is not None else None,
+            )
+            if switched:
+                now = time.monotonic()
+                remaining = max(0.0, remaining - (now - last_tick))
+                last_tick = now
+    record["stage"] = "wait_launcher"
+    save_record(record)
+    runtime = None
+    last_click = {"start": -float("inf"), "update": -float("inf")}
+    paused = False
+    while remaining > 0:
+        found_game = game_window()
+        if found_game:
+            game_hwnd, game_class = found_game
+            record.update(success=True, stage="game_window", clicks=clicks,
+                          game_hwnd=game_hwnd, game_class=game_class,
+                          remaining_seconds=max(0, remaining))
+            save_record(record)
+            return
+        hwnd = windows.find()
+        if hwnd and (runtime is None or runtime.hwnd != hwnd):
+            windows.focus(hwnd)
+            with startup_step(record, "connect_launcher"):
+                runtime = LauncherRuntime(windows, hwnd)
+            record["stage"] = "launcher_button"
+            save_record(record)
+        now = time.monotonic()
+        foreground = bool(hwnd and windows.foreground(hwnd))
+        # Do not consume the active timeout or click when the user switches windows.
+        if not paused and (not hwnd or foreground):
+            remaining -= now-last_tick
+        last_tick, paused = now, bool(hwnd and not foreground)
+        if runtime and hwnd and foreground:
+            button = runtime.button()
+            if button:
+                state, box = button
+                record["button"] = state
+                record["stage"] = "updating" if state == "update" else "wait_game"
+                # Update/start clicks are debounced; progress/running text is never clicked.
+                if state != "running" and now-last_click[state] >= 10:
+                    if clicks[state] < 3 and runtime.action(state, box):
+                        clicks[state] += 1
+                        last_click[state] = now
+        time.sleep(.5)
+    record["clicks"] = clicks
+    if runtime and runtime.image is not None:
+        from nekomaapetit.agent.diagnostics import save_image
+        folder = data_directory(ROOT) / "logs/startup"
+        folder.mkdir(parents=True, exist_ok=True)
+        name = datetime.now().strftime("%Y%m%d-%H%M%S-%f")+"-launcher.png"
+        save_image(folder / name, runtime.image, full_frame=False)
+        record["screenshot"] = "logs/startup/"+name
+    raise RuntimeError("等待官方启动器更新或启动游戏超时，请检查启动器提示；记录见 logs/startup。")
+
+
+def prepare_game(timeout, record):
+    """Keep the batch disconnected until hot updates and restarts are complete."""
+    maafw_dir = _configure_maafw_dir()
+    from maa.library import Library
+    from maa.controller import Win32Controller
+    from maa.define import MaaWin32InputMethodEnum, MaaWin32ScreencapMethodEnum
+    from maa.resource import Resource
+    from maa.tasker import Tasker
+    from nekomaapetit.agent.client_config import neko_config
+    from nekomaapetit.agent.game_view import DISPLAY_PROFILE_NODE, DisplayProfile
+    from nekomaapetit.agent.network_recovery import NETWORK_RECONNECT_NODE, network_reconnect_override_from_neko_config
+    from nekomaapetit.agent.registration import local_registration
+
+    config = neko_config(ROOT) or {}
+    option = (config.get("globalOptionValues") or {}).get("GameDisplayProfile") or {}
+    try:
+        profile = DisplayProfile(option.get("caseName"))
+    except (ValueError, TypeError):
+        profile = DisplayProfile.WINDOWED
+    reconnect_param = network_reconnect_override_from_neko_config(config)
+
+    if maafw_dir is not None:
+        Library.open(maafw_dir)
+    Tasker.set_log_dir(str(data_directory(ROOT) / "logs/startup/framework"))
+    Tasker.set_save_on_error(False)
+    remaining = float(record.get("remaining_seconds", timeout))
+    restarts = 0
+    record.update(success=False, stage="enter_game")
+    save_record(record)
+    found_game = game_window()
+    hwnd, game_class = found_game if found_game else (None, None)
+    while hwnd and remaining > 0:
+        preparing_at = time.monotonic()
+        with startup_step(record, "focus_game"):
+            if not focus_window(hwnd):
+                raise RuntimeError("未能自动将星布谷地切到前台，请检查窗口状态和权限后重试。")
+        with startup_step(record, "load_game_resource"):
+            resource = Resource()
+            resource.use_cpu()
+            if not resource.post_bundle(ROOT / "resource").wait().succeeded:
+                raise RuntimeError("无法加载进入游戏所需的资源。")
+            if sys.platform == "darwin" and not resource.post_bundle(ROOT / "resource/platforms/macos").wait().succeeded:
+                raise RuntimeError("无法加载 macOS 输入资源。")
+            with local_registration(resource) as handlers:
+                from nekomaapetit.agent.action import daily_config as _daily_config
+                from nekomaapetit.agent.action import start_game as _start_game
+                from nekomaapetit.agent.action import game_key as _game_key
+                from nekomaapetit.agent.recognition import ui_template as _ui_template
+        record.update(game_hwnd=hwnd, game_class=game_class, screencap="ScreenDC")
+        with startup_step(record, "connect_game"):
+            # Startup pauses outside the foreground. Prefer ScreenDC (avoids the
+            # FramePool crash observed in the helper process), and fall back to
+            # PrintWindow on dual-monitor / cross-GPU environments where ScreenDC fails.
+            controller = None
+            methods = (
+                ("ScreenDC", MaaWin32ScreencapMethodEnum.ScreenDC),
+                ("PrintWindow", MaaWin32ScreencapMethodEnum.PrintWindow),
+            ) if sys.platform != "darwin" else (("ScreenCaptureKit", 1),)
+            for cap_name, cap_method in methods:
+                if sys.platform == "darwin":
+                    from maa.controller import MacOSController
+                    candidate = MacOSController(hwnd, cap_method, 1)
+                else:
+                    candidate = Win32Controller(
+                        hwnd, cap_method,
+                        MaaWin32InputMethodEnum.Seize, MaaWin32InputMethodEnum.Seize)
+                candidate.set_screenshot_target_short_side(720)
+                if candidate.post_connection().wait().succeeded:
+                    controller = candidate
+                    record["screencap"] = cap_name
+                    break
+            if controller is None:
+                raise RuntimeError("无法连接进入游戏所需的窗口。")
+            tasker = Tasker()
+            if not tasker.bind(resource, controller):
+                raise RuntimeError("无法建立进入游戏的启动会话。")
+        remaining -= time.monotonic()-preparing_at
+        if remaining <= 0:
+            break
+        action = handlers["nekomaapetit.start_game"]
+        record["stage"] = "enter_game"
+        save_record(record)
+        try:
+            result = tasker.post_task("NekoMaaPetit_StartGame", {
+                DISPLAY_PROFILE_NODE: {"custom_action_param": {"profile": profile}},
+                NETWORK_RECONNECT_NODE: {"custom_action_param": reconnect_param},
+                "NekoMaaPetit_StartGame": {"custom_action_param": {
+                    "timeout": max(1, min(900, int(remaining))), "bootstrap": True,
+                    "allow_restart": restarts < 3,
+                }},
+            }).wait().get()
+        finally:
+            # A stop requested inside a local callback can complete the task
+            # job before the callback returns. Drain the stop queue before the
+            # owning Tasker is destroyed, including on failure or restart.
+            with startup_step(record, "close_game_session"):
+                action.callback_finished.wait()
+                tasker.post_stop().wait()
+            record["stage"] = "enter_game"
+        remaining -= action.elapsed_seconds
+        if not action.restart_requested:
+            if result and result.status.succeeded:
+                record.update(success=True, stage="ready", restarts=restarts,
+                              game_hwnd=hwnd, game_class=game_class)
+                return
+            raise RuntimeError("尚未完成进入游戏，请检查 logs/startup 中的记录和截图。")
+
+        if remaining <= 0:
+            break
+
+        restarts += 1
+        record.update(stage="wait_restart", restarts=restarts, previous_game_hwnd=hwnd)
+        save_record(record)
+        # The old task has ended. Dispose its controller and rebuild the whole
+        # local session on the new HWND; queued daily tasks do not exist yet.
+        del result, tasker, controller, resource, handlers, action
+        if sys.platform == "darwin":
+            from nekomaapetit.agent.mac.window import window_info
+            window_alive = lambda wid: window_info(wid) is not None
+        else:
+            user32 = ctypes.WinDLL("user32", use_last_error=True)
+            user32.IsWindow.argtypes = [wintypes.HWND]
+            user32.IsWindow.restype = wintypes.BOOL
+            window_alive = user32.IsWindow
+        previous_hwnd, disappeared = hwnd, False
+        waiting_at = time.monotonic()
+        deadline = waiting_at+remaining
+        while time.monotonic() < deadline:
+            disappeared = disappeared or not window_alive(previous_hwnd)
+            candidate_found = game_window()
+            if candidate_found and (candidate_found[0] != previous_hwnd or disappeared):
+                hwnd, game_class = candidate_found
+                remaining -= time.monotonic()-waiting_at
+                record.update(stage="enter_game", game_hwnd=hwnd, game_class=game_class)
+                break
+            if not disappeared and time.monotonic()-waiting_at >= 15:
+                raise RuntimeError("重启确认后原游戏窗口仍未关闭，请检查游戏提示。")
+            time.sleep(.25)
+        else:
+            raise RuntimeError("等待更新后的游戏窗口超时，请检查游戏是否已自动重启。")
+    raise RuntimeError("启动等待时间已用完，请检查游戏更新或登录提示。")
+
+
+def main():
+    record = {"stage": "launch", "success": False}
+    code = 1
+    fault_log = None
+    try:
+        if os.name != "nt" and sys.platform != "darwin":
+            raise RuntimeError("启动游戏任务仅支持 Windows。")
+        save_record(record)
+        import faulthandler
+        fault_log = REPORT.with_suffix(".fault.log").open("w", encoding="utf-8")
+        faulthandler.enable(file=fault_log)
+        options = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
+        if sys.platform == "darwin":
+            from nekomaapetit.agent.mac.host import configure
+            host = configure(options)
+            record.update(platform="macos", **host.metadata())
+        timeout = int(options.get("StartGameTimeout", {}).get("seconds", 900))
+        if not 30 <= timeout <= 900:
+            raise ValueError("启动等待上限应在30至900秒之间。")
+        found_game = game_window()
+        if found_game:
+            window, game_class = found_game
+            record.update(success=True, already_running=True,
+                          game_hwnd=window, game_class=game_class)
+        else:
+            program = resolve_program(options.get("StartGameProgram", {}).get("path", ""))
+            launch_game(program, timeout, record)
+        prepare_game(timeout, record)
+        code = 0
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError, ImportError, configparser.Error) as error:
+        record["success"] = False
+        record["reason"] = str(error)
+    finally:
+        save_record(record)
+        if fault_log is not None:
+            faulthandler.disable()
+            fault_log.close()
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

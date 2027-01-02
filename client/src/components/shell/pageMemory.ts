@@ -17,7 +17,7 @@ import { PAGES, worksHere, type PageView } from './pages';
 
 const log = loggers.app;
 
-const PAGE_KEY = 'mxu-last-page';
+const PAGE_KEY = 'neko-last-page';
 
 /** 仅在浏览器环境取 sessionStorage；Tauri、Node 单测或无痕禁用时返回 null。 */
 function getStorage(): Storage | null {

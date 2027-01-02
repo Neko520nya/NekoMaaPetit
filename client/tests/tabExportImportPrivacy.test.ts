@@ -61,23 +61,23 @@ const privacyOptions: Record<string, OptionDefinition> = {
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'NekoMaaPetit',
   controller: [{ name: 'petit_windows', type: 'Win32' }],
   resource: [{ name: 'default', path: ['./resource'] }],
   task: [
     {
       name: 'start_game',
-      entry: 'MaaPetit_StartGame',
+      entry: 'NekoMaaPetit_StartGame',
       option: ['StartGameProgram', 'StartGameTimeout'],
     },
     {
       name: 'shop_item_scan',
-      entry: 'MaaPetit_ShopItemScan',
+      entry: 'NekoMaaPetit_ShopItemScan',
       option: ['ShopItemScan_PublishIdentity'],
     },
     {
       name: 'redeem_codes',
-      entry: 'MaaPetit_RedeemCodes',
+      entry: 'NekoMaaPetit_RedeemCodes',
       option: ['Redeem_Codes'],
     },
   ],
@@ -97,7 +97,7 @@ describe('tab share privacy filtering', () => {
         MapSource: { type: 'select', caseName: 'stitch_hd' },
         IslandMap_ShareStitchQuality: { type: 'switch', value: true },
       },
-    }], project, 'MaaPetit');
+    }], project, 'NekoMaaPetit');
     expect(tasks[0].optionValues).toMatchObject({
       MapSource: { type: 'select', caseName: 'stitch_hd' },
       IslandMap_ShareStitchQuality: { type: 'switch', value: false },
@@ -193,12 +193,12 @@ describe('tab share privacy filtering', () => {
 
     const exported = await buildTabConfigExportText(
       instance,
-      'MaaPetit',
+      'NekoMaaPetit',
       undefined,
       undefined,
       privacyOptions,
     );
-    const { payload } = await importTabConfigFromText('MaaPetit', exported);
+    const { payload } = await importTabConfigFromText('NekoMaaPetit', exported);
     const serialized = JSON.stringify(payload);
 
     for (const secret of [
@@ -231,7 +231,7 @@ describe('tab share privacy filtering', () => {
     });
 
     // Materializing the imported share initializes omitted options cleanly to empty defaults.
-    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'MaaPetit');
+    const { tasks } = materializeImportedTabTasks(payload.selectedTasks, testInterface, 'NekoMaaPetit');
     expect(tasks[0].optionValues.StartGameProgram).toEqual({
       type: 'input',
       values: { path: '' },

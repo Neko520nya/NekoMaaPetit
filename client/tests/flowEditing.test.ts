@@ -14,7 +14,7 @@ const task = (id: string): SelectedTask => ({
   optionValues: { CustomMovement_Movements: { type: 'input', values: { steps: raw } } },
 });
 const project: ProjectInterface = {
-  name: 'MaaPetit', interface_version: 2,
+  name: 'NekoMaaPetit', interface_version: 2,
   task: [{ name: 'custom_movement', entry: 'Move', option: ['CustomMovement_Movements'] }],
   controller: [], resource: [],
   option: { CustomMovement_Movements: {

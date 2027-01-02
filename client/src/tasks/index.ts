@@ -9,7 +9,7 @@
  * Which tasks are on the queue, and what the player chose for them, is in `stores/`. How a run starts and ends is in `runs/`. What belongs to the player and is only
  * named by an option, such as the plan of Auto-Cook, is in `records/`.
  */
-export { MXU_KILLPROC_TASK_NAME, MXU_LAUNCH_ENTRY, MXU_LAUNCH_TASK_NAME, MXU_NOTIFY_ENTRY, MXU_SPECIAL_TASKS, MXU_WEBHOOK_ENTRY, MXU_WEBHOOK_TASK_NAME, findMxuOptionByKey, getAllMxuSpecialTasks, getAllMxuSpecialTasksOptions, getMxuSpecialTask, isMxuSpecialTask, type MxuSpecialTaskDefinition } from './specialTasks';
+export { NEKO_KILLPROC_TASK_NAME, NEKO_LAUNCH_ENTRY, NEKO_LAUNCH_TASK_NAME, NEKO_NOTIFY_ENTRY, NEKO_SPECIAL_TASKS, NEKO_WEBHOOK_ENTRY, NEKO_WEBHOOK_TASK_NAME, findNekoOptionByKey, getAllNekoSpecialTasks, getAllNekoSpecialTasksOptions, getNekoSpecialTask, isNekoSpecialTask, type NekoSpecialTaskDefinition } from './specialTasks';
 export { buildPretaskArgs, buildPretaskDef, getPretaskItem, getPretaskItems, isPretaskName, pretaskItemId, pretaskName, resolveCompatTaskDef } from './pretasks';
 export { START_GAME_TASK_NAME, buildStartGameLaunchCommand, isStartGameTaskName, normalizeLegacyTaskName } from './startGameTask';
 export { isDeveloperTask, isTaskAvailable } from './developerTasks';

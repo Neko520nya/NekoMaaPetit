@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from maapetit.agent.cooking import record
-from maapetit.agent.cooking.dish.l4.account import Account, Spending
-from maapetit.agent.cooking.owed import Owed, StockChange
-from maapetit.agent.cooking.stock import ledger
-from maapetit.agent.cooking.stock.units import Used
-from maapetit.agent.layers.l3.coverage import Whole
-from maapetit.agent.shared import account_files
-from maapetit.agent.shared.backpack_record import backpack_path
-from maapetit.agent.shared.inventory import Inventory, InventoryError
+from nekomaapetit.agent.cooking import record
+from nekomaapetit.agent.cooking.dish.l4.account import Account, Spending
+from nekomaapetit.agent.cooking.owed import Owed, StockChange
+from nekomaapetit.agent.cooking.stock import ledger
+from nekomaapetit.agent.cooking.stock.units import Used
+from nekomaapetit.agent.layers.l3.coverage import Whole
+from nekomaapetit.agent.shared import account_files
+from nekomaapetit.agent.shared.backpack_record import backpack_path
+from nekomaapetit.agent.shared.inventory import Inventory, InventoryError
 from tests.backpack_file import put_section, put_stock
 from tests.cooking_stock_parts import survey
 

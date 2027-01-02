@@ -89,9 +89,9 @@ function setStatus(patch: Partial<(typeof h)['status']>): void {
 function markReady(): void {
   useAppStore.setState({
     configPersistenceReady: true,
-    dataPath: 'C:/maapetit-test',
+    dataPath: 'C:/nekomaapetit-test',
     projectInterface: {
-      name: 'MaaPetit',
+      name: 'NekoMaaPetit',
       task: [],
       controller: [],
       resource: [],

@@ -726,9 +726,9 @@ mod tests {
     use windows::Win32::Foundation::{E_FAIL, S_OK};
 
     #[test]
-    #[ignore = "requires MAAPETIT_WGC_HWND for an animating local window"]
+    #[ignore = "requires NEKOMAAPETIT_WGC_HWND for an animating local window"]
     fn live_snapshot_and_stream_after_idle() {
-        let hwnd = std::env::var("MAAPETIT_WGC_HWND").unwrap().parse().unwrap();
+        let hwnd = std::env::var("NEKOMAAPETIT_WGC_HWND").unwrap().parse().unwrap();
         let frequency = counter_frequency().unwrap();
         let now = || counter_100ns(frequency).unwrap();
         for raw in [true, false] {

@@ -910,18 +910,18 @@ describe('what to give today', () => {
   });
 
   it('keeps on this device what was chosen, in the form it always had', async () => {
-    localStorage.setItem('maapetit-gift-plan-v1', '{"goal":"visits","giveLast":"?"}');
+    localStorage.setItem('nekomaapetit-gift-plan-v1', '{"goal":"visits","giveLast":"?"}');
     Object.assign(host, { settled: { yunguo: true }, found: { yunguo: allBut('yunguo', []) } });
     await show();
     const chosen = () => [marked('data-gift-goal', 'visits')!, marked('data-gift-last')!].map((button) => button.getAttribute('aria-pressed'));
     expect(chosen()).toEqual(['true', 'true']);
     await click(marked('data-gift-goal', 'bond')!);
     expect(marked('data-gift-goal', 'bond')?.getAttribute('aria-pressed')).toBe('true');
-    expect(localStorage.getItem('maapetit-gift-plan-v1')).toBe('{"goal":"bond","giveLast":true}');
+    expect(localStorage.getItem('nekomaapetit-gift-plan-v1')).toBe('{"goal":"bond","giveLast":true}');
     await click(marked('data-gift-goal', 'cost')!);
     await click(marked('data-gift-last')!);
     expect(chosen()).toEqual(['false', 'false']);
-    expect(localStorage.getItem('maapetit-gift-plan-v1')).toBe('{"goal":"cost","giveLast":false}');
+    expect(localStorage.getItem('nekomaapetit-gift-plan-v1')).toBe('{"goal":"cost","giveLast":false}');
   });
 
   it('gives away no last piece of furniture when that is switched off', async () => {

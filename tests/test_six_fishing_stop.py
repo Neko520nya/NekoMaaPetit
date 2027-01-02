@@ -8,20 +8,20 @@ from unittest.mock import Mock
 
 import pytest
 
-from maapetit.agent.action import inland_lake_fishing as lake
-from maapetit.agent.action.pond_fishing import PondFishing, pond_stop_policy, pond_stop_reason
-from maapetit.agent.action.pond_route import PondAborted
-from maapetit.agent.fishing_stop import FishingStopController, settled_reason
+from nekomaapetit.agent.action import inland_lake_fishing as lake
+from nekomaapetit.agent.action.pond_fishing import PondFishing, pond_stop_policy, pond_stop_reason
+from nekomaapetit.agent.action.pond_route import PondAborted
+from nekomaapetit.agent.fishing_stop import FishingStopController, settled_reason
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_six_timer_options_map_to_disabled_defaults():
     options = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())["option"]
-    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["MaaPetit_SixFishing"]
+    node = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())["NekoMaaPetit_SixFishing"]
     settings = options["SixFishing_Settings"]
     inputs = {row["name"]: row for row in settings["inputs"]}
-    params = settings["pipeline_override"]["MaaPetit_SixFishing"]["custom_action_param"]
+    params = settings["pipeline_override"]["NekoMaaPetit_SixFishing"]["custom_action_param"]
     for name, param, limit in (
         ("no_catch_stop_minutes", "no_catch_stop_minutes", 999),
         ("max_duration_minutes", "custom_max_duration_minutes", 9999),

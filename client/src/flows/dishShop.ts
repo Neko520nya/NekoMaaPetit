@@ -48,7 +48,7 @@ export function dishScanAvailable(): boolean {
   return cookingRunAvailable() && isWindowsOS();
 }
 
-const TASK = { taskName: 'glenn_food', entry: 'MaaPetit_GlennFood' };
+const TASK = { taskName: 'glenn_food', entry: 'NekoMaaPetit_GlennFood' };
 const SCAN: CookingTask = { ...TASK, name: 'foodScan', label: 'dishShop.scan', running: 'dishShop.scanning', done: 'dishShop.scanned' };
 const SELECT: CookingTask = { ...TASK, name: 'foodSelect', label: 'dishShop.select', running: 'dishShop.selecting', done: 'dishShop.selected' };
 
@@ -87,7 +87,7 @@ async function startShopRun(task: CookingTask, params: Record<string, unknown>, 
     const { maaService } = await import('@/services/maaService');
     const active = useCookingRun.getState().active;
     const unsubscribe = await maaService.onCallback((message, data, instanceId) => {
-      if (message !== 'MaaPetit.Task.Progress' || instanceId !== COOKING_INSTANCE ||
+      if (message !== 'NekoMaaPetit.Task.Progress' || instanceId !== COOKING_INSTANCE ||
           data.request !== request || !data.current || data.completed === undefined ||
           completed || active?.signal.aborted || useCookingRun.getState().active !== active) return;
       say(i18n.t(task.running) + ' ' + i18n.t('dishShop.progress', { slot: data.current, checked: data.completed }));

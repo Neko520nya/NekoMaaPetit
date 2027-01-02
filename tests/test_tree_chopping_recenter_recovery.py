@@ -13,16 +13,16 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.action import tree_chopping as tc
-from maapetit.agent.action import tree_chopping_line_route as route_mod
-from maapetit.agent.action.tree_chopping_line_route import (
+from nekomaapetit.agent.action import tree_chopping as tc
+from nekomaapetit.agent.action import tree_chopping_line_route as route_mod
+from nekomaapetit.agent.action.tree_chopping_line_route import (
     _LateralRecoveryState,
     _backup_to_behind_tile,
     _recover_after_chop,
     run_line_route,
 )
-from maapetit.agent.img_types import Frame
-from maapetit.agent.navigation.line_route import (
+from nekomaapetit.agent.img_types import Frame
+from nekomaapetit.agent.navigation.line_route import (
     LINE_LOST_MAX,
     POST_CHOP_LATERAL_RECOVERY_MAX_STEPS,
     RAIL_OFF_ROAD_PX,
@@ -33,8 +33,8 @@ from maapetit.agent.navigation.line_route import (
     recenter_on_rail,
     recover_to_rail_from_side,
 )
-from maapetit.agent.tree_chopping.line import LineBranch, LineLight, LineRouteView
-from maapetit.agent.tree_chopping.vision import ForwardChopTile, PLAYER_TILE_CENTER_XY
+from nekomaapetit.agent.tree_chopping.line import LineBranch, LineLight, LineRouteView
+from nekomaapetit.agent.tree_chopping.vision import ForwardChopTile, PLAYER_TILE_CENTER_XY
 
 OX, OY = PLAYER_TILE_CENTER_XY
 
@@ -540,7 +540,7 @@ class SideAwareLateralRecoveryTests(unittest.TestCase):
             ad = _RecordingAdapter()
             rec = _LateralRecoveryState()
             with patch(
-                "maapetit.agent.action.tree_chopping_line_route.recenter_on_rail",
+                "nekomaapetit.agent.action.tree_chopping_line_route.recenter_on_rail",
                 return_value=(float(OX) + 42.0, "east"),
             ):
                 res = _recover_after_chop(
@@ -565,11 +565,11 @@ class SideAwareLateralRecoveryTests(unittest.TestCase):
             rec = _LateralRecoveryState()
             with (
                 patch(
-                    "maapetit.agent.action.tree_chopping_line_route.recenter_on_rail",
+                    "nekomaapetit.agent.action.tree_chopping_line_route.recenter_on_rail",
                     return_value=(None, None),
                 ),
                 patch(
-                    "maapetit.agent.action.tree_chopping_line_route.recover_to_rail_from_side",
+                    "nekomaapetit.agent.action.tree_chopping_line_route.recover_to_rail_from_side",
                     return_value=(None, "west", 1),
                 ),
             ):
@@ -863,20 +863,20 @@ class LineRouteIssue1622EndToEndTests(unittest.TestCase):
                 return tc.NetworkOk(frame)
 
         with (
-            patch("maapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
-            patch("maapetit.agent.action.tree_chopping_line_route.observe_line_route", side_effect=observe),
-            patch("maapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
-            patch("maapetit.agent.action.tree_chopping_line_route.pitch_to_top_down", side_effect=fake_pitch),
-            patch("maapetit.agent.action.tree_chopping_line_route.align_camera_to_line", return_value=0.0),
-            patch("maapetit.agent.navigation.line_route.ensure_walk_mode"),
-            patch("maapetit.agent.navigation.line_route.pitch_to_top_down", side_effect=fake_pitch),
-            patch("maapetit.agent.navigation.line_route.align_camera_to_line", return_value=0.0),
-            patch("maapetit.agent.navigation.line_route.turn_quarter"),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.ensure_axe_equipped", return_value=True),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.observe_line_route", side_effect=observe),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.game_hour_now", return_value=12.0),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.pitch_to_top_down", side_effect=fake_pitch),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.align_camera_to_line", return_value=0.0),
+            patch("nekomaapetit.agent.navigation.line_route.ensure_walk_mode"),
+            patch("nekomaapetit.agent.navigation.line_route.pitch_to_top_down", side_effect=fake_pitch),
+            patch("nekomaapetit.agent.navigation.line_route.align_camera_to_line", return_value=0.0),
+            patch("nekomaapetit.agent.navigation.line_route.turn_quarter"),
             patch.object(tc, "_ensure_stamina", side_effect=lambda _rt, _ad, _v, _fv, f, **_kw: (True, 0, f)),
             patch.object(tc, "_has_vitality_exhausted_toast", return_value=False),
             patch.object(tc, "_execute_side_spur_chop_transaction", side_effect=fake_chop_tx),
-            patch("maapetit.agent.action.tree_chopping_line_route.report_tree_count"),
-            patch("maapetit.agent.action.tree_chopping_line_route.CoastalSampleCollector.submit"),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.report_tree_count"),
+            patch("nekomaapetit.agent.action.tree_chopping_line_route.CoastalSampleCollector.submit"),
         ):
             res = run_line_route(
                 cast(Any, rt),
@@ -1490,7 +1490,7 @@ class LineRouteIssue1622EndToEndTests(unittest.TestCase):
         # When `jog_reverted` calls `recenter_on_rail` and the recenter pulse moves laterally (`moved_side="east"`)
         # but then loses the rail (`final_rail=None`), `_advance_corner` must NOT retain the stale pre-pulse
         # `reverted.rail_x` in `nav.prev_rail_x` or `adv.lateral_shift_px`.
-        import maapetit.agent.navigation.line_route as lr
+        import nekomaapetit.agent.navigation.line_route as lr
 
         rt = _StubRuntime()
         ad = _RecordingAdapter()

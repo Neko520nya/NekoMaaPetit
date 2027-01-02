@@ -1,6 +1,6 @@
 # Daily Claims & Auto-Navigation
 
-Daily check-ins and reward modules in *Petit Planet* reset at **`06:00`** server time. MaaPetit splits daily claims into standalone tasks so you can enable only the features you have unlocked in-game.
+Daily check-ins and reward modules in *Petit Planet* reset at **`06:00`** server time. NekoMaaPetit splits daily claims into standalone tasks so you can enable only the features you have unlocked in-game.
 
 ## Daily Claim Tasks
 
@@ -105,7 +105,7 @@ During a visit, lines without choices advance automatically even when another ne
 With the game in focus, use **F5** to pause, **F6** to retry or **F7** to mark the activity complete and advance. You can retry or advance without pausing first. Only available shortcuts appear on the buttons. Click a button if its shortcut is unavailable.
 
 1. **Continue in place.** Press F5 or click Pause. Wait for the panel to show that the activity is paused before taking over. Stay in the same conversation and press F5 again or click Continue. The agent reads the current screen and resumes the same step. If you pause just before a purchase, exchange or gift, the agent checks the button again before clicking. It never repeats a click already sent. A manual pause lasts until you resume, even if the choices disappear. Paused time does not count toward the activity timeout.
-2. **Retry or move on.** During a conversation, press F6 to retry the current activity or F7 to mark it complete and proceed. The agent advances plain dialogue, selects the exit at each menu and confirms the main screen twice before carrying out your command. For example, pressing F7 during a chat automatically leaves the conversation and starts the scheduled gift for that neighbor. Marking complete updates only MaaPetit records.
+2. **Retry or move on.** During a conversation, press F6 to retry the current activity or F7 to mark it complete and proceed. The agent advances plain dialogue, selects the exit at each menu and confirms the main screen twice before carrying out your command. For example, pressing F7 during a chat automatically leaves the conversation and starts the scheduled gift for that neighbor. Marking complete updates only NekoMaaPetit records.
 3. **If submission may have occurred**, F6 is disabled. After pausing with F5, you can continue checking the result or click Pending verification to leave it unverified and move on. Use F7 if you gave the gift yourself. For requests, the F7 button reads Accepted.
 
 While leaving after F6 or F7, press F5 to pause and F5 again to carry out the same command. Stopping the whole run leaves unfinished activities unchanged. Possible submissions remain pending verification.
@@ -116,11 +116,11 @@ You can leave automatic dialogue enabled. The resident assistant pauses while th
 
 Open Statistics → Daily → Neighbor report to review the current account’s visits. The report opens on today, refreshes every 10 seconds and shows reasons for failed and unverified actions. The calendar shows how many neighbors have records each day. Select a date to see its entries.
 
-Use **Sync now** from the overworld when no other task is using the game window. The report switches to today. MaaPetit opens the map, pages through the neighbor portraits, checks daily chat and gift status, then closes the map. It does not travel, start conversations or send gifts. Click **Stop sync** to cancel. The log lists any neighbors it could not fully verify.
+Use **Sync now** from the overworld when no other task is using the game window. The report switches to today. NekoMaaPetit opens the map, pages through the neighbor portraits, checks daily chat and gift status, then closes the map. It does not travel, start conversations or send gifts. Click **Stop sync** to cancel. The log lists any neighbors it could not fully verify.
 
 Visits also check these two statuses before tracking a neighbor on the map. A yellow check marks the activity complete. A white icon adds a “not run” entry only if there is no record. Unreadable icons and active submissions keep their current status. Nearby-only visits never open the map automatically.
 
-Yunguo and Heyu have no ability, so their ability cells show a plain dash. For all other neighbors, click **— ▾** to add a missing result after map sync or record an ability that MaaPetit cannot yet automate. For Rebella, set the number of stones opened today to **0, 1, 2 or 3**. With fewer than three, later visits can try again. Older entries with no reliable count are marked for verification.
+Yunguo and Heyu have no ability, so their ability cells show a plain dash. For all other neighbors, click **— ▾** to add a missing result after map sync or record an ability that NekoMaaPetit cannot yet automate. For Rebella, set the number of stones opened today to **0, 1, 2 or 3**. With fewer than three, later visits can try again. Older entries with no reliable count are marked for verification.
 
 Click a recorded status to mark it complete or reset it to not run. This changes only that local entry. Today’s completed tasks are skipped on the next visit except companion invitations. Resetting neither runs the task nor refunds items. Check the in-game result first to avoid spending twice.
 

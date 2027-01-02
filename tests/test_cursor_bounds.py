@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-from maapetit.agent.navigation import controller as ctrl_mod
-from maapetit.agent.navigation.controller import (
+from nekomaapetit.agent.navigation import controller as ctrl_mod
+from nekomaapetit.agent.navigation.controller import (
     ForegroundInput,
     LinuxForegroundInput,
     Win32ForegroundInput,
     relative_camera,
 )
-from maapetit.agent.navigation.models import NavigationError
+from nekomaapetit.agent.navigation.models import NavigationError
 
 
 class _Job:
@@ -232,7 +232,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
     def test_partial_foreground_click_forces_release(self):
         adapter = _make_win32_adapter(_FakeWin32User32())
         with (
-            mock.patch("maapetit.agent.navigation.controller._send_mouse_events", return_value=1),
+            mock.patch("nekomaapetit.agent.navigation.controller._send_mouse_events", return_value=1),
             mock.patch.object(adapter, "force_release_mouse") as release,
         ):
             self.assertFalse(adapter.click_foreground(640, 360, ref_size=(1280, 720)))
@@ -284,7 +284,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None),
         ):
             self.assertTrue(relative_camera(_Ctrl(), 0, 240))
 
@@ -309,7 +309,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None),
             self.assertRaises(RuntimeError),
         ):
             relative_camera(_BoomCtrl(), 120, 0)
@@ -334,7 +334,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None),
         ):
             self.assertTrue(relative_camera(_Ctrl(), -240, 0))
 
@@ -359,7 +359,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None),
         ):
             # Downward +240 from y=1010 would hit the Windows taskbar (y=1040..1080):
             # must pre-center to (960, 533) before moving so cursor lands at (960, 773).
@@ -385,7 +385,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
 
         with (
             mock.patch.object(ctrl_mod, "ForegroundInput", return_value=adapter),
-            mock.patch("maapetit.agent.task_control.active_session", return_value=None),
+            mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None),
         ):
             self.assertTrue(relative_camera(_FailingNativeCtrl(), 0, 240))
 
@@ -399,7 +399,7 @@ class TestForegroundCursorBounds(unittest.TestCase):
         u32 = _FakeWin32User32(cursor=(960, 500))
         adapter = _make_win32_adapter(u32)
 
-        with mock.patch("maapetit.agent.task_control.active_session", return_value=None):
+        with mock.patch("nekomaapetit.agent.task_control.active_session", return_value=None):
             # 1. Cursor already inside safe bounds -> presses without warping cursor.
             adapter.mouse_down(0)
             self.assertEqual(u32.events, [("SendInput", 0x0002, 0, 0, (960, 500))])

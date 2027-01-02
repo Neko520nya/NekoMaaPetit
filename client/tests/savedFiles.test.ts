@@ -1,7 +1,7 @@
 /**
  * What the releases kept in the browser, in the options of the tasks, and which things they marked (`tests/fixtures/saved`).
  * Players have it, so whatever changes here goes on reading it, and no mark and no plan is lost. The host and the agent have
- * such a test for the files (`maapetit-account/tests/saved_files.rs`, `tests/test_saved_files.py`).
+ * such a test for the files (`nekomaapetit-account/tests/saved_files.rs`, `tests/test_saved_files.py`).
  *
  * `saved/today` is what these pages keep now, written by the first test. The next release adds what is new of it
  * (`scripts/saved_files.py`).
@@ -26,27 +26,27 @@ type Kept = Record<string, unknown>;
 
 /** Notes of the program: without them it looks once more, or a page has its usual size, and the player has lost nothing */
 const NOTES = {
-  'maapetit-album-session-v1': 'which scan of the album was the last',
-  'maapetit-cuisine-owned-migrated-v1': 'which account has got the marks of dishes from before they were kept for each account',
-  'maapetit-marks-for-accounts-v1': 'whether an account has got the marks of the handbooks from before that',
-  'maapetit-queue-width-v2': 'how wide the list of the tasks was drawn',
-  'maapetit-logs-height-v2': 'how high the log below it was drawn',
+  'nekomaapetit-album-session-v1': 'which scan of the album was the last',
+  'nekomaapetit-cuisine-owned-migrated-v1': 'which account has got the marks of dishes from before they were kept for each account',
+  'nekomaapetit-marks-for-accounts-v1': 'whether an account has got the marks of the handbooks from before that',
+  'nekomaapetit-queue-width-v2': 'how wide the list of the tasks was drawn',
+  'nekomaapetit-logs-height-v2': 'how high the log below it was drawn',
 };
 /** What a page keeps by itself, and the test of what it reads of that */
 const BY_THE_PAGE = {
-  'maapetit.inference-benchmark.v1': 'benchmarkSection.test.ts',
-  'maapetit.musicTemplates.v1': 'musicTemplates.test.ts',
+  'nekomaapetit.inference-benchmark.v1': 'benchmarkSection.test.ts',
+  'nekomaapetit.musicTemplates.v1': 'musicTemplates.test.ts',
 };
 /** The marks of a handbook, from before each account had its own. They are read once more to give them to the accounts, but not written any more */
 const LISTS: Record<string, string> = {
-  'maapetit-creature-owned-v1': 'creature', 'maapetit-crop-owned-v1': 'crop', 'maapetit-flower-owned-v1': 'flower', 'maapetit-furniture-owned-v1': 'furniture',
-  'maapetit-clothing-owned-v1': 'clothing', 'maapetit-neighbor-met-v1': 'neighbor', 'maapetit-starsea-visited-v1': 'islet', 'maapetit-starsea-chest-v1': 'chest',
+  'nekomaapetit-creature-owned-v1': 'creature', 'nekomaapetit-crop-owned-v1': 'crop', 'nekomaapetit-flower-owned-v1': 'flower', 'nekomaapetit-furniture-owned-v1': 'furniture',
+  'nekomaapetit-clothing-owned-v1': 'clothing', 'nekomaapetit-neighbor-met-v1': 'neighbor', 'nekomaapetit-starsea-visited-v1': 'islet', 'nekomaapetit-starsea-chest-v1': 'chest',
 };
 /** So are the dishes, and a note that a list has only what was seen */
-const RETIRED = [...Object.keys(LISTS), 'maapetit-cuisine-owned-v1', 'maapetit-creature-from-bag-v1'];
+const RETIRED = [...Object.keys(LISTS), 'nekomaapetit-cuisine-owned-v1', 'nekomaapetit-creature-from-bag-v1'];
 
 /** Kept as a word, not as JSON */
-const WORDS = ['maapetit.aggregator.viewMode', 'maapetit.aggregator.shopOcrHotkey'];
+const WORDS = ['nekomaapetit.aggregator.viewMode', 'nekomaapetit.aggregator.shopOcrHotkey'];
 const CLIENT = 'client';
 
 /** The pages, opened in a browser that has kept this. */
@@ -96,7 +96,7 @@ const meant = ({ entries, ...settings }: SavedPlan) => ({
 /** What the pages know of all that was kept under a key, and what stands there. The two have to be the same */
 type Read = (pages: Pages, kept: never) => [known: unknown, kept: unknown] | Promise<[known: unknown, kept: unknown]>;
 const READ: Record<string, Read> = {
-  'maapetit.dishShop': async (_, saved: { scan: string }) => {
+  'nekomaapetit.dishShop': async (_, saved: { scan: string }) => {
     const { restoreDraft } = await import('@/records/dishShop/store');
     const { draft, foodElapsedMs } = restoreDraft(
       { mode: 'reserve', values: { ratio: '0', reserve: '0' }, buff: true, miracle: false, edits: new Map() },
@@ -104,60 +104,60 @@ const READ: Record<string, Read> = {
         dishes: [{ slot: 1, prices: [53, 53], name: 'soup', stamina: 70, buff: false, perfect: false }] });
     return [{ ...draft, edits: Object.fromEntries(draft.edits), scan: saved.scan, elapsedMs: foodElapsedMs }, saved];
   },
-  'maapetit-cooking-autocook-plan-v1': ({ useAutoCookPlanStore }, plan: SavedPlan) => [useAutoCookPlanStore.getState().plan, meant(plan)],
-  'maapetit-cooking-explore-plan-v1': ({ useExplorePlanStore }, plan: SavedPlan) => [useExplorePlanStore.getState().plan, plan],
-  'maapetit-album-corrections-v1': ({ recallChoices }, corrections: { tab: 'fish'; raw: string; label: string }[]) => [
+  'nekomaapetit-cooking-autocook-plan-v1': ({ useAutoCookPlanStore }, plan: SavedPlan) => [useAutoCookPlanStore.getState().plan, meant(plan)],
+  'nekomaapetit-cooking-explore-plan-v1': ({ useExplorePlanStore }, plan: SavedPlan) => [useExplorePlanStore.getState().plan, plan],
+  'nekomaapetit-album-corrections-v1': ({ recallChoices }, corrections: { tab: 'fish'; raw: string; label: string }[]) => [
     corrections.flatMap(({ tab, raw, label }) => recallChoices({ [tab]: { count: 1, names: [raw] } }, [{ tab, raw, index: 0, candidates: [label] }])),
     corrections.map((correction) => ({ ...correction, index: 0, id: findFishCreatureId(correction.label) })),
   ],
   // Nobody is asked about these again
-  'maapetit-album-kept-v1': ({ askableMarks }, marks: Record<string, MarkId[]>) => [Object.entries(marks).flatMap(([name, ids]) => {
+  'nekomaapetit-album-kept-v1': ({ askableMarks }, marks: Record<string, MarkId[]>) => [Object.entries(marks).flatMap(([name, ids]) => {
     const [group, account = ACCOUNT] = name.split(' ') as [AlbumGroup, string?];
     const owner = { account, account_certain: true, started_at: new Date().toISOString() };
     return [...askableMarks(owner, group, { marked: new Set(ids), begun: true, since: () => LONG_AGO })];
   }), []],
-  'maapetit-cuisine-owned-v1': ({ knownIds, recipeHandbook }, dishes: string[]) => [knownIds(recipeHandbook, dishes), new Set(dishes)],
-  'maapetit-craft-presets-v1': ({ craftPresets }, saved) => [craftPresets.read(), saved],
-  'maapetit-craft-queue-v1': ({ useCraftQueueStore }, saved: { entries: unknown[]; made: object; unsettled: object; settled: object }) => {
+  'nekomaapetit-cuisine-owned-v1': ({ knownIds, recipeHandbook }, dishes: string[]) => [knownIds(recipeHandbook, dishes), new Set(dishes)],
+  'nekomaapetit-craft-presets-v1': ({ craftPresets }, saved) => [craftPresets.read(), saved],
+  'nekomaapetit-craft-queue-v1': ({ useCraftQueueStore }, saved: { entries: unknown[]; made: object; unsettled: object; settled: object }) => {
     const { entries, made, unsettled, settled } = useCraftQueueStore.getState();
     return [{ entries, made, unsettled, settled }, saved];
   },
   // It is asked for when the queue does not say anything of this run
-  'maapetit-craft-run-v1': async ({ useCraftQueueStore }, saved: { session: string; run: string; made: object }) => {
-    localStorage.removeItem('maapetit-craft-queue-v1');
+  'nekomaapetit-craft-run-v1': async ({ useCraftQueueStore }, saved: { session: string; run: string; made: object }) => {
+    localStorage.removeItem('nekomaapetit-craft-queue-v1');
     await useCraftQueueStore.getState().finish('');
     const { made, unsettled } = useCraftQueueStore.getState();
     return [{ session: unsettled?.session, run: unsettled?.run, made }, saved];
   },
-  'maapetit-gift-plan-v1': ({ giftPlanOptions }, options: { goal: string; giveLast: boolean }) => [giftPlanOptions.read(), options],
-  'maapetit.aggregator.favorites': ({ readShoppingItem }, items: unknown[]) => [items.map(readShoppingItem), items],
-  'maapetit.aggregator.itemSubscriptions': ({ readShoppingReminders }, reminders: unknown[]) => [readShoppingReminders(), reminders],
-  'maapetit.aggregator.vegetablePriceSubscriptions': ({ readPriceAlerts }, alerts: unknown[]) => [readPriceAlerts(), alerts],
-  'maapetit.aggregator.identities': ({ savedIdentities }, identities: object) => [savedIdentities(), identities],
+  'nekomaapetit-gift-plan-v1': ({ giftPlanOptions }, options: { goal: string; giveLast: boolean }) => [giftPlanOptions.read(), options],
+  'nekomaapetit.aggregator.favorites': ({ readShoppingItem }, items: unknown[]) => [items.map(readShoppingItem), items],
+  'nekomaapetit.aggregator.itemSubscriptions': ({ readShoppingReminders }, reminders: unknown[]) => [readShoppingReminders(), reminders],
+  'nekomaapetit.aggregator.vegetablePriceSubscriptions': ({ readPriceAlerts }, alerts: unknown[]) => [readPriceAlerts(), alerts],
+  'nekomaapetit.aggregator.identities': ({ savedIdentities }, identities: object) => [savedIdentities(), identities],
   // The default one, for an earlier version to read
-  'maapetit.aggregator.identity': ({ savedIdentity }, identity: object) => [savedIdentity(), identity],
-  'maapetit.aggregator.publishDrafts.v1': ({ savedPublishDraft }, drafts: Record<string, unknown>) => [Object.keys(drafts).map((channel) => savedPublishDraft(channel as 'shop')), Object.values(drafts)],
-  [`maapetit.aggregator.liked-items.${CLIENT}`]: ({ savedLikes }, likes: string[]) => [[...savedLikes(CLIENT)], likes],
-  'maapetit.aggregator.myWantedOffers': ({ savedOffers }, offers: string[]) => [savedOffers(), offers],
-  'maapetit.aggregator.viewMode': ({ savedViewMode }, mode: string) => [savedViewMode(), mode],
-  'maapetit.aggregator.shopOcrHotkey': ({ savedShopHotkey }, hotkey: string) => [savedShopHotkey(), hotkey],
-  'maapetit-flower-inventory-v1': ({ useFlowerInventory }, counts: object) => [useFlowerInventory.getState().inventory, counts],
-  'maapetit-flower-ledger-v1': ({ useFlowerInventory }, notes: object) => [useFlowerInventory.getState().ledger, notes],
-  'maapetit-flower-plan-v1': ({ useFlowerPlanStore }, saved: { plan: object; showSimulator: boolean }) => {
+  'nekomaapetit.aggregator.identity': ({ savedIdentity }, identity: object) => [savedIdentity(), identity],
+  'nekomaapetit.aggregator.publishDrafts.v1': ({ savedPublishDraft }, drafts: Record<string, unknown>) => [Object.keys(drafts).map((channel) => savedPublishDraft(channel as 'shop')), Object.values(drafts)],
+  [`nekomaapetit.aggregator.liked-items.${CLIENT}`]: ({ savedLikes }, likes: string[]) => [[...savedLikes(CLIENT)], likes],
+  'nekomaapetit.aggregator.myWantedOffers': ({ savedOffers }, offers: string[]) => [savedOffers(), offers],
+  'nekomaapetit.aggregator.viewMode': ({ savedViewMode }, mode: string) => [savedViewMode(), mode],
+  'nekomaapetit.aggregator.shopOcrHotkey': ({ savedShopHotkey }, hotkey: string) => [savedShopHotkey(), hotkey],
+  'nekomaapetit-flower-inventory-v1': ({ useFlowerInventory }, counts: object) => [useFlowerInventory.getState().inventory, counts],
+  'nekomaapetit-flower-ledger-v1': ({ useFlowerInventory }, notes: object) => [useFlowerInventory.getState().ledger, notes],
+  'nekomaapetit-flower-plan-v1': ({ useFlowerPlanStore }, saved: { plan: object; showSimulator: boolean }) => {
     const { settings, showSimulator } = useFlowerPlanStore.getState();
     return [{ plan: settings, showSimulator }, saved];
   },
-  'maapetit-flower-journal-v1': ({ useFlowerJournal }, rows: object[]) => [useFlowerJournal.getState().rows, rows],
-  'maapetit-crop-meta-v1': ({ useCropNotes }, saved: object) => {
+  'nekomaapetit-flower-journal-v1': ({ useFlowerJournal }, rows: object[]) => [useFlowerJournal.getState().rows, rows],
+  'nekomaapetit-crop-meta-v1': ({ useCropNotes }, saved: object) => {
     const { plantingLevel, pityCount } = useCropNotes.getState();
     return [{ plantingLevel, pityCount }, saved];
   },
-  'maapetit-daily-checklist-v1': ({ useDailyChecklistStore }, saved: object) => {
+  'nekomaapetit-daily-checklist-v1': ({ useDailyChecklistStore }, saved: object) => {
     const { progressByBucket, autoSyncedByBucket, hiddenIds, customItems, autoSyncTasks } = useDailyChecklistStore.getState();
     return [{ progressByBucket, autoSyncedByBucket, hiddenIds, customItems, autoSyncTasks }, saved];
   },
-  'maapetit-flower-max-count-v1': ({ useFlowerPlanStore }, count: number) => [useFlowerPlanStore.getState().maxFlowerCount, count],
-  'maapetit-flower-solver-seconds-v1': ({ useFlowerPlanStore }, seconds: number) => [useFlowerPlanStore.getState().seconds, seconds],
+  'nekomaapetit-flower-max-count-v1': ({ useFlowerPlanStore }, count: number) => [useFlowerPlanStore.getState().maxFlowerCount, count],
+  'nekomaapetit-flower-solver-seconds-v1': ({ useFlowerPlanStore }, seconds: number) => [useFlowerPlanStore.getState().seconds, seconds],
 };
 /** The marks of a handbook are given to the account when the pages look for them the first time */
 const asMarked = (key: string): Read => async (pages, ids: MarkId[]) => {
@@ -243,7 +243,7 @@ describe('what the pages keep now', () => {
     checklist.toggleItem('buy_star_anchors', 1, 'server_daily', 'cn', checklistDay);
     checklist.clickStep('star_orders', 2, 3, 'server_daily', 'cn', checklistDay);
     checklist.toggleItem('hoyolab_checkin', 1, 'hoyolab_daily', 'asia', checklistDay);
-    checklist.syncTaskCompletion('MaaPetit_ClaimMail', 'cn', checklistDay);
+    checklist.syncTaskCompletion('NekoMaaPetit_ClaimMail', 'cn', checklistDay);
     checklist.toggleHidden('monthly_card');
     checklist.addCustomItem({ title: '检查花园', desc: '补浇水', category: 'planet', maxSteps: 2 });
     pages.useFlowerJournal.getState().add({
@@ -261,12 +261,12 @@ describe('what the pages keep now', () => {
   it('has every key that these pages keep something under', () => {
     const sources = LAYERS.flatMap((folder) =>
       readdirSync(`src/${folder}`, { recursive: true, encoding: 'utf8' }).filter((file) => /\.tsx?$/.test(file)).map((file) => readFileSync(`src/${folder}/${file}`, 'utf8')));
-    // The one of the likes ends with the name of the client. What Python starts is called like that, too: `maapetit.agent.…`, `maapetit.mcp`, `maapetit.music_play`
-    const keys = new Set(sources.flatMap((source) => [...source.matchAll(/['"`](maapetit-[a-z-]+-v\d+|maapetit\.(?!(?:agent|mcp|music_play)\b)[\w.-]+)(['"`]|\$\{)/g)].map(([, key, end]) => (end === '${' ? key + CLIENT : key))));
+    // The one of the likes ends with the name of the client. What Python starts is called like that, too: `nekomaapetit.agent.…`, `nekomaapetit.mcp`, `nekomaapetit.music_play`
+    const keys = new Set(sources.flatMap((source) => [...source.matchAll(/['"`](nekomaapetit-[a-z-]+-v\d+|nekomaapetit\.(?!(?:agent|mcp|music_play)\b)[\w.-]+)(['"`]|\$\{)/g)].map(([, key, end]) => (end === '${' ? key + CLIENT : key))));
     const today = Object.keys(read('today/browser.json'));
-    expect(today).toEqual(expect.arrayContaining(['maapetit-craft-queue-v1', 'maapetit.aggregator.favorites']));
+    expect(today).toEqual(expect.arrayContaining(['nekomaapetit-craft-queue-v1', 'nekomaapetit.aggregator.favorites']));
     // Not only what the records keep: which scan of the album was the last is noted by a flow
-    expect([...keys]).toContain('maapetit-album-session-v1');
+    expect([...keys]).toContain('nekomaapetit-album-session-v1');
     expect(RETIRED.filter((key) => !keys.has(key)), 'players still have it, and nobody reads it').toEqual([]);
     expect([...keys].filter((key) => !today.includes(key) && !(key in NOTES) && !(key in BY_THE_PAGE) && !RETIRED.includes(key)), 'put it into the test before this one').toEqual([]);
   });

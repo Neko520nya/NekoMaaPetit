@@ -37,7 +37,7 @@ L2 识别同一格的 MAX 和名称，L3 按名称原始下标对应格子，L4 
 
 `agent/footprints/` 只读常驻页。L2 在同一帧绑定名称、目标、印章、领取按钮及奖励，残行只用于衔接。L3 复用 `ListReader` 与 `Coverage` 证明首尾和相邻页，L4 用 `KeptReport` 按会话报告。`resource/data/footprints.json` 的内部编号与显示顺序分离，新增编号不得重用。
 
-`maapetit-account/src/footprints.rs` 核对档位并合并，单独保留当前值和已过档位。看见领取按钮不推算当前值。部分扫描保留未见项。`records/footprints/` 只推荐本次确认的进行中项目，明确待领的单列。
+`nekomaapetit-account/src/footprints.rs` 核对档位并合并，单独保留当前值和已过档位。看见领取按钮不推算当前值。部分扫描保留未见项。`records/footprints/` 只推荐本次确认的进行中项目，明确待领的单列。
 
 ## 自动制作
 

@@ -9,8 +9,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.navigation import beacon_nav, map_session
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.navigation import beacon_nav, map_session
 
 
 @dataclass

@@ -39,7 +39,7 @@ import type { Win32Window } from '@/types/maa';
 import type { PresetItem } from '@/types/interface';
 
 import { SETUP_VERSION, SETUP_VERSION_NOTICE } from '@/hooks/app/useAppBindings';
-const REPO_URL = 'https://github.com/architect9331/MaaPetit';
+const REPO_URL = 'https://github.com/neko520nya/NekoMaaPetit';
 
 export function getPrivacyPolicyUrl(language: string | null | undefined): string {
   const docLang = resolveLanguagePreference(language ?? 'system').toLowerCase().startsWith('zh')
@@ -47,7 +47,7 @@ export function getPrivacyPolicyUrl(language: string | null | undefined): string
     : 'en-us';
   return `${REPO_URL}/blob/main/docs/${docLang}/manual/privacy-policy.md`;
 }
-const WIZARD_TEMP_IDS_STORAGE_KEY = 'maapetit-first-run-wizard-ids';
+const WIZARD_TEMP_IDS_STORAGE_KEY = 'nekomaapetit-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
   try {
@@ -488,7 +488,7 @@ export function FirstRunSetup() {
       >
         <TitleBar />
         <div
-          className="mxu-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
+          className="neko-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
         >
           <div
             data-testid="first-run-scroll-body"
@@ -543,7 +543,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="MaaPetit"
+                          alt="NekoMaaPetit"
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -556,7 +556,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 MaaPetit')}
+                        {t('firstRun.welcomeTitle', '欢迎使用 NekoMaaPetit')}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {
@@ -730,7 +730,7 @@ export function FirstRunSetup() {
                 <p className="text-sm font-semibold text-text-secondary">
                   {t(
                     'firstRun.privacyContributionNote',
-                    'MaaPetit 的进步离不开用户的遥测数据贡献。无论如何，我们尊重您的决定。',
+                    'NekoMaaPetit 的进步离不开用户的遥测数据贡献。无论如何，我们尊重您的决定。',
                   )}
                 </p>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">

@@ -22,11 +22,11 @@ import {
   isDeveloperTask,
   isTaskAvailable,
   generateTaskPipelineOverride,
-  type MxuSpecialTaskDefinition,
-  getAllMxuSpecialTasks,
-  MXU_LAUNCH_TASK_NAME,
-  MXU_KILLPROC_TASK_NAME,
-  MXU_WEBHOOK_TASK_NAME,
+  type NekoSpecialTaskDefinition,
+  getAllNekoSpecialTasks,
+  NEKO_LAUNCH_TASK_NAME,
+  NEKO_KILLPROC_TASK_NAME,
+  NEKO_WEBHOOK_TASK_NAME,
   getPretaskItems,
   pretaskName,
   pretaskItemId,
@@ -205,7 +205,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
     devMode,
     activeInstance,
     addTaskToInstance,
-    addMxuSpecialTask,
+    addNekoSpecialTask,
     resolveI18nText,
     language,
     basePath,
@@ -225,7 +225,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
       devMode: state.devMode,
       activeInstance: state.instances.find((i) => i.id === state.activeInstanceId) || null,
       addTaskToInstance: state.addTaskToInstance,
-      addMxuSpecialTask: state.addMxuSpecialTask,
+      addNekoSpecialTask: state.addNekoSpecialTask,
       resolveI18nText: state.resolveI18nText,
       interfaceTranslations: state.interfaceTranslations,
       language: state.language,
@@ -243,7 +243,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
 
   // Webhook 保留在注册表中以兼容已有任务，但不再提供新增入口。
   const specialTasks = useMemo(
-    () => getAllMxuSpecialTasks().filter((task) => task.taskName !== MXU_WEBHOOK_TASK_NAME),
+    () => getAllNekoSpecialTasks().filter((task) => task.taskName !== NEKO_WEBHOOK_TASK_NAME),
     [],
   );
 
@@ -346,10 +346,10 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
   };
 
   /**
-   * 通用的 MXU 特殊任务添加处理函数
+   * 通用的 NEKO 特殊任务添加处理函数
    * @param specialTask 特殊任务定义
    */
-  const handleAddSpecialTask = async (specialTask: MxuSpecialTaskDefinition) => {
+  const handleAddSpecialTask = async (specialTask: NekoSpecialTaskDefinition) => {
     if (!instance) return;
 
     // 移动端收起添加任务面板；桌面端 02c 右栏保持打开以便连续添加
@@ -361,15 +361,15 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
     const connectedPath = instance.savedDevice?.connectedProgramPath;
     let initialValues: Record<string, string> | undefined;
     if (connectedPath) {
-      if (specialTask.taskName === MXU_LAUNCH_TASK_NAME) {
+      if (specialTask.taskName === NEKO_LAUNCH_TASK_NAME) {
         initialValues = { program: connectedPath };
-      } else if (specialTask.taskName === MXU_KILLPROC_TASK_NAME) {
+      } else if (specialTask.taskName === NEKO_KILLPROC_TASK_NAME) {
         initialValues = { process_name: getProcessNameFromPath(connectedPath) };
       }
     }
 
     // 添加特殊任务到列表
-    const taskId = addMxuSpecialTask(instance.id, specialTask.taskName, initialValues, loop ? { loop } : undefined);
+    const taskId = addNekoSpecialTask(instance.id, specialTask.taskName, initialValues, loop ? { loop } : undefined);
 
     // 如果实例正在运行，立即调用 PostTask 追加到执行队列
     if (instance.isRunning && instance.activeRunId) {

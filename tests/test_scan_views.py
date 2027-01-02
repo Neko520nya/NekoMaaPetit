@@ -6,10 +6,10 @@ from unittest.mock import Mock
 import numpy as np
 import pytest
 
-from maapetit.agent import performance
-from maapetit.agent.layers.l1 import Observation, TextHit
-from maapetit.agent.shared.readings import Agreement, agreed, read_views
-from maapetit.agent.shared.scan_views import Alternate, record
+from nekomaapetit.agent import performance
+from nekomaapetit.agent.layers.l1 import Observation, TextHit
+from nekomaapetit.agent.shared.readings import Agreement, agreed, read_views
+from nekomaapetit.agent.shared.scan_views import Alternate, record
 
 
 @pytest.fixture

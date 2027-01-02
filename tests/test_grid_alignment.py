@@ -4,9 +4,9 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import grid_alignment as grid
-from maapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
-from maapetit.agent.tree_chopping import vision
+from nekomaapetit.agent.action import grid_alignment as grid
+from nekomaapetit.agent.action.movement_steps import parse_movement_steps, run_movement_steps
+from nekomaapetit.agent.tree_chopping import vision
 
 
 def paving(degrees, color=(176, 192, 173), height=720):
@@ -33,7 +33,7 @@ def test_grid_uses_upstream_controller_and_rechecks(degrees, color, height):
         return True
 
     steps = parse_movement_steps({"movements": [["align_grid", "0"], ["forward", "cells:3"]]})
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(grid, "relative_camera", side_effect=rotate) as move:
         assert run_movement_steps(runtime, steps)
     assert move.called and abs(degrees) <= grid.YAW_ALIGN_TOL_DEG
@@ -69,7 +69,7 @@ def test_missing_grid_failed_input_and_expiry_block_movement():
     steps = (("align_grid", 0.0), ("forward", 1.0))
     empty = np.zeros((720, 1280, 3), dtype=np.uint8)
     runtime = Mock(stopped=False)
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(grid, "relative_camera", return_value=False) as move:
         runtime.capture.side_effect = [empty, paving(0), empty, paving(10), paving(10)]
         assert not run_movement_steps(runtime, steps)
@@ -84,7 +84,7 @@ def test_missing_grid_failed_input_and_expiry_block_movement():
 def test_stalled_grid_does_not_repeat_pitch_during_yaw():
     runtime = Mock(stopped=False)
     runtime.capture.return_value = paving(12)
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(grid, "relative_camera", return_value=True) as move:
         assert not run_movement_steps(runtime, (("align_grid", 0.0),))
         assert move.called and all(c.args[2] == 0 for c in move.call_args_list)
@@ -93,7 +93,7 @@ def test_stalled_grid_does_not_repeat_pitch_during_yaw():
 def test_full_screen_paving_has_no_real_edges():
     runtime = Mock(stopped=False)
     runtime.capture.return_value = np.full((720, 1280, 3), (176, 192, 173), dtype=np.uint8)
-    with patch("maapetit.agent.action.movement_steps.relative_camera", return_value=True), \
+    with patch("nekomaapetit.agent.action.movement_steps.relative_camera", return_value=True), \
             patch.object(grid, "relative_camera") as move:
         assert not run_movement_steps(runtime, (("align_grid", 0.0),))
         move.assert_not_called()

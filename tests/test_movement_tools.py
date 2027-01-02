@@ -7,10 +7,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import forward_fishing, movement_steps, movement_tools
-from maapetit.agent.action.pond_route import Lost, PondAborted
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.task_control import TaskStopped
+from nekomaapetit.agent.action import forward_fishing, movement_steps, movement_tools
+from nekomaapetit.agent.action.pond_route import Lost, PondAborted
+from nekomaapetit.agent.game_view import GameViewport
+from nekomaapetit.agent.task_control import TaskStopped
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/movement_tools.json").read_text())
 FRAME = np.zeros((720, 1280, 3), np.uint8)
@@ -154,7 +154,7 @@ def test_fishing_stops_when_pitch_cannot_finish(reason):
         session.route.expired.return_value = reason == "expired"
         return reason != "failed"
 
-    with patch("maapetit.agent.navigation.controller.relative_camera", side_effect=move) as camera:
+    with patch("nekomaapetit.agent.navigation.controller.relative_camera", side_effect=move) as camera:
         with pytest.raises(TaskStopped if reason == "stopped" else PondAborted):
             session.run_session()
     camera.assert_called_once_with(session.rt.controller, 0, 250)

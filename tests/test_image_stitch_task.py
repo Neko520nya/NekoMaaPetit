@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import island_map as task
+from nekomaapetit.agent.action import island_map as task
 from tests.test_bundle_stitcher_bpp import _FakeScrollMapRuntime, _make_textured_island
 
 
@@ -94,7 +94,7 @@ def test_early_close_is_not_a_publishable_scan(tmp_path, camera, source):
 
 
 def test_original_panorama_still_exits_when_the_map_closes(tmp_path, camera):
-    from maapetit.agent.navigation.map_panorama import IslandPanoramaCache
+    from nekomaapetit.agent.navigation.map_panorama import IslandPanoramaCache
 
     camera.swipe = Mock(return_value=True)
     visible = Mock(return_value=False)
@@ -121,7 +121,7 @@ def test_changed_resolution_after_open_cannot_start_zoom(tmp_path, camera, sourc
 def test_hd_export_closes_the_map_before_composition(tmp_path, camera):
     from contextlib import contextmanager
 
-    from maapetit.agent.navigation.map_rectify import build_trapezoid_homography
+    from nekomaapetit.agent.navigation.map_rectify import build_trapezoid_homography
     from tests._map_hud import draw_zoom
 
     x = y = 100
@@ -181,9 +181,9 @@ def test_hd_export_closes_the_map_before_composition(tmp_path, camera):
 
 
 def test_projected_uid_masks_reject_interpolation_without_erasing_original_views(monkeypatch):
-    from maapetit.agent.navigation import bundle_stitcher as bundle
-    from maapetit.agent.navigation.map_panorama import PANO_VIEWPORT_ROI
-    from maapetit.agent.navigation.stitch import visibility
+    from nekomaapetit.agent.navigation import bundle_stitcher as bundle
+    from nekomaapetit.agent.navigation.map_panorama import PANO_VIEWPORT_ROI
+    from nekomaapetit.agent.navigation.stitch import visibility
 
     mask = visibility.uid_mask(PANO_VIEWPORT_ROI)
     assert mask[148-72, 96-90] == 255 and mask[-1, -1] == 0
@@ -202,7 +202,7 @@ def test_projected_uid_masks_reject_interpolation_without_erasing_original_views
 
 @pytest.mark.parametrize("gap", [0, 1, 31])
 def test_flat_png_uses_coverage_and_keeps_the_visible_south_shore(tmp_path, camera, monkeypatch, gap):
-    from maapetit.agent.action import _island_stitch as export
+    from nekomaapetit.agent.action import _island_stitch as export
 
     # The corner and the visible pier are both black. Only the coverage mask
     # distinguishes absent observations from legitimately dark map pixels.
@@ -229,7 +229,7 @@ def test_flat_png_uses_coverage_and_keeps_the_visible_south_shore(tmp_path, came
 
 
 def test_write_failure_cannot_publish_half_an_export(tmp_path, monkeypatch):
-    from maapetit.agent.action._island_stitch import _publish
+    from nekomaapetit.agent.action._island_stitch import _publish
 
     def fail_write(*args, **kwargs):
         raise OSError("disk full")
@@ -247,7 +247,7 @@ def test_export_modes_are_explicit_and_never_become_the_default():
     choices = {entry["name"]: entry for entry in source["cases"]}
     for key in ("stitch_hd", "stitch_flat"):
         entry = choices[key]
-        params = entry["pipeline_override"]["MaaPetit_IslandMapInit"]["custom_action_param"]
+        params = entry["pipeline_override"]["NekoMaaPetit_IslandMapInit"]["custom_action_param"]
         assert params == {"map_source": key}
         for locale in ("zh_cn", "zh_tw", "en_us", "ja_jp", "ko_kr"):
             labels = json.loads((root / "resource" / "i18n" / f"{locale}.json").read_text("utf-8"))
@@ -257,7 +257,7 @@ def test_export_modes_are_explicit_and_never_become_the_default():
 def test_task_help_identifies_the_export_directory_before_opening_the_source_picker():
     root = Path(__file__).resolve().parents[1]
     tasks = json.loads((root / "tasks/Gathering.json").read_text("utf-8"))["task"]
-    init = next(t for t in tasks if t["entry"] == "MaaPetit_IslandMapInit")
+    init = next(t for t in tasks if t["entry"] == "NekoMaaPetit_IslandMapInit")
     for locale in ("zh_cn", "zh_tw", "en_us", "ja_jp", "ko_kr"):
         labels = json.loads((root / "resource" / "i18n" / f"{locale}.json").read_text("utf-8"))
         assert "cache/islands/_stitches" in labels[init["description"][1:]], locale

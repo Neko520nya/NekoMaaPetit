@@ -39,7 +39,7 @@ vi.mock('@/components/TitleBar', () => ({
 
 const releaseInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'NekoMaaPetit',
   version: '1.0.0',
   controller: [],
   resource: [],

@@ -9,7 +9,7 @@
 //! - Directory authorization is strictly slot-based with replacement and explicit revocation.
 //! - Authorization errors are propagated to callers and never silently ignored.
 
-use maapetit_storage::get_app_data_dir;
+use nekomaapetit_storage::get_app_data_dir;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -389,7 +389,7 @@ fn builtin_runtime_dirs(data_dir: &Path, picture_dir: Option<&Path>) -> Vec<Path
         .map(|sub| data_dir.join(sub))
         .collect();
     if let Some(pic) = picture_dir {
-        dirs.push(pic.join("MaaPetit_Photos"));
+        dirs.push(pic.join("NekoMaaPetit_Photos"));
     }
     dirs
 }
@@ -847,7 +847,7 @@ pub(crate) fn configure_scope_on<S: RuntimeFsScope>(
 /// Configure the runtime `tauri-plugin-fs` scope at startup (before any WebView
 /// is created). Grants ONLY:
 /// - app working subdirectories (`debug`, `debug_exports`, `cache`, `config`, `screenshots`, `exports`),
-/// - default photo export directory (`$PICTURE/MaaPetit_Photos`),
+/// - default photo export directory (`$PICTURE/NekoMaaPetit_Photos`),
 /// - host-persisted user-picked directories from `<data_dir>/security/authorized_dirs.json`,
 /// - validated legacy background image file (for migration).
 ///

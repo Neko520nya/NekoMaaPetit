@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.navigation import _panorama_planar as grid, bundle_stitcher as bundle, flat_step
+from nekomaapetit.agent.navigation import _panorama_planar as grid, bundle_stitcher as bundle, flat_step
 
 
 def _plane(w, h, seed, kind):
@@ -127,7 +127,7 @@ def test_pulse_calibration_requires_unique_independent_weak_overlaps(monkeypatch
 
 @pytest.mark.parametrize("turn", [2, 4])
 def test_late_overshoot_stops_before_next_row_with_calibration_evidence(tmp_path, turn):
-    from maapetit.agent.action._flat_wasd import capture_wasd
+    from nekomaapetit.agent.action._flat_wasd import capture_wasd
     from tests.test_bundle_stitcher_bpp import _FakeScrollMapRuntime, _make_textured_island
 
     class VariableCamera(_FakeScrollMapRuntime):
@@ -164,7 +164,7 @@ def test_a_small_side_shift_during_an_overshoot_needs_separate_matching_bands(dr
 
 def test_timing_excludes_settle_and_controller_acknowledgments():
     from contextlib import contextmanager
-    from maapetit.agent.action._flat_wasd import _hold
+    from nekomaapetit.agent.action._flat_wasd import _hold
 
     class Camera:
         stopped = False
@@ -216,7 +216,7 @@ def test_turn_fast_path_cannot_silence_a_missing_or_conflicting_shore(other):
 
 def test_calibration_survives_reanchor_but_probes_do_not_become_tiles(tmp_path):
     import json
-    from maapetit.agent.action._flat_wasd import capture_wasd, dump_scan_tiles
+    from nekomaapetit.agent.action._flat_wasd import capture_wasd, dump_scan_tiles
     from tests.test_bundle_stitcher_bpp import _FakeScrollMapRuntime, _make_textured_island
 
     class FastCamera(_FakeScrollMapRuntime):

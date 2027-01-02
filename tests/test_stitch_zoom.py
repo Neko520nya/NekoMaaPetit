@@ -5,10 +5,10 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import _flat_wasd as flat
-from maapetit.agent.game_view import GameViewport, scales_of
-from maapetit.agent.navigation.map_zoom import MAP_ZOOM_OUT_PT, MapZoomReader, click_zoom
-from maapetit.agent.navigation.stitch.zoom import confirm_maximum, scan_zoom
+from nekomaapetit.agent.action import _flat_wasd as flat
+from nekomaapetit.agent.game_view import GameViewport, scales_of
+from nekomaapetit.agent.navigation.map_zoom import MAP_ZOOM_OUT_PT, MapZoomReader, click_zoom
+from nekomaapetit.agent.navigation.stitch.zoom import confirm_maximum, scan_zoom
 from tests._map_hud import draw_zoom
 
 

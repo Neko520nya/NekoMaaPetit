@@ -17,16 +17,16 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.action._flat_wasd import (
+from nekomaapetit.agent.action._flat_wasd import (
     _detect_scan_timing, _seek, capture_wasd, dump_scan_tiles, prepare_map, stitch_wasd,
 )
-from maapetit.agent.navigation.bundle_stitcher import (
+from nekomaapetit.agent.navigation.bundle_stitcher import (
     estimate_grid_projection,
     largest_valid_rect,
     rectify_tiles,
     stitch_serpentine_rows,
 )
-from maapetit.agent.navigation.seam_compositor import fit_viewport_shading
+from nekomaapetit.agent.navigation.seam_compositor import fit_viewport_shading
 
 
 def _make_textured_island(width: int = 1800, height: int = 1200, seed: int = 42) -> np.ndarray:
@@ -340,7 +340,7 @@ def test_incompatible_manual_steps_keep_the_prefix_and_stop_at_the_second_row(tm
 
 
 def test_ambiguous_preflight_does_not_discard_a_good_scan(monkeypatch):
-    from maapetit.agent.action import _flat_wasd as capture
+    from nekomaapetit.agent.action import _flat_wasd as capture
 
     monkeypatch.setattr(capture, "probe_steps", lambda *a, **kw: None)
     rt = _FakeScrollMapRuntime(_make_textured_island(1740, 1220, seed=17))
@@ -351,7 +351,7 @@ def test_ambiguous_preflight_does_not_discard_a_good_scan(monkeypatch):
 
 
 def test_an_unchanged_first_strip_is_never_scored_twice(monkeypatch):
-    from maapetit.agent.action import _flat_wasd as capture
+    from nekomaapetit.agent.action import _flat_wasd as capture
 
     # The final fit is authoritative. A second fit at the turn is only useful
     # if the independently measured camera step can justify an early stop.
@@ -424,7 +424,7 @@ def test_vertical_recovery_has_one_budget_and_never_publishes_a_failed_turn():
 
 def test_flat_capture_measures_the_same_projection_sample_only_once_per_sweep(monkeypatch):
     """Do not spend a second Hough transform on the same input during final fitting."""
-    from maapetit.agent.action import _flat_wasd as scan
+    from nekomaapetit.agent.action import _flat_wasd as scan
 
     seen = []
     original = cv2.HoughLinesP
@@ -452,7 +452,7 @@ def test_flat_capture_measures_the_same_projection_sample_only_once_per_sweep(mo
 
 
 def test_grid_observations_are_local_and_validate_image_and_hud_content(monkeypatch):
-    from maapetit.agent.navigation.bundle_stitcher import GridObservations
+    from nekomaapetit.agent.navigation.bundle_stitcher import GridObservations
 
     original = cv2.HoughLinesP
     seen = []

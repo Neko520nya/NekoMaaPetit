@@ -1,7 +1,7 @@
 """The observations the journal reports, without the game."""
-from maapetit.agent.footprints.l2.journal import Card
-from maapetit.agent.footprints.l3.journal import Reading
-from maapetit.agent.footprints.l4.footprint_scan import FootprintReport
+from nekomaapetit.agent.footprints.l2.journal import Card
+from nekomaapetit.agent.footprints.l3.journal import Reading
+from nekomaapetit.agent.footprints.l4.footprint_scan import FootprintReport
 
 
 def report(params, said):

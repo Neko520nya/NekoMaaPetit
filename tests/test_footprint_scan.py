@@ -1,8 +1,8 @@
 import pytest
 
-from maapetit.agent.footprints.l2.journal import Card, Journal, Word, _card
-from maapetit.agent.footprints.l3.journal import FootprintMacros, _best
-from maapetit.agent.layers.l3.coverage import Whole
+from nekomaapetit.agent.footprints.l2.journal import Card, Journal, Word, _card
+from nekomaapetit.agent.footprints.l3.journal import FootprintMacros, _best
+from nekomaapetit.agent.layers.l3.coverage import Whole
 from tests.drawn_lists.footprints import Book
 
 

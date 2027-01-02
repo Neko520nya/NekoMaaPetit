@@ -884,8 +884,8 @@ mod win32_overlay {
         // The manually selected window always wins, even when another window
         // happens to match the game's class/title or is enumerated first.
         // While a selection exists, never silently anchor to a different window.
-        if maapetit_maa::active_window().is_some() {
-            let handle = maapetit_maa::active_window_handle()?;
+        if nekomaapetit_maa::active_window().is_some() {
+            let handle = nekomaapetit_maa::active_window_handle()?;
             let mut found: Option<GameWindowAnchor> = None;
             find_game_window_cb_guarded(
                 handle as *mut c_void,
@@ -910,8 +910,8 @@ mod win32_overlay {
         let foreground = unsafe { GetForegroundWindow() };
         // The manually selected window is authoritative for overlays too; the
         // callback is told once instead of taking the selection lock per window.
-        if maapetit_maa::active_window().is_some() {
-            if maapetit_maa::active_window_handle() != Some(foreground as usize as u64) {
+        if nekomaapetit_maa::active_window().is_some() {
+            if nekomaapetit_maa::active_window_handle() != Some(foreground as usize as u64) {
                 return None;
             }
             find_game_window_cb_guarded(
@@ -1314,7 +1314,7 @@ mod win32_overlay {
 fn mouse_guard_armed() -> bool {
     #[cfg(windows)]
     {
-        use maapetit_platform::mouse_guard_is_armed;
+        use nekomaapetit_platform::mouse_guard_is_armed;
         mouse_guard_is_armed()
     }
     #[cfg(not(windows))]

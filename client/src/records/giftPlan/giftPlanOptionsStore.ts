@@ -8,7 +8,7 @@ interface GiftPlanOptions {
   giveLast: boolean;
 }
 
-export const giftPlanOptions = createDeviceRecord<GiftPlanOptions>('maapetit-gift-plan-v1', {
+export const giftPlanOptions = createDeviceRecord<GiftPlanOptions>('nekomaapetit-gift-plan-v1', {
   read: (stored) => {
     const { goal, giveLast } = Object(stored) as Partial<Record<keyof GiftPlanOptions, unknown>>;
     return { goal: GIFT_GOALS.find(id => id === goal) ?? 'cost', giveLast: giveLast !== false };

@@ -11,11 +11,11 @@ for _p in (str(ROOT), str(ROOT / "agent")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from maapetit.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
-from maapetit.agent.navigation.game_cache import (
+from nekomaapetit.agent.navigation.flat_map import ChunkGrid, FlatMapBundle
+from nekomaapetit.agent.navigation.game_cache import (
     BtidLayerMask, NavGrid, WorldGrid,
 )
-from maapetit.agent.navigation.game_cache_map import (
+from nekomaapetit.agent.navigation.game_cache_map import (
     AmbiguousGameCacheAccountError, account_cache_tag, attach_game_cache,
     build_cache_bundle, compute_btid_inland_water_mask, flat_cell_to_world,
     make_cache_island_id, resolve_active_cache_uid, select_cache_set, world_grid_meta,
@@ -56,7 +56,7 @@ class TestGameCacheMap(unittest.TestCase):
                 grid=WorldGrid(width=192, height=144), layers={}, polygon_count=0, nav_coverage=0.0,
             ),
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             with self.assertRaises(ValueError):
                 attach_game_cache(bundle, "unused")
 
@@ -69,7 +69,7 @@ class TestGameCacheMap(unittest.TestCase):
             root=Path("C:/cache"), uid="1", scene=2, map_id=10000040, prefix="2_10000040",
             to_world_grid=lambda **_: world,
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             out, got_world, chosen = attach_game_cache(bundle, "unused")
         self.assertIs(out, bundle)
         self.assertIs(got_world, world)
@@ -96,7 +96,7 @@ class TestGameCacheMap(unittest.TestCase):
             root=Path("C:/cache"), uid="1", scene=2, map_id=10000040, prefix="2_10000040",
             to_world_grid=lambda **_: world,
         )
-        with patch("maapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
+        with patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set", return_value=fake_set):
             bundle, got_world, chosen = build_cache_bundle("unused", cell_px=16)
         self.assertIs(got_world, world)
         self.assertEqual(chosen.prefix, "2_10000040")
@@ -171,7 +171,7 @@ class TestGameCacheMap(unittest.TestCase):
 
     def _build_two_account_fixture(self, root: Path):
         import os
-        from maapetit.agent.navigation.game_cache import GameCacheSet
+        from nekomaapetit.agent.navigation.game_cache import GameCacheSet
 
         uid_old = "101111111"
         uid_new = "102222222"
@@ -215,7 +215,7 @@ class TestGameCacheMap(unittest.TestCase):
             root = Path(tmp)
             uid_old, uid_new, cs_old, cs_new, cid_old, cid_new = self._build_two_account_fixture(root)
 
-            with patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]):
+            with patch("nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]):
                 # 1. 绑定当前账号 UID 时严格命中账号 B，绝不跨账号回退
                 picked_new = select_cache_set(root, uid=f"CN:{uid_new}", strict_multi_account=True)
                 self.assertIsNotNone(picked_new)
@@ -258,15 +258,15 @@ class TestGameCacheMap(unittest.TestCase):
             )
             self.assertEqual(resolve_active_cache_uid(root=root), uid_new)
             pipeline = json.loads((ROOT / "resource" / "pipeline" / "common.json").read_text(encoding="utf-8"))
-            self.assertEqual(pipeline["MaaPetit_MinimapGoto"]["custom_action_param"].get("use_game_cache"), "inherit")
+            self.assertEqual(pipeline["NekoMaaPetit_MinimapGoto"]["custom_action_param"].get("use_game_cache"), "inherit")
 
     def test_multi_account_minimap_goto_and_coastal_isolation(self):
         import tempfile
-        from maapetit.agent.action.coastal_route_test import run_coastal_route_test
-        from maapetit.agent.action.minimap_goto import run_minimap_goto
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
-        from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-        from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+        from nekomaapetit.agent.action.coastal_route_test import run_coastal_route_test
+        from nekomaapetit.agent.action.minimap_goto import run_minimap_goto
+        from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+        from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+        from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -275,7 +275,7 @@ class TestGameCacheMap(unittest.TestCase):
             opt_in_ctx = SimpleNamespace(
                 get_node_data=lambda name: (
                     {"action": "Custom", "custom_action_param": {"enabled": True}}
-                    if name == "MaaPetit_GameCacheRead"
+                    if name == "NekoMaaPetit_GameCacheRead"
                     else {}
                 )
             )
@@ -286,8 +286,8 @@ class TestGameCacheMap(unittest.TestCase):
                 sleep=lambda _s: None,
             )
 
-            with patch("maapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("nekomaapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
+                "nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 res_amb = run_minimap_goto(
                     fake_rt,
@@ -310,7 +310,7 @@ class TestGameCacheMap(unittest.TestCase):
                 None,
             )
             logs.clear()
-            with patch("maapetit.agent.action.minimap_goto._build_grid_from_game_cache", return_value=fake_built):
+            with patch("nekomaapetit.agent.action.minimap_goto._build_grid_from_game_cache", return_value=fake_built):
                 res_mis = run_minimap_goto(
                     fake_rt,
                     island_id=cid_old,
@@ -365,8 +365,8 @@ class TestGameCacheMap(unittest.TestCase):
                 self.assertTrue(all(uid_old not in m and uid_new not in m for m in logs))
 
             logs.clear()
-            with patch("maapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("nekomaapetit.agent.action.minimap_goto.resolve_active_cache_uid", return_value=""), patch(
+                "nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 res_store_amb = run_minimap_goto(
                     fake_rt,
@@ -407,8 +407,8 @@ class TestGameCacheMap(unittest.TestCase):
     def test_multi_account_flat_import_persistence_and_reload_isolation(self):
         from dataclasses import dataclass
         import tempfile
-        from maapetit.agent.action._island_flat import run_flat_map_import, try_flat_map_source
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
+        from nekomaapetit.agent.action._island_flat import run_flat_map_import, try_flat_map_source
+        from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
 
         @dataclass(frozen=True)
         class _FlatRes:
@@ -435,7 +435,7 @@ class TestGameCacheMap(unittest.TestCase):
             opt_in_ctx = SimpleNamespace(
                 get_node_data=lambda name: (
                     {"action": "Custom", "custom_action_param": {"enabled": True}}
-                    if name == "MaaPetit_GameCacheRead"
+                    if name == "NekoMaaPetit_GameCacheRead"
                     else {}
                 )
             )
@@ -447,8 +447,8 @@ class TestGameCacheMap(unittest.TestCase):
             )
             store = IslandCacheStore(root / "islands")
 
-            with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""), patch(
-                "maapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
+            with patch("nekomaapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=""), patch(
+                "nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", return_value=[cs_old, cs_new]
             ):
                 flat_amb = try_flat_map_source(
                     fake_rt,
@@ -477,10 +477,10 @@ class TestGameCacheMap(unittest.TestCase):
                 self.assertTrue(strict_multi_account)
                 return _bundle(), SimpleNamespace(layers={"OpenArea": None}, polygon_count=1), cs_new
 
-            with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=uid_new), patch(
-                "maapetit.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_fake_build_for_flat
+            with patch("nekomaapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value=uid_new), patch(
+                "nekomaapetit.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_fake_build_for_flat
             ), patch(
-                "maapetit.agent.action._island_flat.run_flat_map_import",
+                "nekomaapetit.agent.action._island_flat.run_flat_map_import",
                 return_value=_FlatRes(True, "flat_map_imported"),
             ):
                 flat_ok = try_flat_map_source(
@@ -576,13 +576,13 @@ class TestGameCacheMap(unittest.TestCase):
     def test_task_stopped_propagation_and_path_redaction_in_cache_flow(self):
         from dataclasses import dataclass
         import tempfile
-        from maapetit.agent.action._island_flat import try_flat_map_source
-        from maapetit.agent.navigation.game_cache_map import (
+        from nekomaapetit.agent.action._island_flat import try_flat_map_source
+        from nekomaapetit.agent.navigation.game_cache_map import (
             check_existing_cache_account,
             redact_sensitive_path_text,
         )
-        from maapetit.agent.navigation.island_cache import IslandCacheStore
-        from maapetit.agent.task_control import TaskStopped
+        from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+        from nekomaapetit.agent.task_control import TaskStopped
 
         @dataclass(frozen=True)
         class _FlatRes:
@@ -601,13 +601,13 @@ class TestGameCacheMap(unittest.TestCase):
                 ocr=lambda **_kw: [],
                 capture=lambda: np.zeros((720, 1280, 3), dtype=np.uint8),
             )
-            with patch("maapetit.agent.stats_accounts.detect_account_key", side_effect=TaskStopped("stopped")):
+            with patch("nekomaapetit.agent.stats_accounts.detect_account_key", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     resolve_active_cache_uid(stop_rt)
-            with patch("maapetit.agent.account_state.load_account_state", side_effect=TaskStopped("stopped")):
+            with patch("nekomaapetit.agent.account_state.load_account_state", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     resolve_active_cache_uid(None)
-            with patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=TaskStopped("stopped")):
+            with patch("nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=TaskStopped("stopped")):
                 with self.assertRaises(TaskStopped):
                     check_existing_cache_account(
                         {"game_cache": {"root": str(root), "uid": uid_old}},
@@ -627,7 +627,7 @@ class TestGameCacheMap(unittest.TestCase):
 
             logs.clear()
             with patch(
-                "maapetit.agent.navigation.game_cache_map.build_cache_bundle",
+                "nekomaapetit.agent.navigation.game_cache_map.build_cache_bundle",
                 side_effect=OSError(leaked_err),
             ) as mock_build:
                 flat_err = try_flat_map_source(
@@ -660,7 +660,7 @@ class _OptInFakeContext:
         self._enabled = enabled
 
     def get_node_data(self, name: str) -> dict | None:
-        if name != "MaaPetit_GameCacheRead" or self._enabled is None:
+        if name != "NekoMaaPetit_GameCacheRead" or self._enabled is None:
             return None
         return {"action": {"param": {"custom_action_param": {"enabled": self._enabled}}}}
 
@@ -679,7 +679,7 @@ class _OptInFakeRuntime:
 
 def test_resolve_game_cache_read_enabled_matrix(tmp_path: Path) -> None:
     """全局开关作为硬上限：默认关闭；全局关闭压倒任务开启；全局开启后任务级可继承或关闭。"""
-    from maapetit.agent.navigation.game_cache_map import resolve_game_cache_read_enabled
+    from nekomaapetit.agent.navigation.game_cache_map import resolve_game_cache_read_enabled
 
     rt_default = _OptInFakeRuntime(None)
     assert resolve_game_cache_read_enabled(rt_default, root=tmp_path) is False
@@ -701,10 +701,10 @@ def test_resolve_game_cache_read_enabled_matrix(tmp_path: Path) -> None:
     assert resolve_game_cache_read_enabled(rt_on, explicit="off", root=tmp_path) is False
 
     import json
-    # 无上下文节点时可从 mxu-MaaPetit.json 读取全局开关
+    # 无上下文节点时可从 neko-NekoMaaPetit.json 读取全局开关
     cfg_dir = tmp_path / "config"
     cfg_dir.mkdir(parents=True, exist_ok=True)
-    (cfg_dir / "mxu-MaaPetit.json").write_text(
+    (cfg_dir / "neko-NekoMaaPetit.json").write_text(
         json.dumps({"globalOptionValues": {"AllowGameCacheRead": {"type": "switch", "value": True}}}),
         encoding="utf-8",
     )
@@ -712,13 +712,13 @@ def test_resolve_game_cache_read_enabled_matrix(tmp_path: Path) -> None:
     assert resolve_game_cache_read_enabled(rt_default, explicit="off", root=tmp_path) is False
 
     # caseName 形式（"Yes" / "No"）与缺少 get_node_data 的 .context 对象不得抛 AttributeError
-    (cfg_dir / "mxu-MaaPetit.json").write_text(
+    (cfg_dir / "neko-NekoMaaPetit.json").write_text(
         json.dumps({"globalOptionValues": {"AllowGameCacheRead": {"caseName": "Yes"}}}),
         encoding="utf-8",
     )
     bad_rt = SimpleNamespace(context=object())
     assert resolve_game_cache_read_enabled(bad_rt, root=tmp_path) is True
-    (cfg_dir / "mxu-MaaPetit.json").write_text(
+    (cfg_dir / "neko-NekoMaaPetit.json").write_text(
         json.dumps({"globalOptionValues": {"AllowGameCacheRead": {"caseName": "No"}}}),
         encoding="utf-8",
     )
@@ -728,14 +728,14 @@ def test_resolve_game_cache_read_enabled_matrix(tmp_path: Path) -> None:
 def test_default_opt_in_blocks_all_locallow_readers(tmp_path: Path) -> None:
     """默认配置（未开启全局开关）下，所有入口对 LocalLow 缓存文件与目录扫描保持零访问。"""
     import cv2
-    from maapetit.agent.action._island_flat import attach_terrain_from_meta, try_flat_map_source
-    from maapetit.agent.action.coastal_route_test import run_coastal_route_test
-    from maapetit.agent.action.minimap_goto import run_minimap_goto
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.game_cache_map import account_cache_tag, check_existing_cache_account
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action._island_flat import attach_terrain_from_meta, try_flat_map_source
+    from nekomaapetit.agent.action.coastal_route_test import run_coastal_route_test
+    from nekomaapetit.agent.action.minimap_goto import run_minimap_goto
+    from nekomaapetit.agent.navigation.coordinates import IslandCoordinateMapper
+    from nekomaapetit.agent.navigation.game_cache_map import account_cache_tag, check_existing_cache_account
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt = _OptInFakeRuntime(False)
     store = IslandCacheStore(tmp_path / "islands")
@@ -766,12 +766,12 @@ def test_default_opt_in_blocks_all_locallow_readers(tmp_path: Path) -> None:
         raise AssertionError("默认关闭时不得访问 LocalLow 游戏缓存")
 
     with (
-        patch("maapetit.agent.navigation.game_cache.discover_game_cache", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.select_cache_set", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.attach_game_cache", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.default_game_cache_root", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache.discover_game_cache", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.build_cache_bundle", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.attach_game_cache", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.default_game_cache_root", side_effect=_boom),
     ):
         # 1. attach_terrain_from_meta 拒绝访问 LocalLow
         assert attach_terrain_from_meta(rt, grid, meta_with_gc) is False
@@ -882,13 +882,13 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
     """全局开启 + 任务级关闭（allow_game_cache=False）时，flat 导入与深层定位/映射路径均不得探测 LocalLow。"""
     import cv2
     import json
-    from maapetit.agent.action._island_flat import try_flat_map_source
-    from maapetit.agent.navigation.coordinates import IslandCoordinateMapper
-    from maapetit.agent.navigation.grid_diff_localizer import GridDiffCalibrator
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.positioning import ImageRecognitionCalibrator
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action._island_flat import try_flat_map_source
+    from nekomaapetit.agent.navigation.coordinates import IslandCoordinateMapper
+    from nekomaapetit.agent.navigation.grid_diff_localizer import GridDiffCalibrator
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.positioning import ImageRecognitionCalibrator
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_on = _OptInFakeRuntime(True)
     store = IslandCacheStore(tmp_path / "islands")
@@ -918,7 +918,7 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
         json.dumps({"island_id": "home_flat_saved", "planet_name": "home"}),
         encoding="utf-8",
     )
-    from maapetit.agent.navigation.flat_map import FlatMapBundle
+    from nekomaapetit.agent.navigation.flat_map import FlatMapBundle
 
     assert FlatMapBundle.load(flat_dir).registration.get("island_id") == "home_flat_saved"
 
@@ -927,9 +927,9 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
             return SimpleNamespace(buildings=[], trees=[], meta=meta or {})
 
     with (
-        patch("maapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
-        patch("maapetit.agent.navigation.game_cache_map.select_cache_set") as mock_select,
-        patch("maapetit.agent.navigation.game_cache_map.default_game_cache_root") as mock_default_root,
+        patch("nekomaapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
+        patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set") as mock_select,
+        patch("nekomaapetit.agent.navigation.game_cache_map.default_game_cache_root") as mock_default_root,
     ):
         # 1. map_source="flat" + allow_game_cache=False 不探测 LocalLow
         res = try_flat_map_source(
@@ -980,7 +980,7 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
             detection=None,
         )
         with patch(
-            "maapetit.agent.navigation.positioning.locate_player_on_map_closed_loop",
+            "nekomaapetit.agent.navigation.positioning.locate_player_on_map_closed_loop",
             return_value=fake_summary,
         ):
             cal = ImageRecognitionCalibrator()
@@ -995,15 +995,15 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
             )
 
         # 5. 经由真实入口 _locate_player_anchor -> reprobe_player_on_map -> AxisIntersectionCalibrator / GridDiffCalibrator
-        from maapetit.agent.action.minimap_goto import MapViewSession, _locate_player_anchor
-        from maapetit.agent.navigation.axis_intersection_calibrator import AxisIntersectionCalibrator
+        from nekomaapetit.agent.action.minimap_goto import MapViewSession, _locate_player_anchor
+        from nekomaapetit.agent.navigation.axis_intersection_calibrator import AxisIntersectionCalibrator
 
         rt_global_on.capture = lambda: np.zeros((720, 1280, 3), dtype=np.uint8)
         rt_global_on.sleep = lambda _s: None
         rt_global_on.click = lambda *_a, **_kw: None
         rt_global_on.swipe = lambda *_a, **_kw: None
         with patch.object(AxisIntersectionCalibrator, "calibrate", wraps=AxisIntersectionCalibrator().calibrate) as spy_axis:
-            with patch("maapetit.agent.navigation.axis_intersection_calibrator.horizontal_scale_of", return_value=1.0):
+            with patch("nekomaapetit.agent.navigation.axis_intersection_calibrator.horizontal_scale_of", return_value=1.0):
                 _locate_player_anchor(
                     rt_global_on,
                     None,
@@ -1026,11 +1026,11 @@ def test_global_on_task_off_blocks_flat_and_deep_localization_probes(tmp_path: P
 
 def test_island_map_init_and_update_pano_zero_touch_and_preserves_game_cache_meta(tmp_path: Path) -> None:
     """默认 pano 建图与增量更新零触达 LocalLow，且关闭开关时增量更新保留既有 meta 中的 game_cache 字段。"""
-    from maapetit.agent.action.island_map import run_island_map_init, run_island_map_update
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.map_rectify import build_island_id
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.island_map import run_island_map_init, run_island_map_update
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.map_rectify import build_island_id
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_off = _OptInFakeRuntime(False)
     store = IslandCacheStore(tmp_path / "islands")
@@ -1064,7 +1064,7 @@ def test_island_map_init_and_update_pano_zero_touch_and_preserves_game_cache_met
             from contextlib import nullcontext
             return nullcontext(frame)
 
-    from maapetit.agent.navigation.map_objects import MapObjectResult
+    from nekomaapetit.agent.navigation.map_objects import MapObjectResult
 
     class _NoopDetector:
         def detect(self, _img, meta=None):
@@ -1079,19 +1079,19 @@ def test_island_map_init_and_update_pano_zero_touch_and_preserves_game_cache_met
         raise AssertionError("默认 pano 模式不得访问 LocalLow")
 
     with (
-        patch("maapetit.agent.navigation.game_cache.discover_game_cache", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.select_cache_set", side_effect=_boom),
-        patch("maapetit.agent.navigation.game_cache_map.default_game_cache_root", side_effect=_boom),
-        patch("maapetit.agent.action.island_map.read_planet_name", return_value="home"),
-        patch("maapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
-        patch("maapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
-        patch("maapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
-        patch("maapetit.agent.action.island_map.locate_player_on_pano_detailed", return_value=None),
-        patch("maapetit.agent.action.island_map.detect_map_player_pose", return_value=None),
-        patch("maapetit.agent.action.island_map._read_self_name", return_value=""),
-        patch("maapetit.agent.action.island_map.match_existing_island_id", return_value=existing_id),
-        patch("maapetit.agent.action.island_map.IslandPanoramaCache.crop_map_strip", return_value=strip),
+        patch("nekomaapetit.agent.navigation.game_cache.discover_game_cache", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.discover_game_cache", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.select_cache_set", side_effect=_boom),
+        patch("nekomaapetit.agent.navigation.game_cache_map.default_game_cache_root", side_effect=_boom),
+        patch("nekomaapetit.agent.action.island_map.read_planet_name", return_value="home"),
+        patch("nekomaapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
+        patch("nekomaapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
+        patch("nekomaapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
+        patch("nekomaapetit.agent.action.island_map.locate_player_on_pano_detailed", return_value=None),
+        patch("nekomaapetit.agent.action.island_map.detect_map_player_pose", return_value=None),
+        patch("nekomaapetit.agent.action.island_map._read_self_name", return_value=""),
+        patch("nekomaapetit.agent.action.island_map.match_existing_island_id", return_value=existing_id),
+        patch("nekomaapetit.agent.action.island_map.IslandPanoramaCache.crop_map_strip", return_value=strip),
     ):
         init_res = run_island_map_init(
             rt_off,
@@ -1103,7 +1103,7 @@ def test_island_map_init_and_update_pano_zero_touch_and_preserves_game_cache_met
         assert init_res.succeeded is True
 
         # 给现有 meta 写入已匹配的 active_uid 以允许无磁盘探测通过校验，验证更新后保留 game_cache 元数据
-        with patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"):
+        with patch("nekomaapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"):
             upd_res = run_island_map_update(
                 rt_off,
                 cache_root=tmp_path / "islands",
@@ -1118,14 +1118,14 @@ def test_island_map_init_and_update_pano_zero_touch_and_preserves_game_cache_met
 
 def test_coastal_route_test_follows_global_switch_and_prefers_saved_visual_store(tmp_path: Path) -> None:
     """coastal_route_test 默认继承全局开关；全局开启且 island_id 为空时，优先复用已有视觉岛屿缓存而非绕过直启纯缓存。"""
-    from maapetit.agent.action.coastal_route_test import run_coastal_route_test
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.coastal_route_test import run_coastal_route_test
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_on = _OptInFakeRuntime(True)
     with patch(
-        "maapetit.agent.action.minimap_goto._build_grid_from_game_cache",
+        "nekomaapetit.agent.action.minimap_goto._build_grid_from_game_cache",
         return_value=None,
     ) as mock_build:
         res = run_coastal_route_test(
@@ -1153,7 +1153,7 @@ def test_coastal_route_test_follows_global_switch_and_prefers_saved_visual_store
     store.save_grid("home_visual_only", grid)
     store.save_meta("home_visual_only", {"island_id": "home_visual_only", "planet_name": "home"})
     with patch(
-        "maapetit.agent.action.minimap_goto._build_grid_from_game_cache",
+        "nekomaapetit.agent.action.minimap_goto._build_grid_from_game_cache",
         side_effect=AssertionError("已有视觉岛屿缓存时不得绕过直启纯缓存"),
     ):
         res_saved = run_coastal_route_test(
@@ -1204,19 +1204,19 @@ def test_interface_options_and_tasks_schema_for_game_cache_opt_in() -> None:
     assert "MinimapGoto_UseGameCache" in goto_task["option"]
 
     no_case = next(c for c in allow_opt["cases"] if c["name"] == "No")
-    assert no_case["pipeline_override"]["MaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is False
-    assert yes_case["pipeline_override"]["MaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is True
+    assert no_case["pipeline_override"]["NekoMaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is False
+    assert yes_case["pipeline_override"]["NekoMaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is True
 
     rt_pipe = json.loads((ROOT / "resource" / "pipeline" / "runtime_options.json").read_text(encoding="utf-8"))
-    assert rt_pipe["MaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is False
+    assert rt_pipe["NekoMaaPetit_GameCacheRead"]["custom_action_param"]["enabled"] is False
     gath_pipe = json.loads((ROOT / "resource" / "pipeline" / "gathering.json").read_text(encoding="utf-8"))
-    assert gath_pipe["MaaPetit_IslandMapInit"]["custom_action_param"]["use_game_cache"] == "inherit"
-    assert gath_pipe["MaaPetit_IslandMapUpdate"]["custom_action_param"]["use_game_cache"] == "inherit"
+    assert gath_pipe["NekoMaaPetit_IslandMapInit"]["custom_action_param"]["use_game_cache"] == "inherit"
+    assert gath_pipe["NekoMaaPetit_IslandMapUpdate"]["custom_action_param"]["use_game_cache"] == "inherit"
 
 
 def test_parse_tri_bool_supports_int_zero_and_one() -> None:
     """旧式 pipeline 数值 0/1 仍应被 parse_tri_bool 正确识别，不退化为继承。"""
-    from maapetit.agent.navigation.game_cache_map import parse_tri_bool
+    from nekomaapetit.agent.navigation.game_cache_map import parse_tri_bool
 
     assert parse_tri_bool(0) is False
     assert parse_tri_bool(1) is True
@@ -1228,10 +1228,10 @@ def test_parse_tri_bool_supports_int_zero_and_one() -> None:
 
 def test_real_entry_global_on_task_off_blocks_minimap_goto_navmesh_and_island_map_init(tmp_path: Path) -> None:
     """全局开启 + 任务级关闭时，真实 run_minimap_goto 与 run_island_map_init 均不得加载 NavMesh 或探测 LocalLow。"""
-    from maapetit.agent.action.island_map import run_island_map_init
-    from maapetit.agent.action.minimap_goto import run_minimap_goto
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.island_map import run_island_map_init
+    from nekomaapetit.agent.action.minimap_goto import run_minimap_goto
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_on = _OptInFakeRuntime(enabled=True)
     rt_global_on.capture = lambda: np.zeros((720, 1280, 3), dtype=np.uint8)  # type: ignore[attr-defined]
@@ -1255,10 +1255,10 @@ def test_real_entry_global_on_task_off_blocks_minimap_goto_navmesh_and_island_ma
     store.save_meta("home_visual_real", meta)
 
     with (
-        patch("maapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
-        patch("maapetit.agent.action.minimap_goto._try_load_navmesh_graph") as mock_navmesh,
-        patch("maapetit.agent.action.minimap_goto._locate_player_anchor", return_value=None) as mock_anchor,
-        patch("maapetit.agent.action.minimap_goto.pitch_to_top_down"),
+        patch("nekomaapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
+        patch("nekomaapetit.agent.action.minimap_goto._try_load_navmesh_graph") as mock_navmesh,
+        patch("nekomaapetit.agent.action.minimap_goto._locate_player_anchor", return_value=None) as mock_anchor,
+        patch("nekomaapetit.agent.action.minimap_goto.pitch_to_top_down"),
     ):
         # 1. run_minimap_goto(use_game_cache="off") 走真实入口：不得加载 NavMesh，且向 _locate_player_anchor 传 allow_game_cache=False
         res_visual = run_minimap_goto(
@@ -1307,9 +1307,9 @@ def test_real_entry_global_on_task_off_blocks_minimap_goto_navmesh_and_island_ma
 
 def test_minimap_goto_inherit_keeps_cache_direct_when_store_has_visual_island(tmp_path: Path) -> None:
     """全局开启 + MinimapGoto_UseGameCache=inherit + island_id='' 时，定点寻路仍应直启纯缓存（不因 store 已有视觉岛而被阻断）。"""
-    from maapetit.agent.action.minimap_goto import run_minimap_goto
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.minimap_goto import run_minimap_goto
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_on = _OptInFakeRuntime(enabled=True)
     store = IslandCacheStore(tmp_path / "islands")
@@ -1324,7 +1324,7 @@ def test_minimap_goto_inherit_keeps_cache_direct_when_store_has_visual_island(tm
     store.save_grid("home_existing_a", grid)
     store.save_meta("home_existing_a", {"island_id": "home_existing_a", "planet_name": "home"})
 
-    with patch("maapetit.agent.action.minimap_goto._build_grid_from_game_cache", return_value=None) as mock_build:
+    with patch("nekomaapetit.agent.action.minimap_goto._build_grid_from_game_cache", return_value=None) as mock_build:
         res = run_minimap_goto(
             rt_global_on,
             island_id="",
@@ -1340,13 +1340,13 @@ def test_minimap_goto_inherit_keeps_cache_direct_when_store_has_visual_island(tm
 
 def test_motion_calibration_and_query_player_position_propagate_global_opt_in(tmp_path: Path) -> None:
     """CalibrateMotion 与 query_player_position 在全局开启时应把 allow_game_cache 透传给底层重定位/校准器。"""
-    from maapetit.agent.navigation.motion_calibration import run_multi_speed_calibration
-    from maapetit.agent.navigation.positioning import (
+    from nekomaapetit.agent.navigation.motion_calibration import run_multi_speed_calibration
+    from nekomaapetit.agent.navigation.positioning import (
         PositionCalibrationMode,
         get_position_calibrator,
         query_player_position,
     )
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_on = _OptInFakeRuntime(enabled=True)
     rt_global_on.swipe = lambda *_a, **_kw: None  # type: ignore[attr-defined]
@@ -1359,7 +1359,7 @@ def test_motion_calibration_and_query_player_position_propagate_global_opt_in(tm
     )
     h_rect = np.zeros((720, 1280, 3), dtype=np.uint8)
 
-    with patch("maapetit.agent.navigation.motion_calibration.reprobe_player_on_map", return_value=None) as mock_reprobe:
+    with patch("nekomaapetit.agent.navigation.motion_calibration.reprobe_player_on_map", return_value=None) as mock_reprobe:
         run_multi_speed_calibration(
             rt_global_on,
             pano_cache,  # type: ignore[arg-type]
@@ -1398,7 +1398,7 @@ def test_motion_calibration_and_query_player_position_propagate_global_opt_in(tm
 
 def test_resolve_game_cache_read_policy_tri_state() -> None:
     """resolve_game_cache_read_policy 应一次性正确解析全局上限与三态显式标志。"""
-    from maapetit.agent.navigation.game_cache_map import resolve_game_cache_read_policy
+    from nekomaapetit.agent.navigation.game_cache_map import resolve_game_cache_read_policy
 
     rt_off = _OptInFakeRuntime(enabled=False)
     rt_on = _OptInFakeRuntime(enabled=True)
@@ -1418,7 +1418,7 @@ def test_resolve_game_cache_read_policy_tri_state() -> None:
 
 def test_query_player_position_caps_explicit_allow_game_cache_true_when_global_off(tmp_path: Path) -> None:
     """全局关闭时，即使调用方显式传 allow_game_cache=True，query_player_position 也必须受全局上限约束返回 False。"""
-    from maapetit.agent.navigation.positioning import (
+    from nekomaapetit.agent.navigation.positioning import (
         PositionCalibrationMode,
         get_position_calibrator,
         query_player_position,
@@ -1442,12 +1442,12 @@ def test_query_player_position_caps_explicit_allow_game_cache_true_when_global_o
 def test_island_map_update_preserves_existing_local_terrain_when_cache_disabled(tmp_path: Path) -> None:
     """关闭 LocalLow 读取执行增量更新时，应保留本地既有 grid.terrain 且不触碰 LocalLow。"""
     from contextlib import nullcontext
-    from maapetit.agent.action.island_map import run_island_map_update
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.jump_edges import HeightTerrain
-    from maapetit.agent.navigation.map_objects import MapObjectResult
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.island_map import run_island_map_update
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.jump_edges import HeightTerrain
+    from nekomaapetit.agent.navigation.map_objects import MapObjectResult
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_off = _OptInFakeRuntime(enabled=False)
     rt_global_off.capture = lambda: np.zeros((720, 1280, 3), dtype=np.uint8)  # type: ignore[attr-defined]
@@ -1494,17 +1494,17 @@ def test_island_map_update_preserves_existing_local_terrain_when_cache_disabled(
         return True
 
     with (
-        patch("maapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
-        patch("maapetit.agent.action.island_map.is_star_sea_island", return_value=False),
-        patch("maapetit.agent.action.island_map.read_planet_name", return_value="home"),
-        patch("maapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
-        patch("maapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
-        patch("maapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
-        patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"),
-        patch("maapetit.agent.action.island_map.match_existing_island_id", return_value=island_id),
-        patch("maapetit.agent.action.island_map._align_panorama_shift", return_value=(True, 0.0, 0.0, 1.0)),
+        patch("nekomaapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
+        patch("nekomaapetit.agent.action.island_map.is_star_sea_island", return_value=False),
+        patch("nekomaapetit.agent.action.island_map.read_planet_name", return_value="home"),
+        patch("nekomaapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
+        patch("nekomaapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
+        patch("nekomaapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
+        patch("nekomaapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"),
+        patch("nekomaapetit.agent.action.island_map.match_existing_island_id", return_value=island_id),
+        patch("nekomaapetit.agent.action.island_map._align_panorama_shift", return_value=(True, 0.0, 0.0, 1.0)),
         patch(
-            "maapetit.agent.action.island_map.build_weighted_grid_from_panorama",
+            "nekomaapetit.agent.action.island_map.build_weighted_grid_from_panorama",
             return_value=WeightedTraversableGrid(
                 cost=np.ones((8, 8), dtype=np.float32),
                 jump_mask=np.zeros((8, 8), dtype=np.uint8),
@@ -1535,12 +1535,12 @@ def test_island_map_update_preserves_existing_local_terrain_when_cache_disabled(
 
 def test_run_calibrate_motion_and_map_player_locate_action_propagate_opt_in(tmp_path: Path) -> None:
     """run_calibrate_motion 与 MapPlayerLocateAction.run 真实入口应按全局开关透传 allow_game_cache。"""
-    from maapetit.agent.action.map_player_locate import MapPlayerLocateAction
-    from maapetit.agent.action.motion_calibrate_action import run_calibrate_motion
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.map_objects import MapObjectResult
-    from maapetit.agent.navigation.positioning import PositionCalibrationMode
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.map_player_locate import MapPlayerLocateAction
+    from nekomaapetit.agent.action.motion_calibrate_action import run_calibrate_motion
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.map_objects import MapObjectResult
+    from nekomaapetit.agent.navigation.positioning import PositionCalibrationMode
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     store = IslandCacheStore(tmp_path / "cache" / "islands")
     island_id = "home_cal_entry"
@@ -1563,9 +1563,9 @@ def test_run_calibrate_motion_and_map_player_locate_action_propagate_opt_in(tmp_
         fake_session = SimpleNamespace(open=lambda *_a, **_kw: True, close=lambda *_a, **_kw: None)
         fake_driver = SimpleNamespace(release_all=lambda: None)
         with (
-            patch("maapetit.agent.action.motion_calibrate_action.is_star_sea_island", return_value=False),
-            patch("maapetit.agent.action.motion_calibrate_action.read_planet_name", return_value="home"),
-            patch("maapetit.agent.action.motion_calibrate_action.run_multi_speed_calibration", return_value={"calibrated": False, "v_walk_px_s": 0.0, "v_sprint_px_s": 0.0, "v_slow_walk_px_s": 0.0, "deg_per_mouse_px": 0.0}) as mock_multi,
+            patch("nekomaapetit.agent.action.motion_calibrate_action.is_star_sea_island", return_value=False),
+            patch("nekomaapetit.agent.action.motion_calibrate_action.read_planet_name", return_value="home"),
+            patch("nekomaapetit.agent.action.motion_calibrate_action.run_multi_speed_calibration", return_value={"calibrated": False, "v_walk_px_s": 0.0, "v_sprint_px_s": 0.0, "v_slow_walk_px_s": 0.0, "deg_per_mouse_px": 0.0}) as mock_multi,
         ):
             run_calibrate_motion(
                 rt,
@@ -1578,15 +1578,15 @@ def test_run_calibrate_motion_and_map_player_locate_action_propagate_opt_in(tmp_
             assert mock_multi.called
             assert mock_multi.call_args.kwargs.get("allow_game_cache") is global_on
 
-        fake_argv = SimpleNamespace(custom_action_param='{"mode": "image_recognition", "island_id": "home_cal_entry"}', node_name="MaaPetit_MapPlayerLocate", task_detail=SimpleNamespace(task_id=1))
+        fake_argv = SimpleNamespace(custom_action_param='{"mode": "image_recognition", "island_id": "home_cal_entry"}', node_name="NekoMaaPetit_MapPlayerLocate", task_detail=SimpleNamespace(task_id=1))
         with (
-            patch("maapetit.agent.action.map_player_locate.Runtime", return_value=rt),
-            patch("maapetit.agent.runtime_paths.data_directory", return_value=tmp_path),
+            patch("nekomaapetit.agent.action.map_player_locate.Runtime", return_value=rt),
+            patch("nekomaapetit.agent.runtime_paths.data_directory", return_value=tmp_path),
             patch(
-                "maapetit.agent.action.map_player_locate.resolve_position_calibration_mode",
+                "nekomaapetit.agent.action.map_player_locate.resolve_position_calibration_mode",
                 return_value=PositionCalibrationMode.IMAGE_RECOGNITION.value,
             ),
-            patch("maapetit.agent.action.map_player_locate.query_player_position", return_value=None) as mock_qpp,
+            patch("nekomaapetit.agent.action.map_player_locate.query_player_position", return_value=None) as mock_qpp,
         ):
             MapPlayerLocateAction().run(rt.context, fake_argv)
             assert mock_qpp.called
@@ -1596,10 +1596,10 @@ def test_run_calibrate_motion_and_map_player_locate_action_propagate_opt_in(tmp_
 
 def test_preserve_local_terrain_rejects_unaligned_or_mismatched_scale() -> None:
     """_preserve_existing_local_terrain 必须校验配准成功、分辨率/全景尺寸及平移上限，并在合法复用时保留 coastal_dock_runs。"""
-    from maapetit.agent.action.island_map import _preserve_existing_local_terrain
-    from maapetit.agent.navigation.jump_edges import HeightTerrain
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.island_map import _preserve_existing_local_terrain
+    from nekomaapetit.agent.navigation.jump_edges import HeightTerrain
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt = _OptInFakeRuntime(enabled=False)
     saved_h = np.full((8, 8), 1.2, dtype=np.float32)
@@ -1644,12 +1644,12 @@ def test_preserve_local_terrain_rejects_unaligned_or_mismatched_scale() -> None:
 def test_island_map_init_reuse_preserves_local_terrain_and_world_grid_meta(tmp_path: Path) -> None:
     """run_island_map_init 在 allow_cache=False 复用旧岛并保留本地高程时，应同步保留 world_grid/game_cache 元数据与 coastal_dock_runs。"""
     from contextlib import nullcontext
-    from maapetit.agent.action.island_map import run_island_map_init
-    from maapetit.agent.navigation.island_cache import IslandCacheStore
-    from maapetit.agent.navigation.jump_edges import HeightTerrain
-    from maapetit.agent.navigation.map_objects import MapObjectResult
-    from maapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
-    from maapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
+    from nekomaapetit.agent.action.island_map import run_island_map_init
+    from nekomaapetit.agent.navigation.island_cache import IslandCacheStore
+    from nekomaapetit.agent.navigation.jump_edges import HeightTerrain
+    from nekomaapetit.agent.navigation.map_objects import MapObjectResult
+    from nekomaapetit.agent.navigation.terrain_cost import TERRAIN_FLAT
+    from nekomaapetit.agent.navigation.weighted_grid import WeightedTraversableGrid
 
     rt_global_off = _OptInFakeRuntime(enabled=False)
     rt_global_off.capture = lambda: np.zeros((720, 1280, 3), dtype=np.uint8)  # type: ignore[attr-defined]
@@ -1700,17 +1700,17 @@ def test_island_map_init_reuse_preserves_local_terrain_and_world_grid_meta(tmp_p
         return True
 
     with (
-        patch("maapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
-        patch("maapetit.agent.action.island_map.is_star_sea_island", return_value=False),
-        patch("maapetit.agent.action.island_map.read_planet_name", return_value="home"),
-        patch("maapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
-        patch("maapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
-        patch("maapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
-        patch("maapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"),
-        patch("maapetit.agent.action.island_map.match_existing_island_id", return_value=island_id),
-        patch("maapetit.agent.action.island_map._align_panorama_shift", return_value=(True, 0.0, 0.0, 1.0)),
+        patch("nekomaapetit.agent.navigation.game_cache_map._discover_distinct_cache_uids") as mock_discover,
+        patch("nekomaapetit.agent.action.island_map.is_star_sea_island", return_value=False),
+        patch("nekomaapetit.agent.action.island_map.read_planet_name", return_value="home"),
+        patch("nekomaapetit.agent.action.island_map._zoom_out_to_min", return_value=frame),
+        patch("nekomaapetit.agent.action.island_map._sweep_2d_rectified", side_effect=_fake_sweep),
+        patch("nekomaapetit.agent.action.island_map._rectify_pano_by_chunk_grid", return_value=(pano.copy(), None, None)),
+        patch("nekomaapetit.agent.navigation.game_cache_map.resolve_active_cache_uid", return_value="100000001"),
+        patch("nekomaapetit.agent.action.island_map.match_existing_island_id", return_value=island_id),
+        patch("nekomaapetit.agent.action.island_map._align_panorama_shift", return_value=(True, 0.0, 0.0, 1.0)),
         patch(
-            "maapetit.agent.action.island_map.build_weighted_grid_from_panorama",
+            "nekomaapetit.agent.action.island_map.build_weighted_grid_from_panorama",
             return_value=WeightedTraversableGrid(
                 cost=np.ones((8, 8), dtype=np.float32),
                 jump_mask=np.zeros((8, 8), dtype=np.uint8),

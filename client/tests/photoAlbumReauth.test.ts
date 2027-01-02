@@ -72,7 +72,7 @@ vi.mock('@/services/photoAlbumService', async (importOriginal) => ({
     }],
   }),
   loadPhotoPreviewUrl: async () => null,
-  getDefaultExportDir: vi.fn(async () => 'C:/Users/Test/Pictures/MaaPetit_Photos'),
+  getDefaultExportDir: vi.fn(async () => 'C:/Users/Test/Pictures/NekoMaaPetit_Photos'),
   checkAlbumDestination: vi.fn(),
   checkDirectoryAuthorization: vi.fn(),
   pickAlbumDirectory: vi.fn(),

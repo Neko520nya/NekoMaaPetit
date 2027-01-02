@@ -1,6 +1,6 @@
 """The modules of the host that keep the records of an account lean one way, and each keeps its own.
 
-Each has one thing (``maapetit-account/src/<thing>.rs``). When two lean on each other, whoever changes one has to know both. What
+Each has one thing (``nekomaapetit-account/src/<thing>.rs``). When two lean on each other, whoever changes one has to know both. What
 both need goes to a module below them, as ``materials.rs`` and ``reading.rs`` are. What only one needs lies in a folder of its name,
 where the compiler keeps the others out (``backpack/``).
 
@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = ROOT / "client/src-tauri/crates/maapetit-account/src"
+SOURCES = ROOT / "client/src-tauri/crates/nekomaapetit-account/src"
 STORAGE = ROOT / "client/src-tauri/crates/system/storage/src"
 
 
@@ -69,11 +69,11 @@ def test_no_two_modules_lean_on_each_other():
 
 
 def test_inventory_does_not_open_accounts_or_depend_on_the_host():
-    inventory = ROOT / "client/src-tauri/crates/maapetit-inventory"
+    inventory = ROOT / "client/src-tauri/crates/nekomaapetit-inventory"
     sources = modules(inventory / "src")
     assert {"balance", "ingredients", "inventory", "settlement", "snapshot", "ffi"} <= sources.keys()
     assert circles(leans(sources)) == []
-    assert not re.search(r"^maapetit-[\w-]+\s*[.=]", (inventory / "Cargo.toml").read_text(encoding="utf-8"), re.M)
+    assert not re.search(r"^nekomaapetit-[\w-]+\s*[.=]", (inventory / "Cargo.toml").read_text(encoding="utf-8"), re.M)
     for name, code in sources.items():
         assert not re.search(r"std::fs|LockedFiles|account_files|tauri::", code), name
 

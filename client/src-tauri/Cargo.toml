@@ -1,50 +1,50 @@
 [workspace]
 members = [
     ".",
-    "crates/maapetit-app",
-    "crates/maapetit-assets",
-    "crates/maapetit-account",
-    "crates/maapetit-inventory",
-    "crates/maapetit-aggregator",
-    "crates/maapetit-config",
-    "crates/maapetit-core",
-    "crates/maapetit-daemon",
-    "crates/maapetit-game-time",
-    "crates/maapetit-island",
-    "crates/maapetit-maa",
-    "crates/maapetit-notification",
+    "crates/nekomaapetit-app",
+    "crates/nekomaapetit-assets",
+    "crates/nekomaapetit-account",
+    "crates/nekomaapetit-inventory",
+    "crates/nekomaapetit-aggregator",
+    "crates/nekomaapetit-config",
+    "crates/nekomaapetit-core",
+    "crates/nekomaapetit-daemon",
+    "crates/nekomaapetit-game-time",
+    "crates/nekomaapetit-island",
+    "crates/nekomaapetit-maa",
+    "crates/nekomaapetit-notification",
     # Leaf adapters for OS facilities and native SDKs. They do not depend on host policy.
     "crates/system/credentials",
     "crates/system/hdr",
     "crates/system/platform",
     "crates/system/storage",
-    "crates/maapetit-routes",
-    "crates/maapetit-telemetry",
-    "crates/maapetit-update",
-    "crates/maapetit-web",
+    "crates/nekomaapetit-routes",
+    "crates/nekomaapetit-telemetry",
+    "crates/nekomaapetit-update",
+    "crates/nekomaapetit-web",
 ]
 resolver = "2"
 
 [workspace.dependencies]
-maapetit-app = { path = "crates/maapetit-app" }
-maapetit-assets = { path = "crates/maapetit-assets" }
-maapetit-account = { path = "crates/maapetit-account" }
-maapetit-inventory = { path = "crates/maapetit-inventory" }
-maapetit-aggregator = { path = "crates/maapetit-aggregator" }
-maapetit-config = { path = "crates/maapetit-config" }
-maapetit-core = { path = "crates/maapetit-core" }
-maapetit-credentials = { path = "crates/system/credentials" }
-maapetit-hdr = { path = "crates/system/hdr" }
-maapetit-game-time = { path = "crates/maapetit-game-time" }
-maapetit-island = { path = "crates/maapetit-island" }
-maapetit-maa = { path = "crates/maapetit-maa" }
-maapetit-notification = { path = "crates/maapetit-notification" }
-maapetit-platform = { path = "crates/system/platform" }
-maapetit-routes = { path = "crates/maapetit-routes" }
-maapetit-storage = { path = "crates/system/storage" }
-maapetit-telemetry = { path = "crates/maapetit-telemetry" }
-maapetit-update = { path = "crates/maapetit-update" }
-maapetit-web = { path = "crates/maapetit-web" }
+nekomaapetit-app = { path = "crates/nekomaapetit-app" }
+nekomaapetit-assets = { path = "crates/nekomaapetit-assets" }
+nekomaapetit-account = { path = "crates/nekomaapetit-account" }
+nekomaapetit-inventory = { path = "crates/nekomaapetit-inventory" }
+nekomaapetit-aggregator = { path = "crates/nekomaapetit-aggregator" }
+nekomaapetit-config = { path = "crates/nekomaapetit-config" }
+nekomaapetit-core = { path = "crates/nekomaapetit-core" }
+nekomaapetit-credentials = { path = "crates/system/credentials" }
+nekomaapetit-hdr = { path = "crates/system/hdr" }
+nekomaapetit-game-time = { path = "crates/nekomaapetit-game-time" }
+nekomaapetit-island = { path = "crates/nekomaapetit-island" }
+nekomaapetit-maa = { path = "crates/nekomaapetit-maa" }
+nekomaapetit-notification = { path = "crates/nekomaapetit-notification" }
+nekomaapetit-platform = { path = "crates/system/platform" }
+nekomaapetit-routes = { path = "crates/nekomaapetit-routes" }
+nekomaapetit-storage = { path = "crates/system/storage" }
+nekomaapetit-telemetry = { path = "crates/nekomaapetit-telemetry" }
+nekomaapetit-update = { path = "crates/nekomaapetit-update" }
+nekomaapetit-web = { path = "crates/nekomaapetit-web" }
 
 axum = "0.7"
 base64 = "0.22"
@@ -72,13 +72,13 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-maapetit.37"
+version = "2.7.1-nekomaapetit.37"
 
 [package]
-name = "mxu"
+name = "neko"
 version.workspace = true
-description = "MaaPetit desktop client for Petit Planet automation, based on MXU"
-authors = ["MaaPetit contributors"]
+description = "NekoMaaPetit desktop client for Petit Planet automation, based on NEKO"
+authors = ["NekoMaaPetit contributors"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -87,12 +87,12 @@ edition = "2021"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "mxu_lib"
-# Desktop Windows only links the binary against mxu_lib; skip unused mobile staticlib/cdylib outputs.
+name = "neko_lib"
+# Desktop Windows only links the binary against neko_lib; skip unused mobile staticlib/cdylib outputs.
 crate-type = ["rlib"]
 
 [features]
-island-replay = ["maapetit-island/island-replay", "maapetit-maa/island-replay"]
+island-replay = ["nekomaapetit-island/island-replay", "nekomaapetit-maa/island-replay"]
 
 [[example]]
 name = "island_baseline"
@@ -103,29 +103,29 @@ tauri-build = { version = "2", features = ["codegen"] }
 
 [dependencies]
 chrono.workspace = true
-maapetit-assets.workspace = true
-maapetit-app.workspace = true
-maapetit-account.workspace = true
-maapetit-config.workspace = true
-maapetit-game-time.workspace = true
-maapetit-maa.workspace = true
-maapetit-notification.workspace = true
-maapetit-platform.workspace = true
-maapetit-routes.workspace = true
-maapetit-storage.workspace = true
-maapetit-telemetry.workspace = true
-maapetit-update.workspace = true
-maapetit-web.workspace = true
+nekomaapetit-assets.workspace = true
+nekomaapetit-app.workspace = true
+nekomaapetit-account.workspace = true
+nekomaapetit-config.workspace = true
+nekomaapetit-game-time.workspace = true
+nekomaapetit-maa.workspace = true
+nekomaapetit-notification.workspace = true
+nekomaapetit-platform.workspace = true
+nekomaapetit-routes.workspace = true
+nekomaapetit-storage.workspace = true
+nekomaapetit-telemetry.workspace = true
+nekomaapetit-update.workspace = true
+nekomaapetit-web.workspace = true
 base64.workspace = true
 qrcode.workspace = true
-maapetit-aggregator.workspace = true
-maapetit-core.workspace = true
+nekomaapetit-aggregator.workspace = true
+nekomaapetit-core.workspace = true
 # 2.11.4+ requires tauri-runtime-wry with the undecorated resize GDI leak fixed.
 tauri = { version = "2.11.4", features = ["image-png", "image-ico", "tray-icon", "macos-private-api"] }
 tauri-plugin-opener = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.maapetit.desktop\.cookies
+# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.nekomaapetit.desktop\.cookies
 # 执行磁盘读写而在受限环境（如 Win11 26H2 管理员保护/目录权限异常）下触发 os error 5 启动崩溃；
 # 客户端前端仅用该插件请求无状态的更新与远端资源接口，不依赖持久化 Cookie。
 tauri-plugin-http = { version = "2", default-features = false, features = [
@@ -167,7 +167,7 @@ wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
 wayland-protocols-plasma = { version = "0.3.12", features = ["client"] }
 
 [target.'cfg(windows)'.dependencies]
-maapetit-island.workspace = true
+nekomaapetit-island.workspace = true
 windows-version = "0.1.7"
 windows = { workspace = true, features = ["UI_Notifications", "Data_Xml_Dom", "Win32_System_WinRT", "Win32_System_Threading", "Win32_Foundation",
     "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_HiDpi",

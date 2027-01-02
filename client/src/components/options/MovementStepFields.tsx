@@ -20,7 +20,7 @@ function RoomTarget({ direction, value, disabled, change }: {
   const options = [{ value: 'any', label: t('movementSteps.anyNeighbor') }];
   if (target && 'cases' in target) {
     for (const item of target.cases) {
-      const node = item.pipeline_override?.MaaPetit_NpcChat as {custom_action_param?: {target_mode?: unknown}} | undefined;
+      const node = item.pipeline_override?.NekoMaaPetit_NpcChat as {custom_action_param?: {target_mode?: unknown}} | undefined;
       const name = node?.custom_action_param?.target_mode;
       if (typeof name === 'string' && name !== 'custom') {
         options.push({ value: name, label: lookupInterfaceI18n(item.label, langKey, translations) || name });

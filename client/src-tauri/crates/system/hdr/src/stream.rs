@@ -77,7 +77,7 @@ impl FrameServer {
     }
 
     pub fn start(status: Arc<DisplayState>, frame_pool: bool) -> io::Result<Self> {
-        let name = format!("Local\\MaaPetitFrames-v4-{:032x}", GUID::new()?.to_u128());
+        let name = format!("Local\\NekoMaaPetitFrames-v4-{:032x}", GUID::new()?.to_u128());
         let stop = Arc::new(own(unsafe { CreateEventW(None, true, false, None)? }));
         let shutdown = stop.clone();
         let snapshot = Arc::new(own(unsafe { CreateEventW(None, false, false, None)? }));

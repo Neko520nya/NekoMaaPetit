@@ -42,13 +42,13 @@ describe('Tauri runtime detection and guarded directory open', () => {
   it('opens directories through the guarded open_directory IPC command', async () => {
     vi.stubGlobal('window', { isTauri: true });
     invokeMock.mockResolvedValueOnce(undefined);
-    await openDirectory('C:\\MaaPetit\\debug');
-    expect(invokeMock).toHaveBeenCalledWith('open_directory', { path: 'C:\\MaaPetit\\debug' });
+    await openDirectory('C:\\NekoMaaPetit\\debug');
+    expect(invokeMock).toHaveBeenCalledWith('open_directory', { path: 'C:\\NekoMaaPetit\\debug' });
   });
 
   it('does not invoke open_directory when outside Tauri', async () => {
     vi.stubGlobal('window', {});
-    await openDirectory('C:\\MaaPetit\\debug');
+    await openDirectory('C:\\NekoMaaPetit\\debug');
     expect(invokeMock).not.toHaveBeenCalled();
   });
 
