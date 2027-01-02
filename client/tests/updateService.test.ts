@@ -59,18 +59,9 @@ describe('pending update recovery', () => {
     invokeMock.mockReset().mockImplementation(async (cmd: string) => (cmd === 'verify_pending_update' ? true : undefined));
   });
 
-  it.each([beta, { ...beta, channel: undefined }, { ...beta, versionName: 'v0.3.0-rc.1', channel: 'stable' }])(
-    'discards a cached prerelease on the stable channel: %j', async info => {
-      savePendingUpdateInfo(info);
-      await expect(getPendingUpdateInfo('v0.2.6', 'stable')).resolves.toBeNull();
-      await expect(getPendingUpdateInfo('v0.2.6', 'beta')).resolves.toBeNull();
-    },
-  );
-
-  it.each([beta, stable])('continues to accept %j on the beta channel', async info => {
-    savePendingUpdateInfo(info);
-    await expect(getPendingUpdateInfo('v0.2.6', 'beta')).resolves.toEqual(info);
-    expect(invokeMock).toHaveBeenCalledWith('verify_pending_update', { path: info.downloadSavePath });
+  it('restores a cached package on the single channel', async () => {
+    savePendingUpdateInfo(beta);
+    await expect(getPendingUpdateInfo('v0.2.6')).resolves.toEqual(beta);
   });
 
   it('does not restore a package cleared while checking its file', async () => {

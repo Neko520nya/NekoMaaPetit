@@ -208,14 +208,6 @@ function App() {
     </>
   );
 
-  const canShowIntegrityBanner =
-    !showBadPathModal &&
-    !showVCRedistModal &&
-    setupSatisfied &&
-    onboardingCompleted &&
-    !showInstallConfirmModal &&
-    installStatus !== 'installing';
-
   const desktopTopBanner = versionWarning ? (
     <Suspense fallback={null}>
       <LazyVersionWarningModal

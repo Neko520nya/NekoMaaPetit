@@ -4,7 +4,7 @@
 //! 在此注册 IPC 命令。运行计划、配置提交和原生资源的生命周期由共享库管理。
 
 mod core_bridge;
-pub(crate) mod ipc_guard;
+mod legacy_import;
 mod notification_ipc_guard;
 mod mac_update;
 mod photo_album;

@@ -15,7 +15,7 @@ import {
 } from '@/stores/credentials';
 import { applyTheme, resolveThemeMode } from '@/themes';
 import type { ExternalNotificationConfig, MirrorChyanSettings, NekoConfig, SavedTask } from '@/types/config';
-import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
+import { defaultMirrorChyanSettings } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { preparePasswordOptionValues, cacheTaskEnabledForController } from '@/tasks';

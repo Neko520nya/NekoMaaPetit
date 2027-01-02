@@ -677,10 +677,6 @@ fn configure_scope(config: &TelemetryInitConfig) {
         scope.set_tag("app.name", config.app_name.clone());
         scope.set_tag("app.version", config.app_version.clone());
         scope.set_tag("neko.version", config.neko_version.clone());
-        if let Some((status, reason)) = current_integrity_tags() {
-            scope.set_tag("integrity.status", status);
-            scope.set_tag("integrity.reason", reason);
-        }
 
         let mut map: BTreeMap<String, sentry::protocol::Value> = BTreeMap::new();
         map.insert("cpu".into(), hw.cpu.clone().into());

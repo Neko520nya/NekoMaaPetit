@@ -72,9 +72,13 @@ pub async fn check(state: &AppConfigState) -> Result<Option<Offer>, String> {
         .ok_or("Missing version")?
         .trim_start_matches('v');
     let current = Version::parse(current).map_err(|_| "Invalid project version")?;
-    let config = state.snapshot();
-    let settings = &config.value["settings"];
-    let proxy = state.update_proxy()?;
+    let mut client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(25))
+        .redirect(reqwest::redirect::Policy::none())
+        .user_agent("NekoMaaPetit");
+    if let Some(proxy) = state.update_proxy()? {
+        client = client.proxy(reqwest::Proxy::all(proxy).map_err(|_| "Invalid proxy")?);
+    }
     let url = format!(
         "https://api.github.com/repos/{}/releases?per_page=20",
         update_mirrors::CONFIG.repository

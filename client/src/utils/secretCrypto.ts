@@ -49,6 +49,7 @@ export function buildInputSecretKey(
   optionKey: string,
   inputName: string,
 ): string {
-  const base = projectName ? `NEKO-INPUT-${projectName}` : 'NEKO-INPUT';
+  const project = legacyProjectName(projectName);
+  const base = project ? `${LEGACY_PREFIX}-INPUT-${project}` : `${LEGACY_PREFIX}-INPUT`;
   return `${base}-${optionKey}-${inputName}`;
 }

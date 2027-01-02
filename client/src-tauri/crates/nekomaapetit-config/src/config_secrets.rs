@@ -337,7 +337,7 @@ mod tests {
 
     #[test]
     fn migrates_legacy_inputs_and_notifications_once() {
-        let key = b"NEKO-INPUT-NekoMaaPetit-login-pin";
+        let key = b"MXU-INPUT-MaaPetit-login-pin";
         let bytes: Vec<_> = b"sample".iter().zip(key).map(|(a, b)| a ^ b).collect();
         let encoded = STANDARD.encode(bytes);
         let mut saved = json!({"globalOptionValues":{"login":{"encryptedValues":{"pin":encoded}}},

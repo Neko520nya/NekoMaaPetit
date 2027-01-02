@@ -21,8 +21,12 @@ pub const CREDENTIAL_VERSION: u32 = 1;
 
 const CDK_ACCOUNT_PREFIX: &str = "mirrorchyan-cdk";
 const GITHUB_PAT_ACCOUNT_PREFIX: &str = "github-pat";
-const LEGACY_CDK_KEY: &str = "NEKO-CDK";
-const LEGACY_GITHUB_PAT_KEY: &str = "NEKO-GITHUB-PAT";
+/// 旧版凭据密文的密钥前缀与项目名沿用改名前的写法（`MXU-CDK-MaaPetit` 等），
+/// 否则旧配置里已加密的 CDK / GitHub PAT 解不开。
+const LEGACY_CDK_KEY: &str = "MXU-CDK";
+const LEGACY_GITHUB_PAT_KEY: &str = "MXU-GITHUB-PAT";
+const LEGACY_PROJECT_ALIASES: [(&str, &str); 2] =
+    [("NekoMaaPetit", "MaaPetit"), ("Neko520nya", "MaaPetit")];
 
 /// 支持的两类凭据。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -897,7 +901,7 @@ pub(super) mod tests {
 
     #[test]
     fn legacy_decrypt_matches_old_frontend_algorithm() {
-        let key = "NEKO-CDK-MaaEnd";
+        let key = "MXU-CDK-MaaEnd";
         let encrypted = encrypt_legacy("CDK-TEST-1234", key);
         assert_eq!(
             decrypt_legacy_secret(&encrypted, key).unwrap(),
@@ -908,9 +912,9 @@ pub(super) mod tests {
 
     #[test]
     fn legacy_decrypt_uses_utf8_key_for_non_ascii_project() {
-        // 由旧前端 `new TextEncoder().encode('NEKO-CDK-测试')` + XOR 生成的固定向量。
+        // 由旧前端 `new TextEncoder().encode('MXU-CDK-测试')` + XOR 生成的固定向量。
         assert_eq!(
-            decrypt_legacy_secret("DhweAKXxwMVJIKbZnaZ5", "NEKO-CDK-测试").unwrap(),
+            decrypt_legacy_secret("DhweAKXxwMVJIKbZnaZ5", "MXU-CDK-测试").unwrap(),
             "CDK-测试-1234"
         );
     }

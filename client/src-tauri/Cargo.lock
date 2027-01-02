@@ -3074,7 +3074,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-account"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "chrono",
  "log",
@@ -3088,7 +3088,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-aggregator"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "axum",
  "chrono",
@@ -3105,7 +3105,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-app"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "axum",
  "chrono",
@@ -3130,7 +3130,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-assets"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "image",
  "sha2",
@@ -3138,7 +3138,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-config"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3160,7 +3160,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-core"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3189,7 +3189,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-credentials"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "security-framework 3.5.1",
  "windows 0.61.3",
@@ -3198,7 +3198,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-daemon"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "chrono",
  "clap",
@@ -3219,14 +3219,14 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-game-time"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
 name = "nekomaapetit-hdr"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "jpeg-encoder",
  "libloading 0.8.9",
@@ -3248,7 +3248,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-island"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "chrono",
  "nekomaapetit-game-time",
@@ -3259,7 +3259,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-maa"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3291,7 +3291,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-notification"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -3312,7 +3312,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-platform"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "log",
  "winsafe",
@@ -3320,7 +3320,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-routes"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "nekomaapetit-storage",
  "serde_json",
@@ -3328,14 +3328,14 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-storage"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "nekomaapetit-telemetry"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "image",
  "log",
@@ -3357,7 +3357,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-update"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "bytes",
  "flate2",
@@ -3381,7 +3381,7 @@ dependencies = [
 
 [[package]]
 name = "nekomaapetit-web"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -3576,7 +3576,7 @@ dependencies = [
 
 [[package]]
 name = "neko"
-version = "2.7.1-nekomaapetit.37"
+version = "2.7.1-nekomaapetit.41"
 dependencies = [
  "base64 0.22.1",
  "chrono",

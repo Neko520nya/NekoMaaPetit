@@ -268,7 +268,7 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     return null;
   }
 
-  const { resourceId, currentVersion, channel = 'stable', userAgent = 'NekoMaaPetit' } = options;
+  const { resourceId, currentVersion, userAgent = 'NekoMaaPetit' } = options;
 
   if (!resourceId) {
     log.warn('未配置 mirrorchyan_rid，跳过更新检查');
@@ -1535,16 +1535,7 @@ export async function getPendingUpdateInfo(
       clearPendingUpdateInfo();
       return null;
     }
-    // 旧记录可能缺少频道，正式版也要按版本标签排除预发布包。
-    const prerelease = info.channel === 'beta' || semver.prerelease(info.versionName.replace(/^v/i, ''));
-    if (channel === 'stable' && prerelease) {
-      clearPendingUpdateInfo();
-      return null;
-    }
-
-    const present = await invoke<boolean>('verify_pending_update', {
-      path: info.downloadSavePath,
-    }).catch(error => {
+    const present = await exists(info.downloadSavePath).catch(error => {
       log.warn('检查待安装更新包失败:', error);
       return false;
     });
