@@ -18,8 +18,6 @@ import { useAppStore } from '@/stores/appStore';
 import { ModalPortal, useModalFocusTrap } from '@/components/ui/Modal';
 import { FloatingScroll } from '@/components/ui/FloatingScroll';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
-import { SwitchButton } from '@/components/ui/FormControls';
-import { isTelemetryBlockedByBuild, TELEMETRY_POLICY_VERSION } from '@/stores/telemetrySwitch';
 import { markdownToHtml } from '@/services/contentResolver';
 import { lookupInterfaceI18n } from '@/stores/app/interfaceI18n';
 import { loggers } from '@/utils/logger';
@@ -40,7 +38,7 @@ import {
 import type { Win32Window } from '@/types/maa';
 import type { PresetItem } from '@/types/interface';
 
-import { SETUP_VERSION, SETUP_VERSION_NOTICE } from '@/hooks/app/useAppBindings';
+import { SETUP_VERSION } from '@/hooks/app/useAppBindings';
 const REPO_URL = 'https://github.com/neko520nya/NekoMaaPetit';
 
 export function getPrivacyPolicyUrl(language: string | null | undefined): string {
@@ -76,7 +74,7 @@ function writePersistedWizardIds(ids: string[]): void {
 const EMPTY_WINDOWS: Win32Window[] = [];
 const EMPTY_PRESETS: PresetItem[] = [];
 
-type WizardStep = 'notice' | 'privacy' | 'presets' | 'connect';
+type WizardStep = 'notice' | 'presets' | 'connect';
 
 function resolvePresetBundledIcon(preset: PresetItem): string {
   const name = preset.name.toLowerCase();
@@ -94,9 +92,7 @@ function resolvePresetBundledIcon(preset: PresetItem): string {
 export function FirstRunSetup() {
   const { t } = useTranslation();
   const newUser = useAppStore((state) => !state.onboardingCompleted);
-  const setupVersion = useAppStore((state) => state.setupVersion);
   const setSetupVersion = useAppStore((state) => state.setSetupVersion);
-  const applyTelemetryPreferences = useAppStore((state) => state.applyTelemetryPreferences);
   const projectInterface = useAppStore((state) => state.projectInterface);
   const interfaceTranslations = useAppStore((state) => state.interfaceTranslations);
   const language = useAppStore((state) => state.language);
@@ -121,29 +117,15 @@ export function FirstRunSetup() {
     return markdownToHtml(raw);
   }, [welcome, langKey, interfaceTranslations]);
 
-  const isUpgradePrivacyOnly = setupVersion >= SETUP_VERSION_NOTICE;
-  const canConfigurePrivacy = isTauri() && !isTelemetryBlockedByBuild(projectInterface);
-
   const steps: WizardStep[] = useMemo(() => {
-    if (isUpgradePrivacyOnly) return ['privacy'];
-    if (!newUser) return canConfigurePrivacy ? ['notice', 'privacy'] : ['notice'];
-    return [
-      'notice',
-      ...(canConfigurePrivacy ? (['privacy'] as const) : []),
-      ...(presets.length > 0 ? (['presets'] as const) : []),
-      'connect',
-    ];
-  }, [canConfigurePrivacy, isUpgradePrivacyOnly, newUser, presets.length]);
+    if (!newUser) return ['notice'];
+    return presets.length > 0 ? ['notice', 'presets', 'connect'] : ['notice', 'connect'];
+  }, [newUser, presets.length]);
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<WizardStep>(() =>
-    setupVersion >= SETUP_VERSION_NOTICE ? 'privacy' : 'notice',
-  );
+  const [step, setStep] = useState<WizardStep>('notice');
   const activeStep: WizardStep = steps.includes(step) ? step : steps[0];
   const [accepted, setAccepted] = useState(false);
-  const [draftSoftware, setDraftSoftware] = useState(false);
-  const [draftUsage, setDraftUsage] = useState(false);
-  const [draftCoastal, setDraftCoastal] = useState(false);
   const [selectedPresets, setSelectedPresets] = useState<Record<string, boolean>>(() =>
     buildInitialPresetSelection(presets),
   );
@@ -359,28 +341,10 @@ export function FirstRunSetup() {
       if (applyPresets) {
         ensureStarterInstances();
       }
-      if (canConfigurePrivacy) {
-        applyTelemetryPreferences({
-          helpImproveSoftware: draftSoftware,
-          helpImproveUsageTelemetry: draftUsage,
-          helpImproveCoastalSamples: draftCoastal,
-        });
-      }
       writePersistedWizardIds([]);
-      setSetupVersion(
-        canConfigurePrivacy ? SETUP_VERSION : Math.max(setupVersion, SETUP_VERSION_NOTICE),
-      );
+      setSetupVersion(SETUP_VERSION);
     },
-    [
-      applyTelemetryPreferences,
-      canConfigurePrivacy,
-      draftCoastal,
-      draftSoftware,
-      draftUsage,
-      ensureStarterInstances,
-      setSetupVersion,
-      setupVersion,
-    ],
+    [ensureStarterInstances, setSetupVersion],
   );
 
   const handleConnectAndStart = useCallback(async () => {
@@ -470,11 +434,9 @@ export function FirstRunSetup() {
   };
 
   const openRepo = () => openExternalUrl(REPO_URL);
-  const openPrivacyPolicy = () => openExternalUrl(getPrivacyPolicyUrl(language));
-
+  
   const stepLabels = steps.map((s) => {
     if (s === 'notice') return t('firstRun.stepNotice');
-    if (s === 'privacy') return t('firstRun.stepPrivacy', '隐私与数据');
     if (s === 'presets') return t('firstRun.stepSelectPresets', '选择初始自动流');
     return t('firstRun.stepConnectWindow', '检测并连接窗口');
   });
@@ -1015,35 +977,6 @@ export function FirstRunSetup() {
                   {currentStepIdx < steps.length - 1
                     ? t('firstRun.agreeContinue', '同意并继续')
                     : t('firstRun.start')}
-                </button>
-              </div>
-            )}
-
-            {activeStep === 'privacy' && (
-              <div className="flex items-center justify-between gap-2">
-                {currentStepIdx > 0 ? (
-                  <button type="button" onClick={goPrev} className="mp-btn mp-btn-ghost">
-                    {t('firstRun.prev')}
-                  </button>
-                ) : (
-                  <span className="text-xs text-text-muted">
-                    {t('firstRun.privacyChangeLaterHint', '可在「设置 › 隐私与保护」中随时更改')}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (currentStepIdx >= steps.length - 1) {
-                      finish(false);
-                    } else {
-                      goNext();
-                    }
-                  }}
-                  className="mp-btn mp-btn-primary px-[22px]"
-                >
-                  {currentStepIdx < steps.length - 1
-                    ? t('firstRun.next')
-                    : t('firstRun.privacyConfirmContinue', '确认并继续')}
                 </button>
               </div>
             )}

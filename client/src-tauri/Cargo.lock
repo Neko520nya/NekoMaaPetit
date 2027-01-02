@@ -3073,347 +3073,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nekomaapetit-account"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "chrono",
- "log",
- "nekomaapetit-inventory",
- "nekomaapetit-storage",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "nekomaapetit-aggregator"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "axum",
- "chrono",
- "flate2",
- "futures-util",
- "log",
- "nekomaapetit-game-time",
- "regex",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "nekomaapetit-app"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "axum",
- "chrono",
- "futures-util",
- "log",
- "nekomaapetit-account",
- "nekomaapetit-config",
- "nekomaapetit-core",
- "nekomaapetit-game-time",
- "nekomaapetit-maa",
- "nekomaapetit-notification",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "serde",
- "serde_json",
- "sys-locale",
- "tempfile",
- "tokio",
- "tokio-tungstenite",
- "uuid",
-]
-
-[[package]]
-name = "nekomaapetit-assets"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "image",
- "sha2",
-]
-
-[[package]]
-name = "nekomaapetit-config"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "iana-time-zone",
- "indexmap 2.13.0",
- "log",
- "nekomaapetit-credentials",
- "nekomaapetit-storage",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "sys-locale",
- "tempfile",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "nekomaapetit-core"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "clap",
- "flate2",
- "image",
- "libc",
- "log",
- "nekomaapetit-config",
- "nekomaapetit-maa",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "nekomaapetit-telemetry",
- "os_info",
- "regex",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tokio",
- "windows 0.61.3",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "nekomaapetit-credentials"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "security-framework 3.5.1",
- "windows 0.61.3",
- "zbus",
-]
-
-[[package]]
-name = "nekomaapetit-daemon"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "chrono",
- "clap",
- "log",
- "nekomaapetit-aggregator",
- "nekomaapetit-app",
- "nekomaapetit-config",
- "nekomaapetit-core",
- "nekomaapetit-maa",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "nekomaapetit-telemetry",
- "nekomaapetit-web",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "nekomaapetit-game-time"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "chrono",
-]
-
-[[package]]
-name = "nekomaapetit-hdr"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "jpeg-encoder",
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "nekomaapetit-inventory"
-version = "2.7.1-nekomaapetit.37"
-dependencies = [
- "chrono",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "nekomaapetit-island"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "chrono",
- "nekomaapetit-game-time",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "nekomaapetit-maa"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "image",
- "libc",
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "nekomaapetit-config",
- "nekomaapetit-hdr",
- "nekomaapetit-notification",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "nekomaapetit-telemetry",
- "notify-rust",
- "regex",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tempfile",
- "tokio",
- "tokio-util",
- "uuid",
- "windows 0.61.3",
- "winsafe",
-]
-
-[[package]]
-name = "nekomaapetit-notification"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "log",
- "nekomaapetit-config",
- "nekomaapetit-credentials",
- "nekomaapetit-storage",
- "qrcode",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "urlencoding",
-]
-
-[[package]]
-name = "nekomaapetit-platform"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "log",
- "winsafe",
-]
-
-[[package]]
-name = "nekomaapetit-routes"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "nekomaapetit-storage",
- "serde_json",
-]
-
-[[package]]
-name = "nekomaapetit-storage"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "nekomaapetit-telemetry"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "image",
- "log",
- "nekomaapetit-config",
- "nekomaapetit-storage",
- "machine-uid",
- "reqwest 0.12.28",
- "reqwest 0.13.4",
- "sentry",
- "serde",
- "serde_json",
- "sha2",
- "sysinfo",
- "tempfile",
- "tokio",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "nekomaapetit-update"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "bytes",
- "flate2",
- "futures-util",
- "log",
- "nekomaapetit-config",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "tokio",
- "urlencoding",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "nekomaapetit-web"
-version = "2.7.1-nekomaapetit.41"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "log",
- "nekomaapetit-account",
- "nekomaapetit-aggregator",
- "nekomaapetit-app",
- "nekomaapetit-assets",
- "nekomaapetit-config",
- "nekomaapetit-core",
- "nekomaapetit-maa",
- "nekomaapetit-notification",
- "nekomaapetit-platform",
- "nekomaapetit-storage",
- "nekomaapetit-telemetry",
- "nekomaapetit-update",
- "rand 0.8.5",
- "reqwest 0.12.28",
- "rust-embed",
- "serde",
- "serde_json",
- "sha2",
- "subtle",
- "sysinfo",
- "tempfile",
- "tokio",
- "tower",
- "tower-http 0.5.2",
- "windows 0.61.3",
-]
-
-[[package]]
 name = "mac"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3575,8 +3234,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "native-tls"
+version = "0.2.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "87de3442987e9dbec73158d5c715e7ad9072fda936bb03d19d7fa10e00520f0e"
+dependencies = [
+ "libc",
+ "log",
+ "openssl",
+ "openssl-probe 0.1.6",
+ "openssl-sys",
+ "schannel",
+ "security-framework 2.11.1",
+ "security-framework-sys",
+ "tempfile",
+]
+
+[[package]]
+name = "ndk"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
+dependencies = [
+ "bitflags 2.10.0",
+ "jni-sys 0.3.0",
+ "log",
+ "ndk-sys",
+ "num_enum",
+ "raw-window-handle",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "ndk-sys"
+version = "0.6.0+11769913"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
+dependencies = [
+ "jni-sys 0.3.0",
+]
+
+[[package]]
 name = "neko"
-version = "2.7.1-nekomaapetit.41"
+version = "2.7.1-nekomaapetit.42"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3629,44 +3329,344 @@ dependencies = [
 ]
 
 [[package]]
-name = "native-tls"
-version = "0.2.14"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87de3442987e9dbec73158d5c715e7ad9072fda936bb03d19d7fa10e00520f0e"
+name = "nekomaapetit-account"
+version = "2.7.1-nekomaapetit.42"
 dependencies = [
+ "chrono",
+ "log",
+ "nekomaapetit-inventory",
+ "nekomaapetit-storage",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "nekomaapetit-aggregator"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "axum",
+ "chrono",
+ "flate2",
+ "futures-util",
+ "log",
+ "nekomaapetit-game-time",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "nekomaapetit-app"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "axum",
+ "chrono",
+ "futures-util",
+ "log",
+ "nekomaapetit-account",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-game-time",
+ "nekomaapetit-maa",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite",
+ "uuid",
+]
+
+[[package]]
+name = "nekomaapetit-assets"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "image",
+ "sha2",
+]
+
+[[package]]
+name = "nekomaapetit-config"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "getrandom 0.2.17",
+ "iana-time-zone",
+ "indexmap 2.13.0",
+ "log",
+ "nekomaapetit-credentials",
+ "nekomaapetit-storage",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sys-locale",
+ "tempfile",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "nekomaapetit-core"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "flate2",
+ "image",
  "libc",
  "log",
- "openssl",
- "openssl-probe 0.1.6",
- "openssl-sys",
- "schannel",
- "security-framework 2.11.1",
- "security-framework-sys",
- "tempfile",
+ "nekomaapetit-config",
+ "nekomaapetit-maa",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "os_info",
+ "regex",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tokio",
+ "windows 0.61.3",
+ "winsafe",
+ "zip",
 ]
 
 [[package]]
-name = "ndk"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3f42e7bbe13d351b6bead8286a43aac9534b82bd3cc43e47037f012ebfd62d4"
+name = "nekomaapetit-credentials"
+version = "2.7.1-nekomaapetit.42"
 dependencies = [
- "bitflags 2.10.0",
- "jni-sys 0.3.0",
+ "security-framework 3.5.1",
+ "windows 0.61.3",
+ "zbus",
+]
+
+[[package]]
+name = "nekomaapetit-daemon"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "chrono",
+ "clap",
  "log",
- "ndk-sys",
- "num_enum",
- "raw-window-handle",
- "thiserror 1.0.69",
+ "nekomaapetit-aggregator",
+ "nekomaapetit-app",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-maa",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "nekomaapetit-web",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]
-name = "ndk-sys"
-version = "0.6.0+11769913"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
+name = "nekomaapetit-game-time"
+version = "2.7.1-nekomaapetit.42"
 dependencies = [
- "jni-sys 0.3.0",
+ "chrono",
+]
+
+[[package]]
+name = "nekomaapetit-hdr"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "jpeg-encoder",
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "nekomaapetit-inventory"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "nekomaapetit-island"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "chrono",
+ "nekomaapetit-game-time",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "nekomaapetit-maa"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "image",
+ "libc",
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "nekomaapetit-config",
+ "nekomaapetit-hdr",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "notify-rust",
+ "regex",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "windows 0.61.3",
+ "winsafe",
+]
+
+[[package]]
+name = "nekomaapetit-notification"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "getrandom 0.2.17",
+ "log",
+ "nekomaapetit-config",
+ "nekomaapetit-credentials",
+ "nekomaapetit-storage",
+ "qrcode",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "nekomaapetit-platform"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "log",
+ "winsafe",
+]
+
+[[package]]
+name = "nekomaapetit-routes"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "nekomaapetit-storage",
+ "serde_json",
+]
+
+[[package]]
+name = "nekomaapetit-storage"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "nekomaapetit-telemetry"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "image",
+ "log",
+ "machine-uid",
+ "nekomaapetit-config",
+ "nekomaapetit-storage",
+ "reqwest 0.12.28",
+ "reqwest 0.13.4",
+ "sentry",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "nekomaapetit-update"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "bytes",
+ "flate2",
+ "futures-util",
+ "log",
+ "nekomaapetit-config",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "tokio",
+ "urlencoding",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "nekomaapetit-web"
+version = "2.7.1-nekomaapetit.42"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "log",
+ "nekomaapetit-account",
+ "nekomaapetit-aggregator",
+ "nekomaapetit-app",
+ "nekomaapetit-assets",
+ "nekomaapetit-config",
+ "nekomaapetit-core",
+ "nekomaapetit-maa",
+ "nekomaapetit-notification",
+ "nekomaapetit-platform",
+ "nekomaapetit-storage",
+ "nekomaapetit-telemetry",
+ "nekomaapetit-update",
+ "rand 0.8.5",
+ "reqwest 0.12.28",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tower-http 0.5.2",
+ "windows 0.61.3",
 ]
 
 [[package]]

@@ -49,6 +49,12 @@ The original MaaPetit stores its configuration as `config\mxu-MaaPetit.json`; th
 
 ## Changelog of this fork
 
+### 0.3.1-beta.1 · 2027-01-03
+- 跟随上游 35 项提交（除夕灯会主题、手动选择游戏窗口、自动流循环/撤销重做/自定义行动、常驻足迹图鉴、背包逐屏识别与存档扩展、购物清单推荐店铺与星空码等）。
+- 隐私三项可选数据默认关闭并首启确认；本分支未配置遥测端点，不上传任何数据。
+- 收紧 Tauri 主窗口最小权限、生产 CSP 与 IPC 边界校验。
+- 保持本分支：非强制手动更新、单通道、只推正式版本、旧版配置导入与旧密钥兼容、无完整性校验、无虚构官网、Powered by MaaFramework & MXU。
+
 ### 0.3.0-beta.10 · 2027-01-02
 
 - Merged 17 upstream MaaPetit commits (up to 13618c98): island panorama stitching with HD drag-scan and grid mode, album preview and export; fertilizer bucket planning backwards from a deadline with a three-step wizard; handbook progress details with select-all/clear/undo; per-account radiant markers and filters with an optional effect toggle; unified handbook filters with multi-select, invert and multi-neighbor combos; click icons to toggle cooking collection and neighbor acquaintance; unified account switching in the sidebar; custom minimum silhouette confidence for double-row six-pool fishing; neighbor gift recommendations based on measured results.

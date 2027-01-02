@@ -4,6 +4,7 @@
 //! 在此注册 IPC 命令。运行计划、配置提交和原生资源的生命周期由共享库管理。
 
 mod core_bridge;
+pub(crate) mod ipc_guard;
 mod legacy_import;
 mod notification_ipc_guard;
 mod mac_update;
@@ -22,6 +23,7 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
     tauri::generate_handler![
         #[cfg(windows)]
         crate::resize::set_main_canvas,
+        core_bridge::get_bugu_tunes_songs,
         core_bridge::get_bugu_tunes_songs,
         core_bridge::aggregator_fetch,
         core_bridge::aggregator_mutate,
@@ -237,6 +239,8 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         // 匿名遥测命令
         core_bridge::telemetry_init,
         core_bridge::telemetry_set_enabled,
+        // 旧版 MaaPetit 数据导入
+        legacy_import::import_legacy_maapetit_data,
         // 旧版 MaaPetit 数据导入
         legacy_import::import_legacy_maapetit_data,
     ]

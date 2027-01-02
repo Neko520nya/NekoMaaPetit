@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use nekomaapetit_config::AppConfigState;
 use serde::Serialize;
-use tauri::State;
+use tauri::{State, WebviewWindow};
 
 /// 旧版安装目录里可能出现的配置文件名（按优先级）。
 const LEGACY_CONFIG_FILES: &[&str] = &[
@@ -137,9 +137,11 @@ fn copy_item(
 /// 从旧版 MaaPetit 安装目录导入：返回旧配置 JSON（由前端提交），并把本地数据复制过来。
 #[tauri::command]
 pub fn import_legacy_maapetit_data(
+    window: WebviewWindow,
     state: State<'_, Arc<AppConfigState>>,
     old_dir: String,
 ) -> Result<LegacyImportReport, String> {
+    crate::commands::ipc_guard::require_main_window(&window)?;
     let old = PathBuf::from(old_dir.trim());
     if !old.is_dir() {
         return Err("不是有效的目录".to_string());

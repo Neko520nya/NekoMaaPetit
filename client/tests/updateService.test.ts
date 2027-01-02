@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { exists } from '@tauri-apps/plugin-fs';
 import { readFileSync } from 'node:fs';
 const { invokeMock, relaunchMock, downloadWithProxyMock, storeState } = vi.hoisted(() => {
   const state: Record<string, any> = {
@@ -21,6 +22,7 @@ const { invokeMock, relaunchMock, downloadWithProxyMock, storeState } = vi.hoist
 });
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: invokeMock }));
+vi.mock('@tauri-apps/plugin-fs', () => ({ exists: vi.fn(async () => true) }));
 vi.mock('@tauri-apps/api/path', () => ({
   dirname: async (p: string) => p.replace(/[\\/][^\\/]+$/, ''),
 }));
@@ -56,6 +58,7 @@ describe('pending update recovery', () => {
   const beta = { versionName: 'v0.3.0-beta.3', channel: 'beta', releaseNote: '', downloadSavePath: 'beta.zip', timestamp: 1 };
   const stable = { ...beta, versionName: 'v0.3.0', channel: 'stable', downloadSavePath: 'stable.zip', timestamp: 2 };
   beforeEach(() => {
+    vi.mocked(exists).mockReset().mockResolvedValue(true);
     invokeMock.mockReset().mockImplementation(async (cmd: string) => (cmd === 'verify_pending_update' ? true : undefined));
   });
 
@@ -349,7 +352,7 @@ describe('release download section stripping', () => {
       downloadSavePath: 'beta.zip',
       timestamp: 1,
     });
-    const pending = await getPendingUpdateInfo('v0.3.0-beta.3', 'beta');
+    const pending = await getPendingUpdateInfo('v0.3.0-beta.3');
     expect(pending?.releaseNote).toBe('### ✨ 新功能\n- 新增自动更新日志过滤');
   });
 

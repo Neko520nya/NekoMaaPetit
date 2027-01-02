@@ -91,8 +91,7 @@
       "identifier": "http:default",
       "allow": [
         { "url": "https://github.com/neko520nya/NekoMaaPetit/*" },
-        { "url": "https://raw.githubusercontent.com/neko520nya/NekoMaaPetit/*" },
-        { "url": "https://nekomaapetit.com/*" }
+        { "url": "https://raw.githubusercontent.com/neko520nya/NekoMaaPetit/*" }
       ]
     },
     "process:allow-restart",

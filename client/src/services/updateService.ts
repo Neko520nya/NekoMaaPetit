@@ -11,6 +11,7 @@ import { detectPlatform, getCacheDir, isTauri, joinPath } from '@/utils/paths';
 import { compareVersions, isDebugVersion } from '@/utils/version';
 import { invoke } from '@tauri-apps/api/core';
 import { dirname } from '@tauri-apps/api/path';
+import { exists } from '@tauri-apps/plugin-fs';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import * as semver from 'semver';
