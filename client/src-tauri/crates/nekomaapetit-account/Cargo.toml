@@ -5,6 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+nekomaapetit-inventory.workspace = true
 log.workspace = true
 chrono.workspace = true
 nekomaapetit-storage.workspace = true

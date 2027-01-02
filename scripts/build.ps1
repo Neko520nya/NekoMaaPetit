@@ -78,7 +78,7 @@ except (OSError, ValueError) as err:
         }
         Invoke-BuildStep 'pnpm' $pnpmInstallArgs
         Invoke-BuildStep 'pnpm' @('build:app')
-        Invoke-BuildStep 'cargo' @('build', '--manifest-path', 'src-tauri/Cargo.toml', '--release', '--locked', '-p', 'nekomaapetit-daemon')
+        Invoke-BuildStep 'cargo' @('build', '--manifest-path', 'src-tauri/Cargo.toml', '--release', '--locked', '-p', 'nekomaapetit-daemon', '-p', 'nekomaapetit-inventory')
     } finally {
         Pop-Location
     }

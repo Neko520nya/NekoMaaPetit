@@ -91,7 +91,7 @@ describe('config secret boundaries', () => {
   });
 
   it('migrates legacy passwords and preserves opaque WebUI values', () => {
-    const pin = encodeLegacySecret('unsafe', 'MXU-INPUT-project-field-pin');
+    const pin = encodeLegacySecret('unsafe', 'NEKO-INPUT-project-field-pin');
     const load = (value: string) => decryptPasswordOptionValues({
       field: { type: 'input', values: { pin: '' }, encryptedValues: { pin: value } },
     }, options, 'project');

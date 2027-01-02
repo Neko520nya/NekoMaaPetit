@@ -2,6 +2,16 @@
 
 本文说明 NekoMaaPetit 的本地开发调试入口、Windows/Linux 构建环境准备、`scripts/build.ps1` 打包动作、锁定依赖与许可证打包规则。GitHub Actions 自动发版、增量补丁生成与多线路镜像同步流程见 [测试、CI 与发布](testing-and-ci.md)。
 
+### 智能体的库存库
+
+单独运行 Python 做菜任务或库存测试前，在仓库根目录执行以下命令。每次修改库存库后重新构建。如果设置了 `CARGO_TARGET_DIR`，构建与测试使用同一个绝对路径。
+
+```sh
+cargo build --manifest-path client/src-tauri/Cargo.toml --locked -p nekomaapetit-inventory
+```
+
+桌面和后台主机直接链接该库。Python 通过 C ABI 加载同一次构建的动态库。Windows 和 Linux 包将动态库放在可执行文件旁，macOS 包放在 `Contents/Resources/runtime`。
+
 ## 本地开发调试（Windows / Linux 通用）
 
 仓库采用标准工具链约定，**无需拷贝文件或解压便携包**：
@@ -109,7 +119,7 @@ pnpm run build:app                                      # release: client/src-ta
 - **新版界面（#297）的 Linux 实机走查记录**（2026-12-11，Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x）：
   - 已验证：`:has()`、`color-mix()`、`backdrop-filter`、`@container`、`dvh`、`light-dark()`、`oklch()`、`accent-color`、`scrollbar-width` 全部可用；系统深色模式（`gsettings color-scheme prefer-dark`）能被 WebKit 正确感知；中文字形正常无豆腐块；850 / 1024 / 1280 三档窗口宽度均无横向溢出（`scrollWidth == innerWidth`）；原生标题栏下 `--mp-titlebar-height` 恒为 0，引导页与遮罩层对齐正确。
   - **未覆盖**：X11 会话未实测；托盘图标在未装 AppIndicator 扩展的 GNOME 上是否可见未实测；真机 Portal 屏幕捕获授权弹窗未实测。
-- **Linux 便携包与更新**：本分支已移除上游的 `build-linux.yml`，不发布 Linux 包，需要时自行从源码构建后运行 `./NekoMaaPetit.sh`。客户端的「检查更新」只比对版本，不提供下载或安装入口（见 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()`）。
+- **Linux 便携包与更新**：`build-windows.yml` 发布成功后自动调用 `build-linux.yml`，将同一提交构建的 `NekoMaaPetit-*-linux-x86_64.tar.gz` 附加到该 GitHub Release。解压后运行 `./NekoMaaPetit.sh`。客户端的「检查更新」仍只比对版本，不提供下载或安装入口（见 `client/src/services/updateService.ts` 的 `platformHasInstallableUpdate()`）。
 - **Wayland 下全局快捷键不可靠**：`tauri-plugin-global-shortcut` 的 Linux 实现是 X11 `XGrabKey`，抓不到 Wayland 原生窗口的按键，注册会「成功」但按下去没反应。后端启动时会把会话类型注入 `window.__NEKOMAAPETIT_SESSION__`，设置页据此在 Wayland 会话下给出提示，建议改用应用内按钮或托盘菜单。鼠标侧键/中键仅 Windows 可用（`set_mouse_hotkeys` 整体在 `#[cfg(windows)]` 内）。
 - 控制器选型、Flatpak 启动器配合 Gamescope 包装以及 Portal 权限排错见[连接、画面与 HDR](../manual/connection.md#linuxgnome-wayland连接与验证)与[常见问题与排障](../manual/faq.md#linuxgnome-wayland常见问题)。
 
@@ -246,7 +256,7 @@ done | sort -rn | head -20
 
 根目录 `pyproject.toml` 与 `uv.lock` 作为全部 Python 依赖及 MaaFramework 原生动态库的单一真源（`[project].dependencies` 仅包含以下运行时依赖，`pillow` 等发版/开发辅助依赖隔离在 `[dependency-groups]` 中，不会进入运行包）：
 
-- `maafw==5.14.2`、`maaagentbinary==1.0.1`、`numpy==1.26.4`、`opencv-python==4.10.0.84`
+- `maafw==6.0.0`、`maaagentbinary==1.0.1`、`numpy==1.26.4`、`opencv-python==4.10.0.84`
 
 `scripts/release.py`（Windows）与 `scripts/package_linux.py`（Linux）在打包时执行 `uv export --frozen --no-default-groups` 并通过 `uv pip install --target --require-hashes --only-binary :all:` 安装锁定 wheel 与本地 `nekomaapetit` 包，随后将 `site-packages/maa/bin` 与 `MaaAgentBinary` 直接移至运行包根目录的 `maafw/`（零重复下载、零重复副本）。升级 `maafw` 等依赖只需更新 `pyproject.toml` 并执行 `uv lock`；仅升级嵌入式 CPython 版本时需同步更新 `.python-version` 与 `build/runtime.lock.json`。
 

@@ -4,7 +4,7 @@
 //! 在此注册 IPC 命令。运行计划、配置提交和原生资源的生命周期由共享库管理。
 
 mod core_bridge;
-mod legacy_import;
+pub(crate) mod ipc_guard;
 mod notification_ipc_guard;
 mod mac_update;
 mod photo_album;
@@ -97,6 +97,12 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         photo_album::publish_album_photo,
         core_bridge::read_local_file,
         core_bridge::read_local_file_base64,
+        core_bridge::open_directory,
+        core_bridge::open_update_installer,
+        core_bridge::pick_authorized_directory,
+        core_bridge::revoke_authorized_directory,
+        core_bridge::check_directory_authorization,
+        core_bridge::verify_pending_update,
         core_bridge::preflight,
         core_bridge::get_exe_dir,
         core_bridge::get_data_dir,
@@ -193,6 +199,7 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         core_bridge::read_background,
         core_bridge::config_import,
         core_bridge::aggregator_capture_shop_item,
+        core_bridge::aggregator_market_image_ocr,
         core_bridge::aggregator_release_shop_ocr,
         overlay::fishing::window::begin_fishing_overlay_sync_session,
         window_pin::sync_window_pin,

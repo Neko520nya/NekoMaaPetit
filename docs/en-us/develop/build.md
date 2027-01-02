@@ -2,6 +2,16 @@
 
 This guide covers setting up a Windows x64 build machine, compiling the Tauri desktop client, assembling the locked Python + MaaFramework runtime, and syncing binaries locally.
 
+### Agent inventory library
+
+Before running cooking tasks or inventory tests directly in Python, run this command from the repository root. Rebuild after changing the crate. Use the same absolute `CARGO_TARGET_DIR` for builds and tests when overriding the output directory.
+
+```sh
+cargo build --manifest-path client/src-tauri/Cargo.toml --locked -p nekomaapetit-inventory
+```
+
+The desktop host and daemon link the library directly. Python loads the corresponding dynamic library through its C ABI. Windows and Linux place it beside the executable. macOS places it in `Contents/Resources/runtime`.
+
 ## Build Environment Requirements
 
 - **Operating System**: Windows 10 or Windows 11 x64.
@@ -88,7 +98,7 @@ pnpm run build:app                                      # release: client/src-ta
 - **Linux walkthrough for the redesigned UI (#297)** (2026-12-11, Fedora 45 / GNOME Shell 51.1 / Wayland / WebKitGTK 2.54.3 / 3072×1920 @2x):
   - Verified: `:has()`, `color-mix()`, `backdrop-filter`, `@container`, `dvh`, `light-dark()`, `oklch()`, `accent-color`, `scrollbar-width` all supported; the system dark mode (`gsettings color-scheme prefer-dark`) is picked up by WebKit; CJK glyphs render correctly with no tofu; 850 / 1024 / 1280 window widths show no horizontal overflow (`scrollWidth == innerWidth`); with native decorations `--mp-titlebar-height` stays 0 so onboarding and overlay layers align correctly.
   - **Not covered**: X11 sessions untested; tray icon visibility on GNOME without the AppIndicator extension untested; the real Portal screen-capture consent dialog untested.
-- **Linux packages and updates**: this fork removed upstream's `build-linux.yml` and publishes no Linux package; build from source if you need one and run `./NekoMaaPetit.sh`. In-app update checks compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
+- **Linux packages and updates**: After publication, `build-windows.yml` automatically calls `build-linux.yml` to attach `NekoMaaPetit-*-linux-x86_64.tar.gz` from the same commit to that GitHub Release. Extract it and run `./NekoMaaPetit.sh`. In-app update checks still compare versions only; `platformHasInstallableUpdate()` in `client/src/services/updateService.ts` keeps download and installation disabled.
 - **Global shortcuts are unreliable under Wayland**: the Linux backend of `tauri-plugin-global-shortcut` is an X11 `XGrabKey`, which cannot see Wayland-native windows, registration “succeeds” while nothing fires. The backend injects the session type into `window.__NEKOMAAPETIT_SESSION__` and the settings page warns accordingly, pointing at in-app buttons or the tray menu. Mouse side/middle buttons are Windows-only (`set_mouse_hotkeys` is entirely inside `#[cfg(windows)]`).
 - For controller selection, wrapping Flatpak launchers in host `gamescope`, and Portal permissions, see [Connection, Display & HDR](../manual/connection.md#linux-gnome-wayland-connection--verification) and [FAQ & Troubleshooting](../manual/faq.md#linux-gnome-wayland-troubleshooting).
 
@@ -155,7 +165,7 @@ Optional parameters on `scripts/build.ps1`:
 
 `pyproject.toml` and `uv.lock` are the single source of truth for Python dependencies and MaaFramework native libraries (runtime packages under `[project].dependencies`; release/dev tools such as `pillow` stay isolated in `[dependency-groups]` and never enter the shipped runtime):
 
-- `maafw==5.14.2` (`maa/bin/` native libraries moved directly into `maafw/`)
+- `maafw==6.0.0` (`maa/bin/` native libraries moved directly into `maafw/`)
 - `maaagentbinary==1.0.1` (moved into `maafw/MaaAgentBinary/`)
 - `numpy==1.26.4`
 - `opencv-python==4.10.0.84`

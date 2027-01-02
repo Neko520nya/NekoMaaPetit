@@ -1,4 +1,5 @@
 import type { PageView } from '@/components/shell/pages';
+import type { SelectedTask } from '@/types/interface';
 import type { ChannelDeliveryResult } from '@/notifications/delivery';
 import type {
   ProjectInterface,
@@ -163,7 +164,7 @@ export interface DeliveryHistory {
 /** 改这几个设置的函数不叫它们的名字，例如 `setBackgroundEffects` 一次改两个 */
 type ChangedByAnotherName = keyof Pick<
   Settings,
-  'backgroundOpacity' | 'backgroundBlur' | 'logRetentionConfigured' | 'preflightAcks' | 'autoStartRemovedInstanceName' | 'explorationSettings' | 'mirrorChyanSettings'
+  'backgroundOpacity' | 'backgroundBlur' | 'logRetentionConfigured' | 'preflightAcks' | 'autoStartRemovedInstanceName' | 'explorationSettings' | 'mirrorChyanSettings' | 'telemetryConsent'
 >;
 /** 改了就行、别的什么都不用做的设置：下面没有给它写专门的函数，也就是没有哪个叫 `set`、`update` 或 `toggle` 加上它的名字 */
 type PlainSetting = Exclude<
@@ -193,10 +194,12 @@ export interface AppState extends Settings {
   customAccents: CustomAccent[];
   setTheme: (theme: Settings['theme']) => void;
   setAccentColor: (accent: AccentColor) => void;
+  restoreNonSeasonalAccent: () => void;
   setLanguage: (lang: Settings['language']) => void;
   setBackgroundImage: (path?: string) => void;
   setBackgroundEffects: (opacity: number, blur: number) => void;
   setWinterSnowEnabled: (enabled: boolean) => void;
+  setChuxiThemeEnabled: (enabled: boolean) => void;
   setMaxLogsPerInstance: (value: number) => void;
   setAutoClearLogsOnLaunch: (enabled: boolean) => void;
   setLogRetentionDays: (days: number) => void;
@@ -205,8 +208,14 @@ export interface AppState extends Settings {
   setHelpImproveSoftware: (enabled: boolean) => void;
   setHelpImproveUsageTelemetry: (enabled: boolean) => void;
   setHelpImproveCoastalSamples: (enabled: boolean) => void;
-  /** 一键开启或关闭全部「帮助改进软件」遥测与采样开关 */
-  setAllHelpImprove: (enabled: boolean) => void;
+  /** 一键关闭全部「帮助改进软件」遥测与采样开关（隐私政策不支持一键全开） */
+  disableAllHelpImprove: () => void;
+  /** 首次引导隐私步骤确认后原子提交三项遥测选择与同意记录 */
+  applyTelemetryPreferences: (prefs: {
+    helpImproveSoftware: boolean;
+    helpImproveUsageTelemetry: boolean;
+    helpImproveCoastalSamples: boolean;
+  }) => void;
   addCustomAccent: (accent: CustomAccent) => void;
   updateCustomAccent: (id: string, accent: CustomAccent) => void;
   removeCustomAccent: (id: string) => void;
@@ -252,7 +261,7 @@ export interface AppState extends Settings {
   addTaskToInstance: (
     instanceId: string,
     task: { name: string; option?: string[]; description?: string },
-    options?: { prepend?: boolean },
+    options?: { prepend?: boolean; loop?: SelectedTask['loop'] },
   ) => void;
   /** v2.3.0: 应用预设配置到实例 */
   applyPreset: (instanceId: string, presetName: string) => void;
@@ -274,6 +283,7 @@ export interface AppState extends Settings {
       expanded?: boolean;
       customName?: string;
       /** 覆盖 switch 选项的初始值（key 为选项 key，value 为 boolean） */
+      loop?: SelectedTask['loop'];
       switchOverrides?: Record<string, boolean>;
     },
   ) => string;
@@ -298,7 +308,7 @@ export interface AppState extends Settings {
   renameTask: (instanceId: string, taskId: string, newName: string) => void;
 
   // 任务右键菜单操作
-  duplicateTask: (instanceId: string, taskId: string) => void;
+  duplicateTask: (instanceId: string, taskId: string) => false | void;
   moveTaskUp: (instanceId: string, taskId: string) => void;
   moveTaskDown: (instanceId: string, taskId: string) => void;
   moveTaskToTop: (instanceId: string, taskId: string) => void;
@@ -501,6 +511,9 @@ export interface AppState extends Settings {
   // Windows HDR 画面兼容设置
   setHdrCaptureMode: (mode: 'auto' | 'force' | 'off') => void;
   setHdrBrightness: (brightness: number) => void;
+
+  // 手动选择的游戏窗口（可指向 Moonlight 等串流窗口）；为空时沿用自动识别
+  setSelectedWindow: (selected: import('@/types/config').SelectedWindowInfo | undefined) => void;
 
   // 钓鱼数据悬浮窗
   fishingOverlayPreview: boolean;

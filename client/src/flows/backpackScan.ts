@@ -27,6 +27,7 @@ export function toggleBackpackSection(section: BackpackSectionId): void {
 }
 
 const scan = createScanRun({
+  multiFrame: true,
   instanceId: 'nekomaapetit-bag-scan',
   taskName: 'bag_scan',
   entry: 'NekoMaaPetit_BagScanNext',
@@ -39,4 +40,6 @@ const scan = createScanRun({
 export const stopBackpackScan = scan.stop;
 /** 页面打开时：扫描还没完，就接着显示 */
 export const resumeBackpackScan = scan.resume;
-export const startBackpackScan = (): Promise<void> => scan.start({ tabs: useBackpackScan.getState().sections });
+export const startBackpackScan = (): Promise<void> => scan.start({
+  tabs: useBackpackScan.getState().sections,
+});

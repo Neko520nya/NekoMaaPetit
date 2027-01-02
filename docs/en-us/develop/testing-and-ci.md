@@ -32,6 +32,7 @@ uv run --frozen python scripts/release.py check
 Sync the locked Python environment with `uv` (automatically provisions CPython `3.12.10` and all pinned runtime + dev/test packages from `uv.lock`) and run `pytest`:
 
 ```powershell
+cargo build --manifest-path client/src-tauri/Cargo.toml --locked -p nekomaapetit-inventory
 uv run --frozen ty check
 uv run --frozen pytest
 ```
@@ -85,14 +86,18 @@ uv run --frozen --with psutil==7.2.2 --with pywin32==312 python scripts/island_b
 
 ## GitHub Actions Workflows (`.github/workflows/`)
 
-This fork keeps only two workflows; upstream's `ci.yml`, `build-windows.yml`, `build-linux.yml`, `build-macos.yml`, `architecture.yml`, `pr-frontend-screenshot.yml`, `antispam-guard.yml`, `issue-triage-commands.yml`, `tracking-issue-sync.yml`, `sync-update-mirrors.yml`, `mirrorchyan_release.yml` and `mirrorchyan_release_note.yml` were removed.
-
-| Workflow File | Trigger | Purpose |
-| --- | --- | --- |
-| `nightly-random.yml` | Daily at 18:00 UTC (02:00 Beijing time), or `workflow_dispatch` (optional `seed`) | Builds the Windows x64 runtime and source archives on `windows-2022` and replaces `NekoMaaPetit-nightly-*` on the `nightly` prerelease. `nightly` never takes part in client updates. |
-| `release.yml` | Push of a tag such as `v0.3.0-beta.9`, or `workflow_dispatch` | Verifies the tag matches `interface.json`'s `version`, runs `scripts/build.ps1 -Action Build` and `scripts/release.py package --installer skip` on `windows-2022`, then creates the GitHub Release from `ubuntu-24.04` with the matching `CHANGELOG.md` section as its body. Versions containing `-` are marked prerelease. |
-
-There is no CI workflow that runs the test suite in this fork; run the commands from "Local Verification Commands" before committing.
+| Workflow File | Trigger | Runner(s) | Purpose |
+| --- | --- | --- | --- |
+| `ci.yml` | `push` & `pull_request` on `main` | `ubuntu-24.04`, `windows-2022` | Runs `preflight`, path-filtered `python-checks` / `client-checks` / `rust-checks`, and aggregates them into the single required `CI Gate` check |
+| `antispam-guard.yml` | `issue_comment` or `pull_request_review_comment` created or edited | `ubuntu-24.04` | Checks and removes malicious comments |
+| `build-linux.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Builds a portable `.tar.gz`; attaches it to the GitHub Release with `release_tag`, otherwise keeps it as a workflow artifact |
+| `pr-frontend-screenshot.yml` | `pull_request` on `main` (including body edits & labels) | `ubuntu-24.04` | Runs `.github/scripts/pr_frontend_screenshot_check.py` with read-only permissions to verify non-draft PRs touching `client/src/` or `client/index.html` include UI screenshots in the PR description (excludes test-only files; supports `no-ui-change: <reason>` or the `no-screenshot-needed` label) |
+| `tracking-issue-sync.yml` | `issues` events, `push` on `main`, or `workflow_dispatch` | `ubuntu-24.04` | Runs `.github/scripts/tracking_issue_sync.py` to keep tracking issue checklists and native sub-issues synchronized without `pull_request_target` |
+| `issue-triage-commands.yml` | `issue_comment` created on non-PR issues | `ubuntu-24.04` | Handles `/close` and `/reopen` triage commands from allowlisted maintainers on issues |
+| `build-windows.yml` | `workflow_dispatch` on `main` or `release/*` | `ubuntu-24.04`, `windows-2022` | Finalizes `CHANGELOG.md` & versions (`prepare`), builds Windows x64 packages (`build`), creates tag/delta patches/GitHub Release (`publish`), and calls Linux packaging and conditional mirror sync |
+| `sync-update-mirrors.yml` | `workflow_call` or `workflow_dispatch` | `ubuntu-24.04` | Uploads full zip, `.patch.zip` files, checksums, and `releases.json` to SourceForge when `sourceforge_project` is configured |
+| `mirrorchyan_release.yml` | `workflow_dispatch` (triggered by `publish`) | `ubuntu-24.04` | Uploads `NekoMaaPetit-v*-win-x86_64.zip` to MirrorChyan (`rid: NekoMaaPetit`) on `neko520nya/NekoMaaPetit` |
+| `mirrorchyan_release_note.yml` | Automatically on release edits (`release: edited`) or via `workflow_dispatch` (by `publish` or manually) | `ubuntu-24.04` | Syncs release notes for the published tag to MirrorChyan |
 
 ## Release Automation & `CHANGELOG.md`
 
@@ -107,7 +112,7 @@ Releases publish no incremental patches (`*.patch.zip`); the client always downl
 
 ## Incremental Delta Updates (`scripts/incremental.py`)
 
-This fork publishes no delta archives and the client always downloads the full runtime zip; the following describes `scripts/incremental.py` when invoked by hand:
+During `publish`, `scripts/incremental.py` hashes every individual file inside `NekoMaaPetit-v{version}-win-x86_64.zip` and emits:
 
 - `NekoMaaPetit-v{version}-update.json`: per-file SHA-256 manifest retaining file inventories for the **10 most recent baseline versions** (bootstrapped from the previous version's full runtime zip on first adoption, then chained forward from the prior manifest).
 - `NekoMaaPetit-v{target}-from-v{base}.patch.zip`: direct delta archive from each retained baseline version to `{target}`. If a delta archive is greater than or equal to the full runtime zip in size, only the full zip is published.

@@ -13,6 +13,7 @@ import time as wall_time
 from typing import Protocol, TypedDict, TypeVar, cast
 from nekomaapetit.agent import video_annotations
 from nekomaapetit.agent.task_control import task_time as time
+from nekomaapetit.agent.selected_window import accepts_window
 
 from .models import GameWindowClosed, NavigationError
 from nekomaapetit.agent.game_keys import Binding, GameKeys
@@ -91,12 +92,16 @@ class MouseInput(ctypes.Structure):
     _fields_ = [("type", wintypes.DWORD), ("payload", InputPayload)]
 
 
-def send_mouse(user32, flags, *, dx=0, dy=0, data=0) -> bool:
-    event = MouseInput(type=0, payload=InputPayload(mouse=MouseEvent(
-        dx=dx, dy=dy, mouseData=data, dwFlags=flags)))
+def _send_mouse_events(user32, *events: MouseEvent) -> int:
+    inputs = (MouseInput * len(events))(*(MouseInput(type=0, payload=InputPayload(mouse=e)) for e in events))
     user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(MouseInput), ctypes.c_int]
     user32.SendInput.restype = wintypes.UINT
-    return bool(user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(event)) == 1)
+    return int(user32.SendInput(len(inputs), inputs, ctypes.sizeof(MouseInput)))
+
+
+def send_mouse(user32, flags, *, dx=0, dy=0, data=0) -> bool:
+    event = MouseEvent(dx=dx, dy=dy, mouseData=data, dwFlags=flags)
+    return _send_mouse_events(user32, event) == 1
 
 
 def _parse_win32_controller_info(info: object) -> tuple[int, int] | None:
@@ -682,7 +687,7 @@ class LinuxForegroundInput(ForegroundInput):
         if button not in (0, 1, 2, 3, 4):
             raise NavigationError("鼠标按键未登记。")
         if button in (3, 4):
-            # MaaFramework 5.14.2 UInput 把 X1/X2 映射成 BTN_LEFT，静默降级会误触发主键。
+            # MaaFramework 6.0.0 UInput 把 X1/X2 映射成 BTN_LEFT，静默降级会误触发主键。
             raise NavigationError("Linux 输入不支持鼠标侧键。")
         self.check()
         if verify_position is not None:
@@ -802,16 +807,29 @@ class Win32ForegroundInput(ForegroundInput):
         if not self.user32.IsWindow(self.hwnd):
             raise GameWindowClosed("连接的游戏窗口已经关闭，请重新连接。")
         class_name = ctypes.create_unicode_buffer(257)
-        if (not self.user32.GetClassNameW(self.hwnd, class_name, len(class_name))
-                or class_name.value not in {"UnityWndClass", "UnrealWindow"}):
-            raise NavigationError("当前连接的窗口不是游戏客户端，请重新连接星布谷地。")
+        if not self.user32.GetClassNameW(self.hwnd, class_name, len(class_name)):
+            class_name_value = ""
+        else:
+            class_name_value = class_name.value
         length = self.user32.GetWindowTextLengthW(self.hwnd)
-        if not 0 < length <= 256:
-            raise NavigationError("无法确认连接窗口的标题，导航已停止。")
-        title = ctypes.create_unicode_buffer(length+1)
-        if (not self.user32.GetWindowTextW(self.hwnd, title, len(title))
-                or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地)\s*", title.value)):
-            raise NavigationError("当前连接的窗口不是星布谷地，导航已停止，请检查连接对象。")
+        title = None
+        title_value = ""
+        if 0 < length <= 256:
+            title = ctypes.create_unicode_buffer(length+1)
+            if self.user32.GetWindowTextW(self.hwnd, title, len(title)):
+                title_value = title.value
+        # A manually selected window (e.g. Moonlight, class SDL_app, title
+        # "PetitPlanet - Moonlight") is authoritative. The client connects to
+        # exactly that HWND, so the game's own class/title checks do not apply.
+        # A class-only selection may legitimately have no title, so the manual
+        # check runs before the title requirement.
+        if not accepts_window(self.hwnd, class_name_value, title_value):
+            if title is None:
+                raise NavigationError("无法确认连接窗口的标题，导航已停止。")
+            if class_name_value not in {"UnityWndClass", "UnrealWindow"}:
+                raise NavigationError("当前连接的窗口不是游戏客户端，请重新连接星布谷地。")
+            if not title_value or not re.fullmatch(r"\s*(Petit\s*Planet|星布谷地)\s*", title.value):
+                raise NavigationError("当前连接的窗口不是星布谷地，导航已停止，请检查连接对象。")
         self._register_active_session()
 
     def window_alive(self) -> bool:
@@ -1721,6 +1739,29 @@ class Win32ForegroundInput(ForegroundInput):
             self.buttons.discard(button)
             raise NavigationError("鼠标动作输入失败。")
 
+    def click_foreground(self, x: int, y: int, *, ref_size: tuple[int, int]) -> bool:
+        """One foreground click, for controls with independent visual feedback."""
+        if not self.foreground() or self.stopped():
+            return False
+        coords = self._window_point_coords(x, y, ref_size=ref_size, check_work_area=False)
+        if coords is None:
+            return False
+        _, sx, sy, _, _ = coords
+        with self._per_monitor_dpi():
+            if not self.user32.SetCursorPos(sx, sy):
+                return False
+            point = wintypes.POINT()
+            if not self.user32.GetCursorPos(ctypes.byref(point)) or (point.x, point.y) != (sx, sy):
+                return False
+            if self.stopped() or not self.foreground() or self.user32.WindowFromPoint(point) != self.hwnd:
+                return False
+            # Submit the pair in one call. If Windows accepts only the
+            # press, release it even if the game has lost focus meanwhile.
+            sent = _send_mouse_events(self.user32, MouseEvent(dwFlags=0x0002), MouseEvent(dwFlags=0x0004))
+            if sent == 1:
+                self.force_release_mouse()
+            return sent == 2
+
     def wheel_tick(self, delta: int) -> bool:
         """Send only MOUSEEVENTF_WHEEL so the pointer stays over the hovered map."""
         return self.poll_input_focus() and send_mouse(self.user32, 0x0800, data=delta)
@@ -2146,6 +2187,5 @@ def scroll_controller(
                 return False
 
     return not is_stopped() and bool(is_ready())
-
 
 

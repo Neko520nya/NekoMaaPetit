@@ -740,8 +740,8 @@ mod tests {
             r#"{"N":{"action":"Custom","custom_action":"neko_launch_action"}}"#,
             r#"{"N":{"action":"Custom","custom_action":"  NEKO_WEBHOOK_ACTION \t"}}"#,
             r#"{"N":{"action":"Custom","Custom_Action":"NEKO_POWER_ACTION"}}"#,
-            // Unicode escape for 'N' (\u004e)
-            r#"{"N":{"action":"Custom","custom_action":"\u004eEKO_KILLPROC_ACTION"}}"#,
+            // Unicode escape for 'M' (\u004d)
+            r#"{"N":{"action":"Custom","custom_action":"\u004dXU_KILLPROC_ACTION"}}"#,
             // Nested inside an array layer after a benign first layer
             r#"[{"NekoMaaPetit_ClaimMail":{"custom_action_param":{}}},{"N":{"custom_action":"NEKO_LAUNCH_ACTION"}}]"#,
             // Nested inside an arbitrary sub-object

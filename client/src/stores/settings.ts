@@ -26,8 +26,10 @@ import type { LockedSecretEntry } from '@/utils/lockedSecrets';
 import { loadExternalNotificationSettings, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { DEFAULT_LOG_RETENTION_DAYS, resolveLogRetentionPolicy } from '@/utils/storagePolicy';
 import { clampBackgroundBlur } from '@/utils/wallpaper';
+import { normalizeSelectedWindow } from '@/utils/selectedWindow';
 import { patchWebUIAppearance, patchWebUILayout, type WebUIAppearance, type WebUILayout } from './appearanceStorage';
-import { isTelemetryBlockedByBuild } from './telemetrySwitch';
+import { isChuxiFestivalSeason } from '@/utils/chuxiFestival';
+import { hasValidTelemetryConsent, isTelemetryBlockedByBuild, normalizeTelemetryConsent } from './telemetrySwitch';
 
 /** Each browser keeps these itself (`appearanceStorage.ts`), as it need not look like the program on the desktop. What the host has of them stays as it is */
 type Own<Key> = Key extends keyof WebUIAppearance ? { own: 'appearance' } : Key extends keyof WebUILayout ? { own: 'layout' } : { own?: never };
@@ -39,7 +41,8 @@ type AsIs<Key extends keyof AppSettings> = Own<Key> & {
   | {
       /** What it is where the file says nothing. `undefined`: it may be missing */
       fallback: undefined extends AppSettings[Key] ? AppSettings[Key] : never;
-      check?: never;
+      /** Optional settings may also be dropped when what was saved is malformed. */
+      check?: (saved: AppSettings[Key]) => AppSettings[Key];
     }
   | {
       /** Or what makes something that will do of whatever stands there: a number out of range, a word that is none any more, nothing at all */
@@ -79,6 +82,8 @@ export const SAVED_AS_IS = {
   preflightAcks: { fallback: [] },
   // Whoever is new gets F9 for the dialogue too, a file without any key does not
   hotkeys: { fallback: { startTasks: 'F10', stopTasks: 'F11', globalEnabled: false }, first: defaultHotkeySettings },
+  scanMultiFrame: { fallback: true },
+  scanOverlay: { fallback: true },
   tcpCompatMode: { fallback: false },
   explorationEnabled: { fallback: false },
   webServerEnabled: { fallback: false },
@@ -97,6 +102,8 @@ export const SAVED_AS_IS = {
   hdrBrightness: { check: clampHdrBrightness },
   fishingOverlay: { check: normalizeFishingOverlaySettings },
   debugOverlay: { check: normalizeDebugOverlaySettings },
+  // 手动选择的游戏窗口（如 Moonlight 等串流窗口）；缺省时保持自动识别
+  selectedWindow: { fallback: undefined, check: normalizeSelectedWindow },
 } satisfies { [Key in Exclude<keyof AppSettings, (typeof SAVED_OTHERWISE)[keyof typeof SAVED_OTHERWISE]['keys'][number]>]-?: AsIs<Key> };
 
 /** What is at hand when a file is read */
@@ -150,8 +157,28 @@ export const SAVED_OTHERWISE = {
   accentColor: otherwise<AccentColor, 'accentColor'>({
     keys: ['accentColor'],
     first: defaultAccentColor,
-    read: ({ saved, appearance }) => appearance?.accentColor ?? (!saved.accentColor || RETIRED_ACCENTS.has(saved.accentColor) ? defaultAccentColor : saved.accentColor),
+    read: ({ saved, appearance }) => {
+      const raw = appearance?.accentColor ?? (!saved.accentColor || RETIRED_ACCENTS.has(saved.accentColor) ? defaultAccentColor : saved.accentColor);
+      if (raw === 'chuxi' && !isChuxiFestivalSeason()) {
+        const previous = (appearance ?? saved).preSeasonalAccent;
+        if (previous && previous !== 'chuxi' && !RETIRED_ACCENTS.has(previous)) return previous;
+        return defaultAccentColor;
+      }
+      return raw;
+    },
     write: (accentColor, { hosts }) => ({ accentColor: hosts?.accentColor ?? accentColor }),
+    own: 'appearance',
+  }),
+  preSeasonalAccent: otherwise<AccentColor | undefined, 'preSeasonalAccent'>({
+    keys: ['preSeasonalAccent'],
+    first: undefined,
+    read: ({ saved, appearance }) => {
+      const rawAccent = appearance?.accentColor ?? saved.accentColor;
+      if (rawAccent !== 'chuxi' || !isChuxiFestivalSeason()) return undefined;
+      const savedPrev = (appearance ?? saved).preSeasonalAccent;
+      return savedPrev && savedPrev !== 'chuxi' && !RETIRED_ACCENTS.has(savedPrev) ? savedPrev : undefined;
+    },
+    write: (preSeasonalAccent, { hosts }) => ({ preSeasonalAccent: hosts ? hosts.preSeasonalAccent : preSeasonalAccent }),
     own: 'appearance',
   }),
   // It snows in a browser that was never here, whatever the host does
@@ -168,6 +195,13 @@ export const SAVED_OTHERWISE = {
     first: true,
     read: ({ saved, appearance, browser }) => (browser ? appearance : saved)?.creatureRadiantEffects !== false,
     write: (creatureRadiantEffects, { hosts }) => ({ creatureRadiantEffects: hosts ? hosts.creatureRadiantEffects : creatureRadiantEffects }),
+    own: 'appearance',
+  }),
+  chuxiThemeEnabled: otherwise({
+    keys: ['chuxiThemeEnabled'],
+    first: true,
+    read: ({ saved, appearance, browser }) => (browser ? appearance : saved)?.chuxiThemeEnabled ?? true,
+    write: (chuxiThemeEnabled, { hosts }) => ({ chuxiThemeEnabled: hosts ? hosts.chuxiThemeEnabled : chuxiThemeEnabled }),
     own: 'appearance',
   }),
   // The market was chosen once, and now goes by the server of the game
@@ -190,23 +224,37 @@ export const SAVED_OTHERWISE = {
     read: (reading) => retention(reading).logRetentionConfigured,
     write: (logRetentionConfigured) => ({ logRetentionConfigured }),
   }),
+  telemetryConsent: otherwise<AppSettings['telemetryConsent'], 'telemetryConsent'>({
+    keys: ['telemetryConsent'],
+    first: undefined,
+    read: ({ saved }) => normalizeTelemetryConsent(saved.telemetryConsent),
+    write: (telemetryConsent) => ({ telemetryConsent }),
+  }),
   helpImproveSoftware: otherwise({
     keys: ['helpImproveSoftware'],
-    first: true,
-    read: (reading) => mayReport(reading) && (reading.saved.helpImproveSoftware ?? true),
+    first: false,
+    read: (reading) =>
+      mayReport(reading) &&
+      hasValidTelemetryConsent(reading.saved.telemetryConsent) &&
+      reading.saved.helpImproveSoftware === true,
     write: (helpImproveSoftware) => ({ helpImproveSoftware }),
   }),
-  // It had no switch of its own at first, and whoever had turned the other one off meant both
   helpImproveUsageTelemetry: otherwise({
     keys: ['helpImproveUsageTelemetry'],
-    first: true,
-    read: (reading) => mayReport(reading) && (reading.saved.helpImproveUsageTelemetry ?? reading.saved.helpImproveCoastalSamples ?? true),
+    first: false,
+    read: (reading) =>
+      mayReport(reading) &&
+      hasValidTelemetryConsent(reading.saved.telemetryConsent) &&
+      reading.saved.helpImproveUsageTelemetry === true,
     write: (helpImproveUsageTelemetry) => ({ helpImproveUsageTelemetry }),
   }),
   helpImproveCoastalSamples: otherwise({
     keys: ['helpImproveCoastalSamples'],
-    first: true,
-    read: (reading) => mayReport(reading) && (reading.saved.helpImproveCoastalSamples ?? true),
+    first: false,
+    read: (reading) =>
+      mayReport(reading) &&
+      hasValidTelemetryConsent(reading.saved.telemetryConsent) &&
+      reading.saved.helpImproveCoastalSamples === true,
     write: (helpImproveCoastalSamples) => ({ helpImproveCoastalSamples }),
   }),
   explorationSettings: otherwise({

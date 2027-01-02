@@ -11,9 +11,8 @@ import { detectPlatform, getCacheDir, isTauri, joinPath } from '@/utils/paths';
 import { compareVersions, isDebugVersion } from '@/utils/version';
 import { invoke } from '@tauri-apps/api/core';
 import { dirname } from '@tauri-apps/api/path';
-import { exists } from '@tauri-apps/plugin-fs';
 import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
-import { openPath, openUrl } from '@tauri-apps/plugin-opener';
+import { openUrl } from '@tauri-apps/plugin-opener';
 import * as semver from 'semver';
 
 import { backupConfigBeforeUpdate } from '@/stores/configFile';
@@ -269,7 +268,7 @@ export async function checkUpdate(options: CheckUpdateOptions): Promise<UpdateIn
     return null;
   }
 
-  const { resourceId, currentVersion, userAgent = 'NekoMaaPetit' } = options;
+  const { resourceId, currentVersion, channel = 'stable', userAgent = 'NekoMaaPetit' } = options;
 
   if (!resourceId) {
     log.warn('未配置 mirrorchyan_rid，跳过更新检查');
@@ -1108,7 +1107,7 @@ async function installUpdatePackage(options: InstallUpdateOptions): Promise<Inst
         await invoke('set_executable', { filePath: zipPath });
       }
 
-      await openPath(zipPath);
+      await invoke('open_update_installer', { path: zipPath });
       log.info('已打开安装程序');
       onProgress?.('done');
       return { success: true, installedPath: zipPath };
@@ -1536,7 +1535,16 @@ export async function getPendingUpdateInfo(
       clearPendingUpdateInfo();
       return null;
     }
-    const present = await exists(info.downloadSavePath).catch(error => {
+    // 旧记录可能缺少频道，正式版也要按版本标签排除预发布包。
+    const prerelease = info.channel === 'beta' || semver.prerelease(info.versionName.replace(/^v/i, ''));
+    if (channel === 'stable' && prerelease) {
+      clearPendingUpdateInfo();
+      return null;
+    }
+
+    const present = await invoke<boolean>('verify_pending_update', {
+      path: info.downloadSavePath,
+    }).catch(error => {
       log.warn('检查待安装更新包失败:', error);
       return false;
     });

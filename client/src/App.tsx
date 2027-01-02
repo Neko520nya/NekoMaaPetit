@@ -10,7 +10,7 @@ import { LoadingScreen } from '@/components/app/LoadingScreen';
 import { FishingOverlaySyncBridge } from '@/hooks/useFishingOverlaySync';
 import { DebugOverlaySyncBridge } from '@/components/DebugOverlaySyncBridge';
 import { RadiantCatchAurora } from '@/components/RadiantCatchAurora';
-import { SETUP_VERSION, useAppBindings } from '@/hooks/app/useAppBindings';
+import { needsFirstRunSetup, useAppBindings } from '@/hooks/app/useAppBindings';
 import { useRuntimeMonitors } from '@/hooks/app/useRuntimeMonitors';
 import { useMaaLogListeners } from '@/hooks/app/useMaaLogListeners';
 import { useQqCommands } from '@/hooks/app/useQqCommands';
@@ -74,6 +74,7 @@ function App() {
     setShowAddTaskPanel,
     onboardingCompleted,
     setupVersion,
+    telemetryConsent,
     loadingState,
   } = bindings;
   useRuntimeMonitors(bindings);
@@ -154,10 +155,13 @@ function App() {
   // MIN_WINDOW_WIDTH/HEIGHT(800×500) 约束；壳层内部没有横向滚动兜底。
   // 侧边栏展开态在宽窗与窄窗恒为 180px（nekomaapetit.css 的 959px / 1179px 断点只收窄
   // 队列宽度与页边距），因此跨断点缩放时展开态宽度不会跳变，导航名称也不会被截断。
+  const showFirstRunSetup = needsFirstRunSetup(setupVersion, projectInterface, telemetryConsent);
+  const setupSatisfied = !showFirstRunSetup;
+
   const globalModals = (
     <>
       <Suspense fallback={null}><ItemLabelStatus /></Suspense>
-      {projectInterface?.welcome && setupVersion >= SETUP_VERSION && (
+      {projectInterface?.welcome && setupSatisfied && (
         <Suspense
           fallback={<div className="fixed inset-0 z-50 pointer-events-none" aria-hidden />}
         >
@@ -165,13 +169,13 @@ function App() {
         </Suspense>
       )}
 
-      {projectInterface && setupVersion < SETUP_VERSION && (
+      {projectInterface && showFirstRunSetup && (
         <Suspense fallback={<div className="fixed inset-0 z-50 pointer-events-none" aria-hidden />}>
           <LazyFirstRunSetup />
         </Suspense>
       )}
 
-      {projectInterface && setupVersion >= SETUP_VERSION && !onboardingCompleted && (
+      {projectInterface && setupSatisfied && !onboardingCompleted && (
         <Suspense fallback={null}>
           <LazyOnboardingOverlay />
         </Suspense>
@@ -203,6 +207,14 @@ function App() {
       <DebugOverlaySyncBridge ready={loadingState === 'success'} />
     </>
   );
+
+  const canShowIntegrityBanner =
+    !showBadPathModal &&
+    !showVCRedistModal &&
+    setupSatisfied &&
+    onboardingCompleted &&
+    !showInstallConfirmModal &&
+    installStatus !== 'installing';
 
   const desktopTopBanner = versionWarning ? (
     <Suspense fallback={null}>

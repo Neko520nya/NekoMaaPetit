@@ -12,7 +12,7 @@ NekoMaaPetit 的流水线文件与推理模型存放在 `resource/` 目录下。
 | `resource/pipeline/exploration.json` | 20 | `NekoMaaPetit_Exploration`, `NekoMaaPetit_Assist_Dialogue`, `NekoMaaPetit_Assist_DialogueChoice`, `NekoMaaPetit_Assist_Pickup`, `NekoMaaPetit_Assist_PickupFilter` | 常驻辅助主循环入口节点，以及辅助开关、过滤参数、节奏挑战识别方式与自由按键试按的载体节点 |
 | `resource/pipeline/start_game.json` | 14 | `NekoMaaPetit_StartGame`, `NekoMaaPetit_StartGame_Enter`, `NekoMaaPetit_StartGame_UpdateConfirm`, `NekoMaaPetit_StartGame_Login` | 预任务启动器拉起、热更新弹窗确认（`And` / `Or` 组合识别）、登录点击与主界面就绪检测 |
 | `resource/pipeline/game_keys.json` | 7 | `NekoMaaPetit_Key_Phone`, `NekoMaaPetit_Key_Map`, `NekoMaaPetit_Key_Backpack`, `NekoMaaPetit_Key_Menu`, `NekoMaaPetit_Key_Interact`, `NekoMaaPetit_Key_Jump`, `NekoMaaPetit_Key_Skip` | 逻辑按键动作节点，默认绑定 `PressConfiguredKeyAction`，接收全局键位选项的覆盖参数 |
-| `resource/pipeline/runtime_options.json` | 3 | `NekoMaaPetit_FocusLost`, `NekoMaaPetit_DisplayProfile`, `NekoMaaPetit_MouseMotion` | 窗口失焦行为、画面比例配置与鼠标/镜头移动风格载体节点，由 `agent/task_control.py`、`agent/game_view.py` 和 `agent/navigation/controller.py` 在运行期读取 |
+| `resource/pipeline/runtime_options.json` | 8 | `NekoMaaPetit_FocusLost`, `NekoMaaPetit_DisplayProfile`, `NekoMaaPetit_MouseMotion`, `NekoMaaPetit_GameCacheRead` 等 | 窗口失焦行为、画面比例、鼠标/镜头移动风格、本地游戏缓存读取开关等全局运行期配置载体节点 |
 
 ## 节点编写与坐标约定
 

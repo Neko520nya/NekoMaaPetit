@@ -26,7 +26,7 @@ resource/
     ├── common.json              # 24 nodes: task entries, OCR probes, message sink
     ├── exploration.json         # 20 nodes: Resident Assist entry + 19 carrier nodes
     ├── game_keys.json           # 7 nodes: configurable keybind dispatchers
-    ├── runtime_options.json     # 3 nodes: FocusLost, DisplayProfile & MouseMotion carriers
+    ├── runtime_options.json     # 8 nodes: FocusLost, DisplayProfile, MouseMotion, GameCacheRead & other runtime carriers
     └── start_game.json          # 14 nodes: launcher & login OCR state machine
 ```
 
@@ -70,7 +70,7 @@ When a user changes an option in the UI, the option's `pipeline_override` overwr
 
 Global options that affect every task (such as `FocusLostBehavior`, `GameDisplayProfile`, `MouseMotionSpeed`, and the 11 Resident Assist toggles) target carrier nodes bound to `"custom_action": "nekomaapetit.feature_settings"`:
 
-- `runtime_options.json`: `NekoMaaPetit_FocusLost` (`mode: "pause"`), `NekoMaaPetit_DisplayProfile` (`profile: "Windowed16x9"`), `NekoMaaPetit_MouseMotion` (`speed: "instant"`).
+- `runtime_options.json`: `NekoMaaPetit_FocusLost` (`mode: "pause"`), `NekoMaaPetit_DisplayProfile` (`profile: "Windowed16x9"`), `NekoMaaPetit_MouseMotion` (`speed: "instant"`), `NekoMaaPetit_GameCacheRead` (`enabled: false`), and other global runtime option carriers.
 - `exploration.json`: `NekoMaaPetit_Assist_Dialogue`, `NekoMaaPetit_Assist_DialogueChoice`, `NekoMaaPetit_Assist_Pickup`, `NekoMaaPetit_Assist_PickupFilter`, `NekoMaaPetit_Assist_Fishing`, `NekoMaaPetit_Assist_AutoEat`, `NekoMaaPetit_Assist_AutoJump`, `NekoMaaPetit_Assist_AutoSprint`, `NekoMaaPetit_Assist_AutoCatch`, `NekoMaaPetit_Assist_AutoBug`, `NekoMaaPetit_Assist_Rhythm`, `NekoMaaPetit_Assist_Rhythm_Audio`, `NekoMaaPetit_Assist_Rhythm_FreePress`, `NekoMaaPetit_Assist_Cooking`, `NekoMaaPetit_Assist_Crafting`, `NekoMaaPetit_Assist_Footprints`, `NekoMaaPetit_Assist_Encyclopedia`.
 
 These carrier nodes return `RunResult(success=True)` if executed directly; their primary role is holding overridden `custom_action_param` JSON so any active Python session can query `client_config.node_action_params(context, "NekoMaaPetit_FocusLost")` via `context.get_node_data()`.

@@ -28,6 +28,7 @@ const DISPLAY: &[&str] = &[
     "language",
     "theme",
     "accentColor",
+    "preSeasonalAccent",
     "backgroundOpacity",
     "backgroundBlur",
     "showOptionPreview",
@@ -43,10 +44,13 @@ const SETTINGS: &[&str] = &[
     "autoStartRemovedInstanceName",
     "releaseWindowWhenIdle",
     "win32CaptureCompatibility",
+    "scanMultiFrame",
+    "scanOverlay",
     "tcpCompatMode",
     "hotkeys",
     "hdrCaptureMode",
     "hdrBrightness",
+    "selectedWindow",
     "maxLogsPerInstance",
     "preActionConnectDelaySec",
     "preflightAcks",
@@ -116,6 +120,37 @@ const ROOT: &[&str] = &[
     "newTaskNames",
 ];
 const DEVICE: &[&str] = &["windowName", "adbDeviceName"];
+/// A browser may choose the window by identity, but the executable path and
+/// process id of the host's window are local details it neither needs nor sets.
+const WINDOW_IDENTITY: &[&str] = &["handle", "windowName", "className"];
+
+fn window_selection_view(value: &Value) -> Value {
+    match value {
+        Object(_) => select(value, WINDOW_IDENTITY),
+        Null => Null,
+        _ => json!({}),
+    }
+}
+
+/// Keep the host-only process details of an unchanged selection when a browser
+/// sends back only the identity it was shown. Omitting the selection or
+/// changing its identity still clears them.
+fn preserve_window_process_details(previous: &Value, incoming: &Value) -> Value {
+    let mut next = incoming.clone();
+    let same_identity = WINDOW_IDENTITY
+        .iter()
+        .all(|key| previous.get(key) == incoming.get(key));
+    if same_identity {
+        if let Some(object) = next.as_object_mut() {
+            for key in ["processPath", "processId"] {
+                if let Some(value) = previous.get(key) {
+                    object.insert(key.to_owned(), value.clone());
+                }
+            }
+        }
+    }
+    next
+}
 const UPDATE: &[&str] = &["channel", "autoUpdate", "autoCheckIntervalMinutes"];
 const STATUS: &[&str] = &[
     "cdkConfigured",
@@ -154,6 +189,29 @@ fn previous(list: &Value, value: &Value) -> Value {
         .find(|v| v["id"] == value["id"])
         .cloned()
         .unwrap_or_else(|| json!({}))
+}
+
+// A loop reference never grants access to another ID's private fields. Check the
+// merged host values, since two identical web projections can hide different paths
+// or credentials. Reject the whole edit before writing a lossy copy.
+fn check_loop_copy(tasks: &[Value], task: &Value, saved: &Value) -> Result<(), CommitError> {
+    let Some(source) = task.get("loopSource") else {
+        return Ok(());
+    };
+    let id = source.as_str().ok_or(Invalid("无效循环来源"))?;
+    let round = stable_id(task)?
+        .strip_prefix(id)
+        .and_then(|suffix| suffix.strip_prefix("~loop"))
+        .and_then(|number| number.parse::<u16>().ok());
+    let original = tasks.iter().find(|row| row["id"] == id);
+    if !matches!(round, Some(2..=201))
+        || !original.is_some_and(|row| {
+            row["taskName"] == saved["taskName"] && row["optionValues"] == saved["optionValues"]
+        })
+    {
+        return Err(Invalid("循环副本与首轮参数不一致，请在宿主检查受保护的密码或路径"));
+    }
+    Ok(())
 }
 
 /// Reject out-of-range weekdays and invalid clock times before publication.
@@ -389,6 +447,12 @@ impl AppConfigState {
         let mut view = select(data, ROOT);
         view["version"] = data["version"].clone();
         view["settings"] = select(&data["settings"], SETTINGS);
+        // Show the window identity to a browser, never the host's executable
+        // path or process id. A browser keeps the host's process details when it
+        // saves an unchanged selection back (see `merge`).
+        if let Some(selection) = data["settings"].get("selectedWindow") {
+            view["settings"]["selectedWindow"] = window_selection_view(selection);
+        }
         view["settings"]["gameServer"] = json!(crate::game_server(data));
         replace(&mut view["settings"], &data["settings"], DISPLAY);
         let notify = &data["settings"]["externalNotification"];
@@ -524,6 +588,15 @@ impl ConfigChange {
         let mut config = previous_config.clone();
         replace(&mut config, incoming, ROOT);
         replace(&mut config["settings"], &incoming["settings"], SETTINGS);
+        if let Some(selection) = incoming["settings"].get("selectedWindow") {
+            // A browser may send more than it was shown; only the identity
+            // fields are accepted from it.
+            let selection = window_selection_view(selection);
+            config["settings"]["selectedWindow"] = preserve_window_process_details(
+                &previous_config["settings"]["selectedWindow"],
+                &selection,
+            );
+        }
         // Older clients omit the clock setting. Keep the host's selection in that case.
         if let Some(server) = incoming["settings"].get("gameServer") {
             match server.as_str() {
@@ -640,6 +713,12 @@ impl ConfigChange {
                 }
                 replace(&mut saved, task, TASK);
                 merge_options(&mut saved["optionValues"], &task["optionValues"], project)?;
+                check_loop_copy(&tasks, task, &saved)?;
+                // Web queues use stable IDs. Do not retain stale desktop loop metadata.
+                if let Some(row) = saved.as_object_mut() {
+                    row.remove("loop");
+                    row.remove("loopSource");
+                }
                 tasks.push(saved);
             }
             instance["tasks"] = Array(tasks);
@@ -693,6 +772,49 @@ mod tests {
         let view = task_view(&task, Some(&project));
         assert!(!view.to_string().contains("secret"));
         assert_eq!(view["optionValues"]["form"]["values"]["label"], "visible");
+    }
+
+    #[test]
+    fn manual_window_projection_hides_host_path_and_keeps_it_on_same_identity_save() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let store = AppConfigState::open(root, root);
+        let selected = json!({
+            "handle": 4321, "windowName": "PetitPlanet - Moonlight", "className": "SDL_app",
+            "processPath": "C:\\Moonlight\\Moonlight.exe", "processId": 987
+        });
+        store
+            .save_config(
+                0,
+                json!({ "version": "1.0", "instances": [], "settings": { "selectedWindow": selected } }),
+            )
+            .unwrap();
+        let view = store.web_config()["config"].take();
+        assert_eq!(
+            view["settings"]["selectedWindow"],
+            json!({ "handle": 4321, "windowName": "PetitPlanet - Moonlight", "className": "SDL_app" })
+        );
+        assert!(!view.to_string().contains("Moonlight.exe"));
+        assert!(!view.to_string().contains("987"));
+        store
+            .apply_web(ConfigChange { _locks: None, revision: 1, config: view, change: None })
+            .unwrap();
+        let saved = store.snapshot().value["settings"]["selectedWindow"].clone();
+        assert_eq!(saved["processPath"], "C:\\Moonlight\\Moonlight.exe");
+        assert_eq!(saved["processId"], 987);
+
+        // A browser can change the window identity, which drops the old path.
+        let mut edit = store.web_config()["config"].take();
+        edit["settings"]["selectedWindow"] = json!({
+            "handle": 99, "windowName": "Other", "className": "SDL_app"
+        });
+        store
+            .apply_web(ConfigChange { _locks: None, revision: 2, config: edit, change: None })
+            .unwrap();
+        let saved = store.snapshot().value["settings"]["selectedWindow"].clone();
+        assert_eq!(saved["handle"], 99);
+        assert!(saved.get("processPath").is_none());
+        assert!(saved.get("processId").is_none());
     }
 
     #[test]
@@ -912,6 +1034,35 @@ mod tests {
             false
         );
         remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn loop_copies_cannot_drop_or_redirect_host_only_options() {
+        let pi = json!({"task":[{"name":"test"}], "option":{"form":{"type":"input","inputs":[
+            {"name":"password","password":true},{"name":"path","input_type":"folder"},{"name":"label"}
+        ]}}});
+        let first = json!({"id":"t","taskName":"test","enabled":true,"optionValues":{
+            "form":{"type":"input","values":{"label":"ok","password":"private","path":"local"}}
+        }});
+        let mut previous = json!({"settings":{},"instances":[{"id":"i","name":"A","tasks":[first]}]});
+        let mut copy = task_view(&first, Some(&pi));
+        copy["id"] = json!("t~loop2");
+        copy["loopSource"] = json!("t");
+        let mut change = ConfigChange {
+            _locks: None,
+            revision: 0,
+            config: json!({"settings":{},"instances":[{"id":"i","name":"A",
+                "tasks":[task_view(&first, Some(&pi)), copy]}]}),
+            change: None,
+        };
+        assert!(matches!(change.merge(&previous, Some(&pi), true), Err(Invalid(_))));
+        let mut existing = first.clone();
+        existing["id"] = json!("t~loop2");
+        previous["instances"][0]["tasks"] = json!([first, existing]);
+        let merged = change.merge(&previous, Some(&pi), false).unwrap();
+        assert_eq!(merged["instances"][0]["tasks"][1]["optionValues"], first["optionValues"]);
+        change.config["instances"][0]["tasks"][1]["loopSource"] = json!("unrelated");
+        assert!(matches!(change.merge(&previous, Some(&pi), true), Err(Invalid(_))));
     }
 
     #[test]

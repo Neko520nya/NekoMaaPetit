@@ -4,6 +4,7 @@ members = [
     "crates/nekomaapetit-app",
     "crates/nekomaapetit-assets",
     "crates/nekomaapetit-account",
+    "crates/nekomaapetit-inventory",
     "crates/nekomaapetit-aggregator",
     "crates/nekomaapetit-config",
     "crates/nekomaapetit-core",
@@ -28,6 +29,7 @@ resolver = "2"
 nekomaapetit-app = { path = "crates/nekomaapetit-app" }
 nekomaapetit-assets = { path = "crates/nekomaapetit-assets" }
 nekomaapetit-account = { path = "crates/nekomaapetit-account" }
+nekomaapetit-inventory = { path = "crates/nekomaapetit-inventory" }
 nekomaapetit-aggregator = { path = "crates/nekomaapetit-aggregator" }
 nekomaapetit-config = { path = "crates/nekomaapetit-config" }
 nekomaapetit-core = { path = "crates/nekomaapetit-core" }
@@ -52,7 +54,7 @@ flate2 = "1"
 futures-util = "0.3"
 libc = "0.2.180"
 log = "0.4"
-maa-framework = { version = "1.22.0", features = ["dynamic"] }
+maa-framework = { version = "2.0.0", features = ["dynamic"] }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 regex = "1.10"
 reqwest = "0.12"
@@ -70,13 +72,13 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "2.7.1-nekomaapetit.41"
+version = "2.7.1-nekomaapetit.37"
 
 [package]
 name = "neko"
 version.workspace = true
-description = "NekoMaaPetit desktop client for Petit Planet automation, based on MXU"
-authors = ["NekoMaaPetit contributors", "MaaPetit contributors"]
+description = "NekoMaaPetit desktop client for Petit Planet automation, based on NEKO"
+authors = ["NekoMaaPetit contributors"]
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

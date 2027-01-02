@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{Map, Value};
 
-use super::ingredients::Ingredients;
+use nekomaapetit_inventory::Ingredients;
 use crate::account_files::{LockedFiles, COOKING};
 
 pub(crate) const PLACE: &str = "inventory";

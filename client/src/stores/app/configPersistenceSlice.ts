@@ -1,3 +1,4 @@
+import { materializeLoops } from '@/utils/taskLoop';
 import i18n, { setLanguage as setI18nLanguage } from '@/i18n';
 import { toast } from 'sonner';
 import {
@@ -5,7 +6,7 @@ import {
   resetLockedConfigSecrets as resetLockedConfigSecretsApi,
   saveConfig,
 } from '@/stores/configFile';
-import { remapLegacyChannelIds } from '@/utils/lockedSecrets';
+import { findLockedRunBlocker, remapLegacyChannelIds, stripLockedSecretsFromTask } from '@/utils/lockedSecrets';
 import {
   deleteCredential,
   getCredentialStatus,
@@ -14,7 +15,7 @@ import {
 } from '@/stores/credentials';
 import { applyTheme, resolveThemeMode } from '@/themes';
 import type { ExternalNotificationConfig, MirrorChyanSettings, NekoConfig, SavedTask } from '@/types/config';
-import { defaultMirrorChyanSettings } from '@/types/config';
+import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
 import { preparePasswordOptionValues, cacheTaskEnabledForController } from '@/tasks';
@@ -331,6 +332,17 @@ export function createConfigPersistence(getState: AppStore['getState']) {
     } satisfies Partial<AppState>;
   }
 
+  // A new occurrence cannot recover another ID's locked fields. Guard the
+  // regular save, unload beacon and explicit snapshot before stripping anything.
+  function hasLockedLoop(state: AppState) {
+    return state.instances.some(inst => {
+      const members = inst.selectedTasks.filter(task => task.loop);
+      if (!members.length) return false;
+      const blocker = findLockedRunBlocker(inst, members, [], state.lockedSecrets, null);
+      return blocker?.kind === 'passwordOption' || blocker?.kind === 'specialTask';
+    });
+  }
+
   // 生成配置用于保存
   function generateConfig(): NekoConfig {
     const state = getState();
@@ -352,7 +364,9 @@ export function createConfigPersistence(getState: AppStore['getState']) {
         resourceName: inst.resourceName,
         savedDevice: inst.savedDevice,
         tasks: persistTasks(
-          inst.selectedTasks.map((t) => ({
+          materializeLoops(inst.selectedTasks, task => stripLockedSecretsFromTask(task, inst.id, state.lockedSecrets)).map((t) => ({
+            loop: t.loop,
+            loopSource: t.loopSource,
             id: t.id,
             taskName: t.taskName,
             customName: t.customName,
@@ -418,6 +432,10 @@ export function createConfigPersistence(getState: AppStore['getState']) {
       const state = getState();
       if (!canPersistConfig(state)) {
         break;
+      }
+      if (hasLockedLoop(state)) {
+        toast.error(i18n.t('taskLoop.saveFailed'));
+        return false;
       }
       const config = generateConfig();
       if (queuedMute) {
@@ -485,6 +503,9 @@ export function createConfigPersistence(getState: AppStore['getState']) {
             }
           }
           return false;
+        }
+        if (!isTauri() && config.instances.some(inst => inst.tasks.some(task => task.loopSource))) {
+          toast.error(i18n.t('taskLoop.saveFailed'));
         }
         // 若在途期间已有新修改/立即刷盘排队，继续循环排空最新快照；
         // 同一份失败快照会由上方的 `serialized === lastFailedSnapshot` 拦住，避免无限死循环重试。
@@ -676,7 +697,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
       saveTimeout = null;
     }
     const state = getState();
-    if (!canPersistConfig(state)) return null;
+    if (!canPersistConfig(state) || hasLockedLoop(state)) return null;
     const config = generateConfig();
     const serialized = JSON.stringify(config);
     if (serialized === _lastPersistedConfigJson) return null;
@@ -692,7 +713,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   function flushConfig(): NekoConfig | null {
     const state = getState();
     if (!state.configPersistenceReady) return null;
-    if (!state.projectInterface?.name) return null;
+    if (!state.projectInterface?.name || hasLockedLoop(state)) return null;
     return generateConfig();
   }
 

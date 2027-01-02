@@ -3,6 +3,12 @@ mod pi;
 use nekomaapetit_config::AppConfigState;
 use nekomaapetit_maa::{AgentConfig, TaskStart};
 
+/// Publish only the manual window selection (cheap; no capture reconfiguration).
+pub fn apply_window_selection(project: &AppConfigState) {
+    let snapshot = project.snapshot();
+    nekomaapetit_maa::apply_settings_window(&snapshot.value["settings"]);
+}
+
 /// Apply the host snapshot even when no WebView is present to initialize capture.
 pub fn apply_capture_settings(project: &AppConfigState) {
     let snapshot = project.snapshot();
@@ -15,6 +21,9 @@ pub fn apply_capture_settings(project: &AppConfigState) {
     if let Err(error) = nekomaapetit_maa::set_hdr_capture_settings(mode, brightness) {
         log::warn!("Applying capture settings: {error}");
     }
+    // Publish the manual window so overlay anchoring, the UID cover and other
+    // in-process helpers follow the same window as discovery and connection.
+    nekomaapetit_maa::apply_settings_window(settings);
 }
 
 /// Developer-only and game-launch tasks cannot be appended to an existing queue.
@@ -34,18 +43,16 @@ pub fn check_entry(project: &AppConfigState, entry: &str, group: bool) -> Result
     Ok(())
 }
 
-/// Resolve `(usage_telemetry, coastal_samples)` with the same default-on rules as the frontend
-/// (`helpImproveCoastalSamples ?? true`, `helpImproveUsageTelemetry ?? helpImproveCoastalSamples ?? true`).
+/// Resolve `(usage_telemetry, coastal_samples)` with strict opt-in semantics:
+/// both default to `false`, require a valid `telemetryConsent` record, and are independent.
 fn resolve_telemetry_switches(settings: &serde_json::Value, reports: bool) -> (bool, bool) {
     if !reports {
         return (false, false);
     }
-    let coastal_samples = settings["helpImproveCoastalSamples"]
-        .as_bool()
-        .unwrap_or(true);
-    let usage_telemetry = settings["helpImproveUsageTelemetry"]
-        .as_bool()
-        .unwrap_or(coastal_samples);
+    let usage_telemetry =
+        nekomaapetit_config::telemetry_switch_enabled(settings, "helpImproveUsageTelemetry");
+    let coastal_samples =
+        nekomaapetit_config::telemetry_switch_enabled(settings, "helpImproveCoastalSamples");
     (usage_telemetry, coastal_samples)
 }
 
@@ -55,6 +62,20 @@ fn environment(project: &AppConfigState, request: &mut TaskStart) {
     let settings = &snapshot.value["settings"];
     let pi = project.project();
     let version = pi.as_ref().and_then(|p| p.version).unwrap_or_default();
+    let controller_type = request
+        .pi_envs
+        .as_ref()
+        .and_then(|env| env.get("PI_CONTROLLER"))
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
+        .and_then(|value| {
+            value
+                .get("type")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+        })
+        .or_else(|| request.controller_info.as_ref().and_then(|info| info.type_name.clone()));
+    let selected_window_env =
+        nekomaapetit_maa::selected_window_env(controller_type.as_deref(), settings);
     let env = request.pi_envs.get_or_insert_with(Default::default);
     env.retain(|key, _| {
         matches!(
@@ -70,7 +91,7 @@ fn environment(project: &AppConfigState, request: &mut TaskStart) {
         )
     });
     let reports =
-        !cfg!(debug_assertions) && !version.contains("DEBUG") && !version.contains("-ci.");
+        !cfg!(debug_assertions) && !nekomaapetit_config::is_telemetry_debug_version(version);
     let (usage_telemetry, coastal_samples) = resolve_telemetry_switches(settings, reports);
     for (key, enabled) in [
         ("PI_NEKOMAAPETIT_DEV_MODE", settings["devMode"] == true),
@@ -86,6 +107,9 @@ fn environment(project: &AppConfigState, request: &mut TaskStart) {
             .into(),
     );
     env.insert("PI_NEKOMAAPETIT_APP_VERSION".into(), version.into());
+    for (key, value) in selected_window_env {
+        env.insert(key, value);
+    }
 }
 
 /// One mid-queue launch segment executed after the preceding segment finishes.
@@ -110,6 +134,8 @@ impl SegmentTemplate {
         &self,
         tasks: Vec<nekomaapetit_maa::TaskConfig>,
         remaining_segments: usize,
+        has_trailing_cleanup: bool,
+        is_cleanup_segment: bool,
     ) -> TaskStart {
         TaskStart {
             instance_id: self.instance_id.clone(),
@@ -121,16 +147,20 @@ impl SegmentTemplate {
             reset_state: false,
             controller_info: None,
             remaining_segments,
+            has_trailing_cleanup,
+            is_cleanup_segment,
             extra_pending_selected_ids: Vec::new(),
             all_task_names: None,
         }
     }
 }
 
-/// Host-owned continuation state passed alongside Segment 0 when a queue restarts the game mid-run.
+/// Host-owned continuation state passed alongside Segment 0 when a queue restarts the game
+/// mid-run or defers trailing cleanup (`close_game`) past a scheduled deadline cutoff.
 pub(crate) struct ContinuationPlan {
     pub(crate) continuations: Vec<Continuation>,
-    pub(crate) reconnect: prepare::ReconnectContext,
+    pub(crate) reconnect: Option<prepare::ReconnectContext>,
+    pub(crate) trailing_cleanup: Vec<nekomaapetit_maa::TaskConfig>,
     pub(crate) template: SegmentTemplate,
 }
 
@@ -143,7 +173,7 @@ pub struct RunPlan {
 impl RunPlan {
     /// Enforce process, working directory, and task invariants once for all callers.
     pub fn parse(project: &AppConfigState, request: TaskStart) -> Result<Self, String> {
-        Self::parse_segments(project, request, Vec::new(), None)
+        Self::parse_segments(project, request, Vec::new(), None, Vec::new())
     }
 
     pub(crate) fn parse_segments(
@@ -151,6 +181,7 @@ impl RunPlan {
         mut first: TaskStart,
         continuations: Vec<Continuation>,
         reconnect: Option<prepare::ReconnectContext>,
+        trailing_cleanup: Vec<nekomaapetit_maa::TaskConfig>,
     ) -> Result<Self, String> {
         if first.instance_id.trim().is_empty() || first.tasks.is_empty() {
             return Err("实例和任务不能为空".into());
@@ -158,10 +189,12 @@ impl RunPlan {
         if !continuations.is_empty() && reconnect.is_none() {
             return Err("缺少中途重连上下文".into());
         }
+        let has_trailing_cleanup = !trailing_cleanup.is_empty();
         let all_tasks: Vec<&nekomaapetit_maa::TaskConfig> = first
             .tasks
             .iter()
             .chain(continuations.iter().flat_map(|c| c.tasks.iter()))
+            .chain(trailing_cleanup.iter())
             .collect();
         let selected: Vec<_> = all_tasks
             .iter()
@@ -204,26 +237,30 @@ impl RunPlan {
             project.project().and_then(|p| p.agents),
         )?;
         environment(project, &mut first);
-        first.remaining_segments = continuations.len();
+        first.has_trailing_cleanup = has_trailing_cleanup;
+        first.remaining_segments = continuations.len() + usize::from(has_trailing_cleanup);
         first.extra_pending_selected_ids = continuations
             .iter()
             .flat_map(|c| c.tasks.iter())
+            .chain(trailing_cleanup.iter())
             .filter_map(|t| t.selected_task_id.clone())
             .collect();
-        if !continuations.is_empty() {
+        if !continuations.is_empty() || has_trailing_cleanup {
             first.all_task_names = Some(
                 first
                     .tasks
                     .iter()
                     .chain(continuations.iter().flat_map(|c| c.tasks.iter()))
+                    .chain(trailing_cleanup.iter())
                     .map(|task| task.task_name.clone().unwrap_or_else(|| task.entry.clone()))
                     .collect(),
             );
         }
-        let continuation = match (continuations.is_empty(), reconnect) {
-            (false, Some(reconnect)) => Some(ContinuationPlan {
+        let continuation = (!continuations.is_empty() || has_trailing_cleanup).then(|| {
+            ContinuationPlan {
                 continuations,
                 reconnect,
+                trailing_cleanup,
                 template: SegmentTemplate {
                     instance_id: first.instance_id.clone(),
                     agent_configs: first.agent_configs.clone(),
@@ -231,9 +268,8 @@ impl RunPlan {
                     tcp_compat_mode: first.tcp_compat_mode,
                     pi_envs: first.pi_envs.clone(),
                 },
-            }),
-            _ => None,
-        };
+            }
+        });
         Ok(Self {
             first,
             continuation,
@@ -354,38 +390,60 @@ mod tests {
     }
 
     #[test]
-    fn telemetry_switches_default_enabled_and_respect_explicit_opt_out() {
-        // Missing keys (fresh install or legacy config before saving settings) default to enabled.
+    fn telemetry_switches_default_disabled_and_require_explicit_consent() {
+        let valid_consent = serde_json::json!({
+            "policyVersion": nekomaapetit_config::TELEMETRY_POLICY_VERSION,
+            "confirmedAt": 1_766_000_000_000_u64,
+        });
+
+        // Missing keys (fresh install) default to disabled.
         assert_eq!(
             resolve_telemetry_switches(&serde_json::json!({}), true),
-            (true, true)
+            (false, false)
         );
         assert_eq!(
             resolve_telemetry_switches(&serde_json::Value::Null, true),
-            (true, true)
+            (false, false)
         );
 
-        // Legacy upgrade: usage telemetry inherits explicit coastal sample preference when unset.
+        // Legacy defaults or invalid/outdated consent never enable telemetry.
         assert_eq!(
             resolve_telemetry_switches(
-                &serde_json::json!({ "helpImproveCoastalSamples": false }),
+                &serde_json::json!({
+                    "helpImproveUsageTelemetry": true,
+                    "helpImproveCoastalSamples": true,
+                }),
                 true,
             ),
             (false, false)
         );
         assert_eq!(
             resolve_telemetry_switches(
-                &serde_json::json!({ "helpImproveCoastalSamples": true }),
+                &serde_json::json!({
+                    "telemetryConsent": { "policyVersion": "0.9", "confirmedAt": 1_766_000_000_000_u64 },
+                    "helpImproveUsageTelemetry": true,
+                    "helpImproveCoastalSamples": true,
+                }),
                 true,
             ),
-            (true, true)
+            (false, false)
         );
-
-        // Independent toggles are respected when both or either are explicitly configured.
         assert_eq!(
             resolve_telemetry_switches(
                 &serde_json::json!({
-                    "helpImproveUsageTelemetry": false,
+                    "telemetryConsent": { "policyVersion": "1.0", "confirmedAt": 0 },
+                    "helpImproveUsageTelemetry": true,
+                }),
+                true,
+            ),
+            (false, false)
+        );
+
+        // Independent toggles with valid consent do not inherit each other.
+        assert_eq!(
+            resolve_telemetry_switches(
+                &serde_json::json!({
+                    "telemetryConsent": valid_consent,
                     "helpImproveCoastalSamples": true,
                 }),
                 true,
@@ -395,8 +453,8 @@ mod tests {
         assert_eq!(
             resolve_telemetry_switches(
                 &serde_json::json!({
+                    "telemetryConsent": valid_consent,
                     "helpImproveUsageTelemetry": true,
-                    "helpImproveCoastalSamples": false,
                 }),
                 true,
             ),
@@ -404,20 +462,21 @@ mod tests {
         );
         assert_eq!(
             resolve_telemetry_switches(
-                &serde_json::json!({ "helpImproveUsageTelemetry": false }),
+                &serde_json::json!({
+                    "telemetryConsent": valid_consent,
+                    "helpImproveUsageTelemetry": true,
+                    "helpImproveCoastalSamples": true,
+                }),
                 true,
             ),
-            (false, true)
+            (true, true)
         );
 
-        // Non-release builds force both off regardless of settings.
-        assert_eq!(
-            resolve_telemetry_switches(&serde_json::json!({}), false),
-            (false, false)
-        );
+        // Non-release builds force both off regardless of settings and consent.
         assert_eq!(
             resolve_telemetry_switches(
                 &serde_json::json!({
+                    "telemetryConsent": valid_consent,
                     "helpImproveUsageTelemetry": true,
                     "helpImproveCoastalSamples": true,
                 }),
@@ -448,6 +507,8 @@ mod tests {
             reset_state: false,
             controller_info: None,
             remaining_segments: 0,
+            has_trailing_cleanup: false,
+            is_cleanup_segment: false,
             extra_pending_selected_ids: Vec::new(),
             all_task_names: None,
         };

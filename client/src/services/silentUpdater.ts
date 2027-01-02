@@ -228,6 +228,7 @@ export async function checkForSilentUpdate(force = false, onFailure?: () => void
     const result = await checkAndPrepareDownload({
       resourceId: project.mirrorchyan_rid || '',
       currentVersion: project.version,
+      channel,
       userAgent: 'NekoMaaPetit',
       githubUrl: project.github,
       proxyUrl: state.proxySettings?.url,

@@ -24,6 +24,7 @@ export async function runWorkbenchTask({
   taskName,
   label,
   entry,
+  inference,
   params,
   signal,
   allowWeb = false,
@@ -39,6 +40,7 @@ export async function runWorkbenchTask({
   taskName: string;
   label: string;
   entry: string;
+  inference?: 'cpu';
   params: Record<string, unknown>;
   signal: AbortSignal;
   allowWeb?: boolean;
@@ -59,6 +61,7 @@ export async function runWorkbenchTask({
   let created = false;
   let runId: string | undefined;
   let cleanup: RunCleanup = 'preparationFailed';
+  let restoring: Promise<void> | undefined;
   let timer: number | undefined;
   const check = () => { if (signal.aborted) throw new Error(`${label}已停止`); };
   try {
@@ -105,7 +108,11 @@ export async function runWorkbenchTask({
     const ctrlId = await maaService.connectController(instanceId, connection.config, runId);
     state.registerCtrlIdName(instanceId, ctrlId, connection.deviceName, connection.targetType);
     if (await waitForCtrlResult(ctrlId) !== 'succeeded') throw new Error('连接游戏窗口失败。');
-    await syncDisplayProfile(instanceId);
+    await syncDisplayProfile(
+      instanceId,
+      undefined,
+      controller.type === 'Win32' && Boolean(useAppStore.getState().selectedWindow),
+    );
     check();
     // Re-read store after init() and syncDisplayProfile() so updated display profile
     // globalOptionValues and maaVersion are never lost to an earlier snapshot.
@@ -114,6 +121,7 @@ export async function runWorkbenchTask({
       instanceId,
       computeResourcePaths(resource, controller, latest.basePath),
       runId,
+      inference,
     );
     const loaded = await Promise.all(resources.map((value) => waitForResResult(value, 60000)));
     if (!resources.length || loaded.some((result) => result !== 'succeeded')) throw new Error(`${label}资源加载失败。`);
@@ -141,7 +149,12 @@ export async function runWorkbenchTask({
     const outcome = await waitForTaskResult(ids[0], { signal });
     cleanup = 'collect';
     check();
+    if (outcome === 'cancelled') {
+      onError?.('', true);
+      return;
+    }
     if (outcome !== 'succeeded') throw new Error((await failureDetail?.()) || `${label}未完成，请查看日志。`);
+    if (isTauri()) restoring = focusWindow().catch(() => {});
     if (onSuccess) await onSuccess();
     else if (!poll) toast.success(`${label}完成`);
   } catch (error) {
@@ -166,7 +179,8 @@ export async function runWorkbenchTask({
       toast.error(String(error instanceof Error ? error.message : error));
     }
     release?.();
-    if (runId && stopped && isTauri()) await focusWindow().catch(() => {});
+    if (restoring) await restoring;
+    else if (runId && stopped && isTauri()) await focusWindow().catch(() => {});
     await poll?.();
   }
 }

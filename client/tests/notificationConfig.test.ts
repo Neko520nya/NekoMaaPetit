@@ -41,7 +41,7 @@ describe('external notification config migration and normalization', () => {
   });
 
   it('reads legacy v1 and prepares plaintext for authenticated encryption', () => {
-    const encoded = 'enc:v1:' + encodeLegacySecret('old-key', 'MXU-NOTIFICATION-project');
+    const encoded = 'enc:v1:' + encodeLegacySecret('old-key', 'NEKO-NOTIFICATION-project');
     const migrated = loadExternalNotificationSettings({
       externalNotification: {
         ...defaultExternalNotificationSettings,
@@ -306,7 +306,7 @@ describe('external notification config migration and normalization', () => {
   it('round-trips ServerChan Max sendKey and decrypts legacy v1 values', () => {
     const key = 'scx-475415-AbCdEfGhIjKlMnOpQrStUvWx';
     const project = 'project';
-    const encoded = 'enc:v1:' + encodeLegacySecret(key, `MXU-NOTIFICATION-${project}`);
+    const encoded = 'enc:v1:' + encodeLegacySecret(key, `NEKO-NOTIFICATION-${project}`);
     const runtime = loadExternalNotificationSettings({
       externalNotification: {
         delivery: { enable: true, sendWhenComplete: true, sendWhenError: true },

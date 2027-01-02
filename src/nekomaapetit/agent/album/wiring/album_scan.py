@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from maa.custom_action import CustomAction
 
+from nekomaapetit.agent.album.catalog import listed_names
 from nekomaapetit.agent.album.l2.album import AlbumVision
 from nekomaapetit.agent.album.l3.album import AlbumMacros
 from nekomaapetit.agent.album.l4.album_scan import album_scan_task
@@ -20,4 +21,4 @@ def assemble(context) -> AlbumMacros:
 class AlbumScanAction(CustomAction):
     def run(self, context, argv):
         params = parse_custom_param(argv.custom_action_param, "图鉴同步参数")
-        return album_scan_task(assemble(context), params)
+        return album_scan_task(assemble(context), params, listed=listed_names)

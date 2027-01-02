@@ -53,11 +53,11 @@ impl nekomaapetit_maa::EventSink for TauriEventSink {
             }
         }
         if let nekomaapetit_maa::CoreEvent::ConfigChanged { .. } = event {
-            if let (Some(video), Some(config)) = (
-                self.0.try_state::<commands::task_video::VideoHub>(),
-                self.0.try_state::<Arc<AppConfigState>>(),
-            ) {
-                video.sync_dev_mode(config.snapshot().value["settings"]["devMode"] == true);
+            if let Some(config) = self.0.try_state::<Arc<AppConfigState>>() {
+                let snapshot = config.snapshot().value;
+                if let Some(video) = self.0.try_state::<commands::task_video::VideoHub>() {
+                    video.sync_dev_mode(snapshot["settings"]["devMode"] == true);
+                }
             }
         }
         match event {
@@ -150,6 +150,10 @@ impl nekomaapetit_maa::EventSink for TauriEventSink {
             nekomaapetit_maa::CoreEvent::AccountRecordChanged => (
                 "account-record-changed",
                 self.0.emit("account-record-changed", ()),
+            ),
+            nekomaapetit_maa::CoreEvent::IntegrityChanged => (
+                "integrity-changed",
+                self.0.emit("integrity-changed", ()),
             ),
             nekomaapetit_maa::CoreEvent::MouseHotkey { action } => (
                 "neko-mouse-hotkey",
@@ -537,6 +541,19 @@ pub fn run() {
                 });
             }
 
+            // 在创建任何 WebView 前按最小权限配置运行时 `plugin-fs` 目录作用域，
+            // 并显式禁止访问 WebView2 与 PearPal 浏览器配置/Cookie 目录。
+            #[cfg(windows)]
+            let runtime_webview_dir = Some(webview_data_dir.as_path());
+            #[cfg(not(windows))]
+            let runtime_webview_dir: Option<&std::path::Path> = None;
+            commands::ipc_guard::configure_runtime_fs_scope(
+                app.handle(),
+                &data_dir,
+                &app_config.snapshot().value,
+                runtime_webview_dir,
+            );
+
             if let Some(main_cfg) = app
                 .config()
                 .app
@@ -571,11 +588,13 @@ pub fn run() {
                 }
                 #[cfg(target_os = "macos")]
                 {
+                    // macOS 保留系统标题栏、红绿灯与 Sidebar 毛玻璃，毛玻璃材质跟随
+                    // NSApplication.appearance，由前端 nativeAppearance.ts 同步。
                     builder = builder
                         .effects(EffectsBuilder::new().effect(Effect::Sidebar).build())
                         .title_bar_style(TitleBarStyle::Overlay)
                         .hidden_title(true)
-                        .traffic_light_position(LogicalPosition::new(12.0, 12.0));
+                        .traffic_light_position(LogicalPosition::new(12.0, 18.0));
                     builder = builder.transparent(true).initialization_script(
                         "document.addEventListener('DOMContentLoaded', () => document.documentElement.dataset.systemBackdrop = 'vibrancy', { once: true });",
                     );
@@ -669,6 +688,72 @@ pub fn run() {
                 shutdown_desktop(app_handle);
             }
         });
+}
+
+#[doc(hidden)]
+pub mod fs_scope_test_support {
+    use std::path::{Path, PathBuf};
+
+    use crate::commands::ipc_guard::fs_scope;
+
+    pub fn configure_scope(
+        scope: &tauri::fs::Scope,
+        data_dir: &Path,
+        config: &serde_json::Value,
+        home_dir: Option<&Path>,
+        picture_dir: Option<&Path>,
+        webview_data_dir: Option<&Path>,
+    ) {
+        fs_scope::configure_scope_on(
+            scope,
+            data_dir,
+            config,
+            home_dir,
+            picture_dir,
+            webview_data_dir,
+        );
+    }
+
+    pub fn authorize_slot(
+        scope: &tauri::fs::Scope,
+        data_dir: &Path,
+        slot: Option<&str>,
+        picked: &Path,
+        home_dir: Option<&Path>,
+        picture_dir: Option<&Path>,
+        webview_data_dir: Option<&Path>,
+    ) -> Result<PathBuf, String> {
+        fs_scope::authorize_slot_on_scope(
+            scope,
+            data_dir,
+            slot,
+            picked,
+            home_dir,
+            picture_dir,
+            webview_data_dir,
+        )
+    }
+
+    pub fn is_directory_authorized(
+        scope: &tauri::fs::Scope,
+        data_dir: &Path,
+        raw_path: &str,
+        mode: Option<&str>,
+        home_dir: Option<&Path>,
+        picture_dir: Option<&Path>,
+        webview_data_dir: Option<&Path>,
+    ) -> Result<bool, String> {
+        fs_scope::check_directory_authorization_on_scope(
+            scope,
+            data_dir,
+            raw_path,
+            mode,
+            home_dir,
+            picture_dir,
+            webview_data_dir,
+        )
+        .map(|status| status.authorized)
+    }
 }
 
 #[cfg(test)]

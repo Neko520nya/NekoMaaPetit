@@ -53,7 +53,7 @@ import {
 import i18n, { getInterfaceLangKey } from '@/i18n';
 import { screenshotDirectories } from '@/utils/screenshotFolder';
 import { stripInlineRichText } from '@/utils/richText';
-import { SwitchButton, TextInput, FileInput, TimeInput, HotkeyInput, ColorInput } from '@/components/ui/FormControls';
+import { SwitchButton, TextInput, FileInput, TimeInput, HotkeyInput, ColorInput, normalizeDirectorySlot } from '@/components/ui/FormControls';
 import { GameKeyInput } from './GameKeyInput';
 import { CHOICE_CONTROLS, FIELD_CONTROLS } from './specialControls';
 import { SelectDropdown } from '@/components/ui/SelectDropdown';
@@ -389,6 +389,7 @@ export function MaskedOptionInput({
 function InputField({
   input,
   defaultDirectory,
+  directorySlot,
   value,
   onChange,
   langKey,
@@ -406,6 +407,7 @@ function InputField({
 }: {
   input: InputItem;
   defaultDirectory?: string;
+  directorySlot?: string;
   value: string;
   onChange: (val: string) => void;
   langKey: string;
@@ -492,6 +494,7 @@ function InputField({
             {...fieldProps}
             directory={input.input_type === 'directory'}
             defaultDirectory={defaultDirectory}
+            directorySlot={directorySlot}
             value={value}
             onChange={onChange}
             placeholder={inputPlaceholder}
@@ -549,6 +552,25 @@ function InputField({
       )}
     </div>
   );
+}
+
+function renderOptionCaseNote(note: string | undefined, caseName: string | undefined, caution: boolean | undefined) {
+  if (!note) return null
+  return (
+    <p
+      role="note"
+      data-option-case-note={caseName}
+      data-caution={caution ? 'yes' : undefined}
+      className={
+        caution
+          ? 'flex items-start gap-1.5 text-caption font-medium text-red-700 dark:text-error'
+          : 'text-caption text-text-muted'
+      }
+    >
+      {caution && <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+      <RichLabel text={note} />
+    </p>
+  )
 }
 
 export function OptionEditor({
@@ -698,6 +720,12 @@ export function OptionEditor({
 
   const selectedCase = getSelectedCase();
   const nestedOptionKeys = selectedCase?.option || [];
+  // 选中项自带的说明（cases[].description）显示在控件下面；标了 caution 的是风险提醒，用红字
+  const selectedCaseNote = selectedCase?.description
+    ? isNekoOption
+      ? t(selectedCase.description)
+      : resolveI18nText(selectedCase.description, langKey)
+    : '';
 
   // 当前选项的子选项是否处于折叠状态（缺省展开）
   const isCollapsed = globalScope ? localCollapsed : !!collapsedOptions?.[optionKey];
@@ -775,6 +803,7 @@ export function OptionEditor({
             />
           </div>
         </div>
+        {renderOptionCaseNote(selectedCaseNote, selectedCase?.name, selectedCase?.caution)}
         {/* 渲染嵌套选项（可折叠，复用任务标题的 grid 展开动画） */}
         {nestedOptionKeys.length > 0 && (
           <div
@@ -1020,11 +1049,26 @@ export function OptionEditor({
             );
           }
 
+          const directorySlot = input.input_type === 'directory'
+            ? normalizeDirectorySlot(
+                [
+                  'screenshot',
+                  globalScope ? 'global' : (instanceId || 'default'),
+                  globalScope ? 'global' : (taskId || 'task'),
+                  optionKey,
+                  input.name && input.name !== 'directory' ? input.name : '',
+                ]
+                  .filter(Boolean)
+                  .join(':'),
+              )
+            : undefined;
+
           return (
             <InputField
               key={input.password ? [instanceId, taskId, optionKey, input.name].join(':') : input.name}
               input={displayInput}
               defaultDirectory={screenshotDirectories.get(optionKey)}
+              directorySlot={directorySlot}
               labelContent={inline ? labelContent : undefined}
               value={inputValue}
               isHotkey={isHotkey}
@@ -1068,13 +1112,6 @@ export function OptionEditor({
   const beside = CHOICE_CONTROLS.find(({ fits }) => fits({ key: optionKey, selected: selectedCaseName }));
   const SelectComponent = giftMenu ? NeighborGiftSelect : OptionSelectDropdown;
   const annotateRoute = i18n.language !== 'zh-CN' && optionKey === 'TreeChopping_Route';
-  // 选中项自带的说明（cases[].description）显示在下拉框下面；标了 caution 的是风险提醒，用红字
-  const selectedCaseNote = selectedCase?.description
-    ? isNekoOption
-      ? t(selectedCase.description)
-      : resolveI18nText(selectedCase.description, langKey)
-    : '';
-
   return (
     <div
       className={clsx(
@@ -1136,15 +1173,7 @@ export function OptionEditor({
       {optionKey === 'TreeChopping_Route' && selectedCaseName === 'orchard_select' && (
         <GameLanguageNotice evidence="required" />
       )}
-      {selectedCaseNote && (
-        <p role="note" data-option-case-note={selectedCaseName} data-caution={selectedCase?.caution ? 'yes' : undefined}
-          className={selectedCase?.caution
-            ? 'flex items-start gap-1.5 text-caption font-medium text-red-700 dark:text-error'
-            : 'text-caption text-text-muted'}>
-          {selectedCase?.caution && <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-          <RichLabel text={selectedCaseNote} />
-        </p>
-      )}
+      {renderOptionCaseNote(selectedCaseNote, selectedCaseName, selectedCase?.caution)}
       {/* 渲染嵌套选项（可折叠，复用任务标题的 grid 展开动画） */}
       {nestedOptionKeys.length > 0 && (
         <div
