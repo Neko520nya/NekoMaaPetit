@@ -169,8 +169,17 @@ mod tests {
                 let _ = err_tx.send("stderr");
             });
             thread::spawn(move || {
-                for line in BufReader::new(stdout.unwrap()).lines() {
-                    if line.unwrap().ends_with("worker-ready") {
+                // cmd.exe prints its startup banner in the system ANSI code page
+                // (GBK on zh-CN Windows), so decode lines tolerantly instead of
+                // assuming UTF-8 for the whole pipe.
+                let mut reader = BufReader::new(stdout.unwrap());
+                let mut line = Vec::new();
+                loop {
+                    line.clear();
+                    if reader.read_until(b'\n', &mut line).unwrap_or(0) == 0 {
+                        break;
+                    }
+                    if String::from_utf8_lossy(&line).trim_end().ends_with("worker-ready") {
                         let _ = tx.send("ready");
                     }
                 }
