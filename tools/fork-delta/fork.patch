@@ -1932,6 +1932,30 @@ index a379da69..155de489 100644
      let result = async {
          let startup = nekomaapetit_app::schedule::startup(&app_config.snapshot().value,false,None);
          let clock=nekomaapetit_app::unattended(app_config.clone(),maa_state.clone(),events.clone(),startup,||{});
+diff --git a/client/src-tauri/crates/nekomaapetit-maa/src/agent.rs b/client/src-tauri/crates/nekomaapetit-maa/src/agent.rs
+index 5178a22e..65e9630e 100644
+--- a/client/src-tauri/crates/nekomaapetit-maa/src/agent.rs
++++ b/client/src-tauri/crates/nekomaapetit-maa/src/agent.rs
+@@ -169,8 +169,17 @@ mod tests {
+                 let _ = err_tx.send("stderr");
+             });
+             thread::spawn(move || {
+-                for line in BufReader::new(stdout.unwrap()).lines() {
+-                    if line.unwrap().ends_with("worker-ready") {
++                // cmd.exe prints its startup banner in the system ANSI code page
++                // (GBK on zh-CN Windows), so decode lines tolerantly instead of
++                // assuming UTF-8 for the whole pipe.
++                let mut reader = BufReader::new(stdout.unwrap());
++                let mut line = Vec::new();
++                loop {
++                    line.clear();
++                    if reader.read_until(b'\n', &mut line).unwrap_or(0) == 0 {
++                        break;
++                    }
++                    if String::from_utf8_lossy(&line).trim_end().ends_with("worker-ready") {
+                         let _ = tx.send("ready");
+                     }
+                 }
 diff --git a/client/src-tauri/crates/nekomaapetit-maa/src/commands/library_diagnostics.rs b/client/src-tauri/crates/nekomaapetit-maa/src/commands/library_diagnostics.rs
 index 8b1e5df3..121ab66f 100644
 --- a/client/src-tauri/crates/nekomaapetit-maa/src/commands/library_diagnostics.rs
